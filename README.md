@@ -15,6 +15,10 @@ Open the link above on your phone, then:
 
 It opens full screen, landscape, with its own icon. After the first visit it also works offline.
 
+### Updates
+
+Every push to `main` deploys automatically (see `.github/workflows/pages.yml`). The deploy stamps a version into the game and writes `version.json`. The game checks for a newer version when it opens, when you come back to it and every few minutes. It installs the update on a menu screen, never mid-race, then shows **"Updated! You're playing the newest version"**. The current version is shown at the bottom of the home screen.
+
 ## How to play
 
 | | Phone | Keyboard |

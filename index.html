@@ -62,7 +62,7 @@ canvas#gl{display:block;position:fixed;inset:0}
   <button id="mute" aria-label="Sound on or off"></button><button id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
   <div id="mid" class="box"><div class="bl"><svg viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1 8 9-12h-6z"/></svg>BOOST</div><div class="heat"><div id="heat"></div></div><div class="row2"><span id="heatL">Drift to charge boost</span><span class="sm" id="time">0:00.00</span></div></div>
 </div>
-<div id="flash"></div><div id="fade"></div><div id="msg"></div><div id="warn"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div><div id="flash"></div><div id="fade"></div><div id="msg"></div><div id="warn"></div>
 
 <style>
 #pads{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:space-between;align-items:flex-end;padding:0 max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));pointer-events:none}
@@ -121,6 +121,9 @@ canvas#gl{display:block;position:fixed;inset:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
 body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg{visibility:hidden}
 #pause{background:rgba(20,8,24,.78)}
+#toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);z-index:50;max-width:min(92vw,460px);padding:10px 18px;border-radius:24px;background:rgba(20,8,24,.92);border:2px solid var(--cyan);color:#fff;font:700 15px 'Chakra Petch',sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4);pointer-events:none;animation:tin .3s ease-out}
+#toast b{color:var(--cyan)}@keyframes tin{from{opacity:0;transform:translate(-50%,-10px)}}
+.ver{font-size:12px;opacity:.55;margin-top:6px}
 #fade{position:fixed;inset:0;background:#120610;opacity:0;pointer-events:none;transition:opacity .4s}#fade.on{opacity:1;transition:opacity .4s}
 #pauseB{position:fixed;left:calc(50% - 50px);bottom:max(14px,env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:var(--glass);pointer-events:auto;display:grid;place-items:center;padding:0}
 #pauseB svg{width:22px;height:22px;fill:#fff}
@@ -150,6 +153,7 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
   <label class="nm">Your name <input id="pname" maxlength="12" autocomplete="off" spellcheck="false" placeholder="You"></label>
   <div class="btns" style="margin:20px 0 16px"><button class="go" id="goRace">Race</button><button class="go alt" id="goHow">How to play</button></div>
   <div class="opts"><button class="opt" id="optSnd">Sound: on</button><button class="opt" id="optMus">Music: on</button></div>
+  <p class="ver" id="ver"></p>
 </div></div>
 <div class="scr" id="select" hidden><div class="card wide">
   <h2 class="sh">Choose a planet</h2>
@@ -720,7 +724,7 @@ function finish(){const place=rank();say(place===0?'Winner!':'Finish',2);musicSt
 function begin(){const nv=$('pname').value.trim();ME.name=nv||'You';try{localStorage.setItem('pr-name',ME.name)}catch(e){}
  auInit();musicStop();paused=false;document.body.classList.remove('paused');$('pause').hidden=true;$('fade').classList.remove('on');show(null);$('done').hidden=true;reset();state="count";count=3;lastC=null}
 let lastC=null;
-$('again').onclick=begin;
+$('again').onclick=()=>{if(typeof updateReady!=='undefined'&&updateReady)location.reload();else begin()};
 const SCR=['home','select','howto'];
 function show(id){for(const k of SCR)$(k).hidden=k!==id}
 function bestOf(k){try{const v=+localStorage.getItem('pr-best-'+k)||(k==='mars'?+localStorage.getItem('dr-best'):0);return v?fmt(v):''}catch(e){return ''}}
@@ -813,6 +817,23 @@ $('time').textContent=fmt(state==='race'&&!ME.done?clock:ME.done?ME.ft:0);
  requestAnimationFrame(frame);
 }
 sndUI();
+
+// ===== AUTO-UPDATE: the deploy stamps BUILD; the game checks for a newer one and installs it between races =====
+const BUILD='__BUILD__',BUILT='__BUILT__',stamped=!BUILD.startsWith('__');
+let updateReady=false;
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+function toast(html,ms=4500){const t=$('toast');t.innerHTML=html;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+if(stamped){$('ver').textContent='Version '+when(BUILT);
+ let prev=null;try{prev=localStorage.getItem('pr-ver');localStorage.setItem('pr-ver',BUILD)}catch(e){}
+ if(prev&&prev!==BUILD)setTimeout(()=>toast("<b>Updated!</b> You're playing the newest version ("+when(BUILT)+')'),600)}
+const safeToReload=()=>state==='menu'&&!paused&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
+function applyUpdate(){if(updateReady&&safeToReload())location.reload()}
+async function checkUpdate(){if(!stamped||updateReady)return;
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
+  if(v.version&&v.version!==BUILD){updateReady=true;if(safeToReload())location.reload();else toast('<b>Update ready.</b> It installs when you finish this race.',5000)}}catch(e){}}
+checkUpdate();setInterval(checkUpdate,3*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setInterval(applyUpdate,1000); // installs as soon as you're back on a menu screen
 requestAnimationFrame(frame);
 }
 </script>

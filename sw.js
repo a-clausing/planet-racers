@@ -1,6 +1,6 @@
 // Offline support: the game page is fetched fresh when online (so updates show up),
 // everything else (three.js, icons, fonts) is served from cache after the first visit.
-const CACHE = 'planet-racers-v1';
+const CACHE = 'planet-racers-__BUILD__'; // the deploy stamps this, so each release refreshes the cache
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 
@@ -14,6 +14,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (new URL(req.url).pathname.endsWith('version.json')) return; // always ask the network for the latest version
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
       .catch(() => caches.match('./index.html')));

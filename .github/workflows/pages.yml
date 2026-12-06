@@ -24,6 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Stamp the version
+        run: |
+          V="${GITHUB_SHA::7}"
+          T="$(git log -1 --format=%cI)"
+          sed -i "s/__BUILD__/$V/g; s/__BUILT__/$T/g" index.html sw.js
+          printf '{"version":"%s","built":"%s"}\n' "$V" "$T" > version.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
