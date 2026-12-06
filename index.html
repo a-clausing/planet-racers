@@ -729,7 +729,7 @@ const SCR=['home','select','howto'];
 function show(id){for(const k of SCR)$(k).hidden=k!==id}
 function bestOf(k){try{const v=+localStorage.getItem('pr-best-'+k)||(k==='mars'?+localStorage.getItem('dr-best'):0);return v?fmt(v):''}catch(e){return ''}}
 function renderCards(){const box=$('cards');box.textContent='';
- for(const k of Object.keys(PLANETS)){const pl=PLANETS[k],b=document.createElement('button');b.className='pcard';
+ for(const k of['earth','moon','mars']){const pl=PLANETS[k],b=document.createElement('button');b.className='pcard';
   const d=document.createElement('span');d.className='disc '+k;const t=document.createElement('span');t.className='pt';
   const nb=document.createElement('b'),ni=document.createElement('i'),ns=document.createElement('small'),ne=document.createElement('em');
   nb.textContent=pl.name;ni.textContent=pl.track;ns.textContent=pl.blurb;const bt=bestOf(k);ne.textContent=bt?'Best: '+bt:'';t.append(nb,ni,ns,ne);b.append(d,t);

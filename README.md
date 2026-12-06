@@ -2,7 +2,7 @@
 
 # Planet Racers
 
-Hover racing across the solar system. Drift through corners to charge your boost, grab item boxes, blast your rivals and race on Mars, the Moon and Earth. It's built for phones held sideways and also works with a keyboard.
+Hover racing across the solar system. Drift through corners to charge your boost, grab item boxes, blast your rivals and race on Earth, the Moon and Mars. It's built for phones held sideways and also works with a keyboard.
 
 **▶ Play it:** https://a-clausing.github.io/planet-racers/
 
@@ -52,9 +52,9 @@ Racers at the back get the stronger items. Rivals pick up and use items too.
 
 | Planet | Track | Laps | What's special |
 |---|---|---|---|
-| Mars | Red Canyon | 3 | Dusty canyon at sunset, two small moons in the sky |
-| The Moon | Crater Run | 3 | Low gravity: long floaty jumps off the ramps, Earth in a starry sky |
 | Earth | Coast to Peaks | 1 (long) | Winding mud trail through fields, a beach run by the ocean, a mountain pass with jumps, forests |
+| The Moon | Crater Run | 3 | Low gravity: long floaty jumps off the ramps, Earth in a starry sky |
+| Mars | Red Canyon | 3 | Dusty canyon at sunset, two small moons in the sky |
 
 Each planet has its own music, which speeds up when the race leader reaches the final lap (or the final stretch on Earth).
 
