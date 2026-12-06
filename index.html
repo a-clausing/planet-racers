@@ -370,18 +370,42 @@ function buildWorld(key){
 buildWorld('mars');
 
 // hover craft
+// hover racer model: a lofted, tapered hull, twin engine pods with intakes and glowing exhausts, glass canopy, rear wing
+function loft(S){ // S: cross-sections [z, halfWidth, top, bottom, topHalfWidth], nose first
+ const ring=([z,w,t,b,tw])=>{const mid=b+(t-b)*.55;return[[-tw,t],[tw,t],[w,mid],[w*.8,b],[-w*.8,b],[-w,mid]].map(([x,y])=>[x,y,z])};
+ const R=S.map(ring),pos=[],tri=(a,b,c)=>pos.push(...a,...b,...c);
+ for(let i=0;i<R.length-1;i++)for(let k=0;k<6;k++){const a=R[i][k],b=R[i][(k+1)%6],c=R[i+1][(k+1)%6],d=R[i+1][k];tri(a,c,b);tri(a,d,c)}
+ const f=R[0],e=R[R.length-1];for(let k=1;k<5;k++){tri(f[0],f[k],f[k+1]);tri(e[0],e[k+1],e[k])}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();return g}
+const CRAFT={dark:new THREE.MeshLambertMaterial({color:0x1d1a24,flatShading:true}),metal:new THREE.MeshLambertMaterial({color:0x4a505c,flatShading:true}),
+ glass:new THREE.MeshLambertMaterial({color:0x8fe3ff,emissive:0x1a4a5e,transparent:true,opacity:.88}),glow:new THREE.MeshBasicMaterial({color:0xfff0a0}),
+ tail:new THREE.MeshBasicMaterial({color:0xff3b3b}),white:new THREE.MeshLambertMaterial({color:0xf4f1ea,flatShading:true}),
+ hull:loft([[4.4,.12,.06,-.1,.04],[3.3,.62,.3,-.28,.2],[1.6,1.1,.6,-.38,.5],[-.5,1.22,.76,-.4,.66],[-2.3,1.02,.66,-.32,.56]]),
+ stripe:loft([[3.9,.06,.25,.16,.05],[1.6,.2,.66,.55,.2],[-.5,.22,.82,.7,.22],[-2.3,.2,.72,.62,.2]]),
+ pod:new THREE.CylinderGeometry(.5,.6,3.9,12),ring:new THREE.TorusGeometry(.5,.1,6,16),nozzle:new THREE.CylinderGeometry(.62,.5,.5,12),
+ exh:new THREE.CircleGeometry(.42,14),strut:new THREE.BoxGeometry(1,.16,1.1),canopy:new THREE.SphereGeometry(.62,16,10,0,Math.PI*2,0,Math.PI/2),
+ fin:new THREE.BoxGeometry(.12,.95,1.1),wing:new THREE.BoxGeometry(2.3,.1,.75),light:new THREE.BoxGeometry(.4,.14,.06),
+ flame:(()=>{const c=new THREE.ConeGeometry(.42,2.4,10);c.translate(0,1.2,0);c.rotateX(-Math.PI/2);return c})()};
+for(const k of['dark','metal','glass','glow','tail','white'])CRAFT[k].shared=true;
 function craft(col){
  const g=new THREE.Group(),body=new THREE.Group();g.add(body);
- const m=new THREE.MeshLambertMaterial({color:col,flatShading:true}),dk=new THREE.MeshLambertMaterial({color:0x221d2a,flatShading:true});
- const add=(geo,mat,x,y,z,rx=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.x=rx;o.rotation.z=rz;body.add(o);return o};
- add(new THREE.BoxGeometry(2.2,.7,4),m,0,0,0);
- const nose=add(new THREE.ConeGeometry(1.1,2.8,4),m,0,0,3.3,Math.PI/2);nose.scale.z=.5;
- add(new THREE.SphereGeometry(.75,10,6),new THREE.MeshLambertMaterial({color:0x9fe8ff,emissive:0x1d4a5a}),0,.45,.7).scale.set(1,.6,1.5);
- for(const s of[-1,1]){add(new THREE.BoxGeometry(.8,.55,3.4),m,s*1.6,-.15,-.3);add(new THREE.BoxGeometry(.15,1.1,1.4),dk,s*.9,.75,-1.5,0,-s*.3);
-  add(new THREE.SphereGeometry(.4,8,6),new THREE.MeshBasicMaterial({color:0xfff0a0}),s*.7,0,-2.05)}
+ const m=new THREE.MeshLambertMaterial({color:col,flatShading:true,side:THREE.DoubleSide}),C=CRAFT;
+ const add=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);body.add(o);return o};
+ add(C.hull,m,0,0,0);add(C.stripe,C.white,0,.005,0);
+ add(C.canopy,C.glass,0,.55,1.05).scale.set(.95,.85,2);
+ for(const s of[-1,1]){
+  add(C.pod,m,s*1.75,-.05,-.35,Math.PI/2);
+  add(C.ring,C.dark,s*1.75,-.05,1.62);
+  add(C.nozzle,C.metal,s*1.75,-.05,-2.5,Math.PI/2);
+  add(C.exh,C.glow,s*1.75,-.05,-2.76,0,Math.PI);
+  add(C.strut,C.dark,s*1.15,.02,-.4);
+  add(C.fin,C.dark,s*.62,1.1,-1.75,0,0,-s*.14);
+  add(C.light,C.tail,s*.62,.42,-2.32);
+ }
+ add(C.wing,m,0,1.55,-1.95,-.08);
  const fl=new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.8});
- const flame=add(new THREE.ConeGeometry(.55,2.4,8),fl,0,0,-3.2,-Math.PI/2);
- const under=add(new THREE.PlaneGeometry(3.2,4.6),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false}),0,-.95,0,-Math.PI/2);under.renderOrder=3;
+ const flame=new THREE.Group();flame.position.z=-2.76;body.add(flame);for(const s of[-1,1]){const f=new THREE.Mesh(C.flame,fl);f.position.x=s*1.75;f.position.y=-.05;flame.add(f)}
+ const under=add(new THREE.PlaneGeometry(4.2,5),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,depthWrite:false}),0,-.95,0,-Math.PI/2);under.renderOrder=3;
  g.userData={body,flame,fl,under};scene.add(g);return g}
 
 // racers
@@ -467,7 +491,7 @@ function updMe(dt){
   if(drift){const sp=[0x5ff4ff,0xffa040,0xc77dff][tier];for(const sd of[-1,1]){puff(bx+rx*sd*1.3,bz+rz*sd*1.3,col,1,1.2,7);puff(bx+rx*sd*1.4,bz+rz*sd*1.4,sp,1,.4,5)}}
   else if(ME.off&&Math.abs(ME.s)>4)puff(bx,bz,col,1,2,4);}u.body.rotation.y=ME.spin>0?ME.spin*10:adiff(ME.md,ME.h)*.6;
  $('wheel').style.transform=`rotate(${steer*90}deg)`;
- const fs=boosting||ME.padT>0?1.6:.3+Math.max(0,ME.s)/120*(go?1:.4);u.flame.scale.set(1,fs,1);u.flame.position.z=-2.2-1.2*fs;u.fl.color.setHex(ME.padT>0?0x5ff4ff:boosting?0xffe066:0xffa040);u.fl.opacity=.5+Math.random()*.4;
+ const fs=boosting||ME.padT>0?1.6:.3+Math.max(0,ME.s)/120*(go?1:.4);u.flame.scale.set(1,1,fs);u.fl.color.setHex(ME.padT>0?0x5ff4ff:boosting?0xffe066:0xffa040);u.fl.opacity=.5+Math.random()*.4;
  // warnings
  const wrong=racing&&ME.s>8&&(Math.sin(ME.md)*T[ME.idx].x+Math.cos(ME.md)*T[ME.idx].z)<-.3;
  $('warn').textContent=wrong?'Wrong way':ME.off&&racing&&ME.oob<=0?'Get back on the path!':'';
@@ -492,7 +516,7 @@ function updAI(a,dt){
  const s=at(a.d),n=NM[s.i],u=a.mesh.userData;
  a.mesh.position.set(s.p.x+n.x*a.lane,1.3+Math.sin(clock*5+a.d0)*.12+a.y,s.p.z+n.z*a.lane);
  a.mesh.rotation.set(0,hd(T[s.i]),0);u.body.rotation.z=(a.lt-a.lane)*.03;u.body.rotation.y=a.spin>0?a.spin*10:0;u.under.material.color.setHex(a.slowT>0?0xb18cff:a.col);
- const fs=a.burst>0?1.6:.4+a.sp/120;u.flame.scale.set(1,fs,1);u.flame.position.z=-2.2-1.2*fs;u.fl.opacity=.5+Math.random()*.4;
+ const fs=a.burst>0?1.6:.4+a.sp/120;u.flame.scale.set(1,1,fs);u.fl.opacity=.5+Math.random()*.4;
 }
 
 // ===== SOUND (all synthesized with Web Audio) =====
