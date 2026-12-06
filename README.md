@@ -1,0 +1,107 @@
+<p align="center"><img src="icons/icon-192.png" width="120" alt="Planet Racers icon"></p>
+
+# Planet Racers
+
+Hover racing across the solar system. Drift through corners to charge your boost, grab item boxes, blast your rivals and race on Mars, the Moon and Earth. It's built for phones held sideways and also works with a keyboard.
+
+**▶ Play it:** https://a-clausing.github.io/planet-racers/
+
+## Install it like an app
+
+Open the link above on your phone, then:
+
+- **iPhone (Safari):** tap Share → **Add to Home Screen**.
+- **Android (Chrome):** tap ⋮ → **Install app** (or **Add to Home screen**).
+
+It opens full screen, landscape, with its own icon. After the first visit it also works offline.
+
+## How to play
+
+| | Phone | Keyboard |
+|---|---|---|
+| Steer | Touch anywhere on the left half and slide left or right | ← → or A D |
+| Gas | Always on | Always on |
+| Brake / drift | **Brake** button. Hold it while turning to drift | ↓ or S |
+| Boost | **Boost** button. Spends your boost bar | Space |
+| Use item | **Item** button | E |
+| Pause | Pause button at the bottom | Esc or P |
+
+- **Drift to charge boost.** Hold Brake while turning at speed. The longer you hold a drift, the faster it charges: cyan, then orange after 1 second, then purple after 2 seconds.
+- **Boost is locked until "Go!"** Tap it right on Go for a jump start (you begin with half a second of boost).
+- **Stay on the path.** Leaving it slows you way down. Stray too far and you're sent back to where you left it, at zero speed.
+- **Cyan pads** give a free speed burst. **Yellow-striped ramps** launch you into the air.
+- **Tilt steering** is in *How to play*. It works when the game runs from this site; it doesn't work inside the Claude preview.
+
+### Items
+
+| Item | What it does |
+|---|---|
+| Missile | Homes in on the closest racer ahead of you |
+| Blaster | Three shots straight ahead, one per tap |
+| Bomb | Dropped behind you; stays on the track until someone hits it |
+| Full boost | Fills your boost bar |
+| EMP | Every other racer drops to half speed and loses their boost for 4 seconds |
+
+Racers at the back get the stronger items. Rivals pick up and use items too.
+
+## Planets
+
+| Planet | Track | Laps | What's special |
+|---|---|---|---|
+| Mars | Red Canyon | 3 | Dusty canyon at sunset, two small moons in the sky |
+| The Moon | Crater Run | 3 | Low gravity: long floaty jumps off the ramps, Earth in a starry sky |
+| Earth | Coast to Peaks | 1 (long) | Winding mud trail through fields, a beach run by the ocean, a mountain pass with jumps, forests |
+
+Each planet has its own music, which speeds up when the race leader reaches the final lap (or the final stretch on Earth).
+
+## Run it yourself
+
+It's one HTML file with no build step.
+
+```bash
+git clone https://github.com/a-clausing/planet-racers.git
+cd planet-racers
+python3 -m http.server 8000
+# open http://localhost:8000
+```
+
+Opening `index.html` directly also works, but offline mode and tilt steering need it served over `https` (GitHub Pages does this).
+
+## Publishing with GitHub Pages
+
+Settings → **Pages** → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)` → Save. The game goes live at `https://<your-username>.github.io/planet-racers/` within a minute or two.
+
+## Project layout
+
+```
+index.html             the whole game: HTML, CSS and JavaScript
+manifest.webmanifest   name, icons and full-screen landscape settings for "Add to Home Screen"
+sw.js                  service worker for offline play
+icons/                 app icons
+```
+
+Inside `index.html`, the main pieces are:
+
+- **`PLANETS`**: one entry per planet: track shape (`cp` control points), size, laps, colors, sky, gravity, zones (such as the beach), item box and pad spots
+- **`buildWorld(key)`**: builds a planet's track, ground, scenery and sky
+- **`updMe` / `updAI`**: player and rival physics (drifting, boost, jumps, off-path rules)
+- **`ITEMS`, `useItem`, `updItems`**: item boxes, missiles, blaster shots, bombs, EMP
+- **`SONGS`**: each planet's music, written as notes and played with the Web Audio API
+- **`SFX`**: sound effects, all generated in code, so there are no audio files
+
+### Adding a planet
+
+Copy an entry in `PLANETS`, give it a new key, and change:
+
+- `cp`: the list of `[x, z]` points the track loops through
+- `scale` and `laps`
+- the colors in `ground`, `path`, `sky` and `fog`
+- `grav` (0 means no ramps; lower numbers mean floatier jumps)
+
+Then add a matching entry in `SONGS` and a `.disc.<key>` style for its card on the planet select screen.
+
+## Built with
+
+- [three.js](https://threejs.org/) r128 for the 3D graphics, loaded from cdnjs
+- Web Audio API for all music and sound effects
+- Google Fonts: Russo One and Chakra Petch

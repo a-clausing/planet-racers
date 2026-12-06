@@ -1,0 +1,16 @@
+{
+  "name": "Planet Racers",
+  "short_name": "Planet Racers",
+  "description": "Hover racing across the solar system: drift to charge boost, grab items, race on Mars, the Moon and Earth.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2a1533",
+  "theme_color": "#2a1533",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
