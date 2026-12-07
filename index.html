@@ -161,15 +161,42 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
 .gcn{font-size:14px;margin:6px 0 0;opacity:.9}
 .btns.row{flex-direction:row;justify-content:center;flex-wrap:wrap}
 @media (max-height:440px){#garage .sh{font-size:24px;margin-bottom:6px}#garage .gwrap{margin-bottom:8px}.gview{height:62vh}.srow{margin:2px 0;font-size:13px}.gcols{margin-top:6px}.gcols button{width:40px;height:40px}.gname b{font-size:24px}#garage .go{min-height:44px;padding:8px 30px}}
+.onme{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.joinrow{display:flex;gap:10px;justify-content:center;align-items:center}
+#joinCode{font:24px 'Russo One',sans-serif;letter-spacing:.2em;width:150px;text-align:center;color:#fff;background:var(--glass);border:2px solid rgba(255,255,255,.45);border-radius:12px;padding:8px;min-height:52px;user-select:text;-webkit-user-select:text;touch-action:auto;text-transform:uppercase}
+.code{font:clamp(44px,12vw,64px)/1.1 'Russo One',sans-serif;letter-spacing:.15em;color:#ffd166;margin:2px 0 8px}
+.plist{list-style:none;padding:0;margin:12px auto;max-width:340px;text-align:left}.plist li{background:var(--glass);border-radius:12px;padding:9px 12px;margin:6px 0;font-weight:700}.plist li.ai{opacity:.5;font-weight:500}
 .place{font-family:'Russo One',sans-serif;font-size:clamp(56px,16vw,96px);line-height:1;color:#ffd166}
 </style>
 <div class="scr" id="home"><div class="card">
   <h1>Planet Racers</h1>
   <p>Hover racing across the solar system.</p>
   <label class="nm">Your name <input id="pname" maxlength="12" autocomplete="off" spellcheck="false" placeholder="You"></label>
-  <div class="btns" style="margin:20px 0 16px"><button class="go" id="goRace">Race</button><button class="go alt" id="goHow">How to play</button></div>
+  <div class="btns" style="margin:20px 0 16px"><button class="go" id="goRace">Race</button><button class="go alt" id="goOnline">Race friends</button><button class="go alt" id="goHow">How to play</button></div>
   <div class="opts"><button class="opt" id="optSnd">Sound: on</button><button class="opt" id="optMus">Music: on</button></div>
   <p class="ver" id="ver"></p>
+</div></div>
+<div class="scr" id="online" hidden><div class="card">
+  <h2 class="sh">Race friends</h2>
+  <div id="onChoose">
+    <p class="onme"><span id="onMe"></span> <button class="opt" id="onRacer">Change racer</button></p>
+    <div class="btns" style="margin:14px 0"><button class="go" id="onHost">Host a race</button></div>
+    <p>or join a friend's race</p>
+    <div class="joinrow"><input id="joinCode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code"><button class="go" id="onJoin">Join</button></div>
+    <p class="note">Up to 4 racers. Everyone opens Planet Racers on their own phone. AI racers fill any empty spots.</p>
+  </div>
+  <div id="onLobby" hidden>
+    <p style="margin:0">Room code</p>
+    <div class="code" id="onCode"></div>
+    <button class="opt" id="onCopy">Invite friends</button>
+    <ul class="plist" id="onPlayers"></ul>
+    <p style="margin:6px 0 4px">Planet</p><div class="opts" id="onPlanets"></div>
+    <div class="btns row" style="margin-top:10px"><button class="go alt" id="onRacer2">Change racer</button><button class="go" id="onStart">Start race</button></div>
+    <p class="note" id="onWait">Waiting for the host to start the race…</p>
+    <button class="go alt" id="onLeave" style="margin-top:8px">Leave</button>
+  </div>
+  <p class="note" id="onMsg"></p>
+  <button class="go alt" data-back style="margin-top:10px">Back</button>
 </div></div>
 <div class="scr" id="garage" hidden><div class="card wide">
   <h2 class="sh">Choose your racer</h2>
@@ -197,12 +224,13 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
   <p class="note" id="tiltNote"></p>
   <button class="go alt" data-back>Back</button>
 </div></div>
-<div class="scr" id="pause" hidden><div class="card"><h1 style="font-size:48px">Paused</h1><div class="btns"><button class="go" id="resume">Resume</button><button class="go alt" id="restart">Restart race</button><button class="go alt" id="quit">Main menu</button></div></div></div>
+<div class="scr" id="pause" hidden><div class="card"><h1 style="font-size:48px">Paused</h1><p class="note" id="pauseNote" hidden>The race keeps going online while this is open.</p><div class="btns"><button class="go" id="resume">Resume</button><button class="go alt" id="restart">Restart race</button><button class="go alt" id="quit">Main menu</button></div></div></div>
 <div class="scr" id="done" hidden><div class="card">
   <div class="place" id="rPlace">1st</div>
   <p id="rTime" style="font:24px 'Russo One'"></p>
   <table class="stand" id="rStand"></table>
   <div class="splits" id="rSplits"></div>
+  <p class="note" id="rWait" hidden>Waiting for the host…</p>
   <div class="btns"><button class="go" id="again">Race again</button><button class="go alt" id="toMenu">Main menu</button></div>
 </div></div>
 
@@ -211,8 +239,8 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
 {
 const touch=matchMedia('(hover:none),(pointer:coarse)').matches;
 document.getElementById('how').innerHTML=touch
- ?'<b>Steer</b><span>Put your thumb anywhere on the left half of the screen and slide left or right. Hold the phone sideways.</span><b>Brake</b><span>The gas is always on. Brake while steering at speed to drift, and hold Brake when stopped to reverse.</span><b>Boost</b><span>Drift to fill the boost bar, then tap or hold Boost to spend it.</span><b>Racers</b><span>Five racers with different strengths: Viper (top speed), Solaris (acceleration), Bulldog (toughness), Raven (drifting) and Nebula (items). Pick one and its color before each race.</span><b>Item boxes</b><span>Drive through a ? box to grab an item, then tap Item to use it.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>'
- :'<b>← → / A D</b><span>Steer.</span><b>↓ / S</b><span>Brake. The gas is always on. Brake while turning to drift.</span><b>Space</b><span>Boost. Drift to fill the boost bar first.</span><b>E</b><span>Use item. Drive through ? boxes to get one.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>';
+ ?'<b>Steer</b><span>Put your thumb anywhere on the left half of the screen and slide left or right. Hold the phone sideways.</span><b>Brake</b><span>The gas is always on. Brake while steering at speed to drift, and hold Brake when stopped to reverse.</span><b>Boost</b><span>Drift to fill the boost bar, then tap or hold Boost to spend it.</span><b>Racers</b><span>Five racers with different strengths: Viper (top speed), Solaris (acceleration), Bulldog (toughness), Raven (drifting) and Nebula (items). Pick one and its color before each race.</span><b>Item boxes</b><span>Drive through a ? box to grab an item, then tap Item to use it.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Race friends</b><span>Host a race and share the 4-letter code, or join a friend\'s code. Up to 4 racers, with AI filling empty spots.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>'
+ :'<b>← → / A D</b><span>Steer.</span><b>↓ / S</b><span>Brake. The gas is always on. Brake while turning to drift.</span><b>Space</b><span>Boost. Drift to fill the boost bar first.</span><b>E</b><span>Use item. Drive through ? boxes to get one.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Race friends</b><span>Host a race and share the 4-letter code, or join a friend\'s code. Up to 4 racers, with AI filling empty spots.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>';
 if(touch)document.getElementById('opts').hidden=false;
 
 const R=new THREE.WebGLRenderer({antialias:true});
@@ -478,23 +506,26 @@ ME.racer='viper';ME.colI=0;try{const k=localStorage.getItem('pr-racer');if(VEH[k
 function setRacer(r,key,col){if(r.mesh){if(r.tag)r.mesh.remove(r.tag);scene.remove(r.mesh);disposeTree(r.mesh)}
  r.racer=key;r.col=col;r.glowCol=neon(col);r.st=VEH[key].st;r.mesh=buildRacer(key,col);scene.add(r.mesh);if(r.tag)r.mesh.add(r.tag)}
 // rivals drive the other racers; a rival whose color matches yours switches to another of its colors
-function assignRacers(){setRacer(ME,ME.racer,VEH[ME.racer].cols[ME.colI][1]);
+const AINAMES=['Vex','Orra','Kell'],AIGRID=[[-10,-5],[-10,5],[-24,-5]];
+function assignRacers(){ME.grid=null;ME.netId='l';setRacer(ME,ME.racer,VEH[ME.racer].cols[ME.colI][1]);AIS.forEach((a,i)=>{a.name=AINAMES[i];a.d0=AIGRID[i][0];a.l0=AIGRID[i][1];a.remote=false;a.left=false;a.net=null;a.netId='ai'+i});
  const others=RKEYS.filter(k=>k!==ME.racer);for(let i=others.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[others[i],others[j]]=[others[j],others[i]]}
- AIS.forEach((a,i)=>{const k=others[i],cs=VEH[k].cols;let c=cs[0][1];if(c===ME.col)c=cs[1][1];setRacer(a,k,c);a.base=49+a.st[0]*.35})}
+ AIS.forEach((a,i)=>{const k=others[i],cs=VEH[k].cols;let c=cs[0][1];if(c===ME.col)c=cs[1][1];setRacer(a,k,c);a.base=49+a.st[0]*.35;if(a.tag)makeTag(a);a.mesh.visible=true})}
 assignRacers();
 // floating name tags over the rivals
-AIS.forEach(a=>{const c=document.createElement('canvas');c.width=256;c.height=72;const g=c.getContext('2d');
+function makeTag(a){if(a.tag){a.mesh.remove(a.tag);a.tag.material.map.dispose();a.tag.material.dispose()}
+ const c=document.createElement('canvas');c.width=256;c.height=72;const g=c.getContext('2d');
  g.fillStyle='rgba(30,12,36,.7)';g.beginPath();g.roundRect?g.roundRect(8,8,240,56,28):g.rect(8,8,240,56);g.fill();
  g.fillStyle='#'+a.col.toString(16).padStart(6,'0');g.beginPath();g.arc(42,36,12,0,7);g.fill();
- g.fillStyle='#fff';g.font='bold 34px "Chakra Petch",sans-serif';g.textBaseline='middle';g.fillText(a.name,64,38);
- const t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,transparent:true}));sp.scale.set(6,1.7,1);sp.position.y=3.4;a.tag=sp;a.mesh.add(sp)});
+ g.fillStyle='#fff';g.font='bold 34px "Chakra Petch",sans-serif';g.textBaseline='middle';g.fillText(String(a.name).slice(0,12),64,38);
+ const t=new THREE.CanvasTexture(c),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,transparent:true}));sp.scale.set(6,1.7,1);sp.position.y=3.4;a.tag=sp;a.mesh.add(sp)}
+AIS.forEach(makeTag);
 const inp={l:0,r:0,gas:0,boost:0,brake:0};
 let touchSteer=0,tiltSteer=0,tilt=false,tiltInv=false,tiltBase=null,tiltAng=0,tiltSeen=false;
 try{tiltInv=localStorage.getItem('dr-inv')==='1'}catch(e){}
 let state='menu',clock=0,count=0,shake=0,splits=[],lastLapT=0;
 
 function reset(){
- const s=at(-24);Object.assign(ME,{x:s.p.x+NM[s.i].x*5,z:s.p.z+NM[s.i].z*5,h:hd(T[s.i]),s:0,lap:0,idx:s.i,heat:23,armed:false,fs:false,y:0,vy:0,off:false,oob:0,lastOn:s.i,drift:false,padT:0,roll:0,done:false,prog:-24,ft:0,lat:5,spin:0,slowT:0,item:null,ammo:0,rollT:0,next:null});ME.md=ME.h;
+ const G=ME.grid||[-24,5],s=at(G[0]);Object.assign(ME,{x:s.p.x+NM[s.i].x*G[1],z:s.p.z+NM[s.i].z*G[1],h:hd(T[s.i]),s:0,lap:0,idx:s.i,heat:23,armed:false,fs:false,y:0,vy:0,off:false,oob:0,lastOn:s.i,drift:false,padT:0,roll:0,done:false,prog:G[0],ft:0,lat:G[1],spin:0,slowT:0,item:null,ammo:0,rollT:0,next:null});ME.md=ME.h;
  AIS.forEach(a=>Object.assign(a,{d:a.d0,lane:a.l0,lt:a.l0,sp:0,burst:0,charge:0,prog:a.d0,done:false,ft:0,spin:0,slowT:0,item:null,ammo:0,itemT:0,y:0,vy:0}));
  if(window.drItems)clearItems();
  clock=0;splits=[];lastLapT=0;
@@ -567,6 +598,7 @@ function updMe(dt){
 }
 
 function updAI(a,dt){
+ if(a.remote)return updRemote(a,dt);
  if(state==='race'&&!a.done){
   const i=at(a.d).i;let tgt=a.base*(1-Math.min(.18,CURV[i]*.35));
   const gap=a.prog-ME.prog;if(!ME.done){if(gap<-40)tgt+=Math.min(22,(-gap-40)*.12+6);else if(gap>90)tgt-=6}
@@ -678,7 +710,7 @@ function playStep(st,t){const S=SONGS[PL.key],CH=S.ch,BS=S.bs,BP=S.bp,MEL=S.mel,
  else for(const [ss,m,len] of MEL[bar-8])if(ss===s)mVoice(mf(m),t,sd*len*.95,S.lead,S.lead==='sine'?.16:.13,2600,.01)}
 function musicTick(){if(!AU.ctx||!MU.playing)return;
  // speed up ~5% once the race leader (anyone) starts the final lap
- {const S=SONGS[PL.key];if(MU.bpm<S.fin&&(Math.max(ME.prog,...AIS.map(a=>a.d))>=(PL.laps>1?(PL.laps-1)*L:.75*L)))MU.bpm=S.fin}const now=AU.ctx.currentTime;if(MU.next<now-.1)MU.next=now+.05;
+ {const S=SONGS[PL.key];if(MU.bpm<S.fin&&(Math.max(ME.prog,...AIS.map(a=>a.prog||0))>=(PL.laps>1?(PL.laps-1)*L:.75*L)))MU.bpm=S.fin}const now=AU.ctx.currentTime;if(MU.next<now-.1)MU.next=now+.05;
  while(MU.next<now+.2){playStep(MU.step,MU.next);MU.step++;MU.next+=60/MU.bpm/4}}
 function musicStart(){if(!AU.ctx)return;if(!MU.g){MU.g=AU.ctx.createGain();MU.g.connect(AU.master)}MU.g.gain.value=MU.on?1.5:0;MU.bpm=SONGS[PL.key].bpm;MU.step=0;MU.next=AU.ctx.currentTime+.05;MU.playing=true}
 function musicStop(){MU.playing=false}
@@ -729,28 +761,40 @@ const bulG=new THREE.SphereGeometry(.45,8,6),bulM=new THREE.MeshBasicMaterial({c
 const bombG=new THREE.SphereGeometry(1.1,12,8),bombM=new THREE.MeshLambertMaterial({color:0x222026}),ledG=new THREE.SphereGeometry(.3,6,4);
 const boomG=new THREE.SphereGeometry(1,14,10);
 function boom(x,z,col,size){const m=new THREE.Mesh(boomG,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));m.position.set(x,1.5,z);scene.add(m);BOOMS.push({m,t:0,size});if(size>=3)sfx('boom',x,z);const dx=ME.x-x,dz=ME.z-z;if(dx*dx+dz*dz<900)shake=Math.max(shake,.6)}
-function hit(r,dur,why){if(r.done||r.spin>0)return;r.spin=dur*(1.2-r.st[4]*.035);{const q=r.mesh.position;puff(q.x,q.z,dustAt(r===ME?ME.idx:at(r.d).i,false),14,3,8)}if(r===ME){ME.s*=.2;say(why,1.1);sfx('hurt')}else{r.sp*=.2;r.burst=0}}
-function fireMissile(o){
- const tgt=RACERS.filter(r=>r!==o&&!r.done&&r.prog>o.prog).sort((a,b)=>a.prog-b.prog)[0]||null;
+const auth=r=>r===ME||!r.remote; // who decides if this racer got hit: its own phone (AI: the host)
+const byId=id=>[ME,...AIS].find(r=>r.netId===id)||null;
+function latOf(r){if(r===ME)return ME.lat;if(!r.remote)return r.lane;const i=Math.floor((((r.prog%L)+L)%L)/DS)%N,q=r.mesh.position;return(q.x-P[i].x)*NM[i].x+(q.z-P[i].z)*NM[i].z}
+function nearestAll(x,z){let b=0,bd=1e18;for(let i=0;i<N;i+=3){const dx=P[i].x-x,dz=P[i].z-z,d=dx*dx+dz*dz;if(d<bd){bd=d;b=i}}return nearest(x,z,b)}
+function hit(r,dur,why){if(r.done||r.spin>0)return;r.spin=dur*(1.2-r.st[4]*.035);{const q=r.mesh.position;puff(q.x,q.z,dustAt(r===ME?ME.idx:r.remote?nearestAll(q.x,q.z):at(r.d).i,false),14,3,8)}if(r===ME){ME.s*=.2;say(why,1.1);sfx('hurt')}else{r.sp*=.2;r.burst=0}}
+function fireMissile(o,ev){
+ let tgt;if(ev.tg===undefined){tgt=RACERS.filter(r=>r!==o&&!r.done&&!r.left&&r.prog>o.prog).sort((a,b)=>a.prog-b.prog)[0]||null;ev.tg=tgt?tgt.netId:null;ev.d=o.prog+4;ev.ln=latOf(o)}else tgt=byId(ev.tg);
  const m=new THREE.Group();const c=new THREE.Mesh(new THREE.ConeGeometry(.5,2.2,8),new THREE.MeshBasicMaterial({color:0xff4d4d}));c.rotation.x=Math.PI/2;m.add(c);
  const gl=new THREE.Mesh(new THREE.SphereGeometry(.5,8,6),new THREE.MeshBasicMaterial({color:0xffd166}));gl.position.z=-1.2;m.add(gl);scene.add(m);
- MISS.push({m,o,tgt,d:o.prog+4,lane:lat(o),t:0});
+ MISS.push({m,o,tgt,d:ev.d,lane:ev.ln,t:0,pid:ev.pid});
  if(tgt===ME)say('Missile incoming!',1.2);else if(o===ME&&tgt)say('Missile locked on '+tgt.name,1)}
-function fireBullet(o){const h=headOf(o),p=o.mesh.position,sp=150+Math.max(0,o===ME?ME.s:o.sp);
- const x=p.x+Math.sin(h)*3.5,z=p.z+Math.cos(h)*3.5,m=new THREE.Mesh(bulG,bulM);m.position.set(x,1.4,z);scene.add(m);
- BUL.push({m,o,x,z,vx:Math.sin(h)*sp,vz:Math.cos(h)*sp,t:0,idx:o===ME?ME.idx:at(o.d).i})}
-function dropBomb(o){const h=headOf(o),p=o.mesh.position,x=p.x-Math.sin(h)*4.5,z=p.z-Math.cos(h)*4.5;
+function fireBullet(o,ev){if(ev.x===undefined){const h=headOf(o),p=o.mesh.position,sp=150+Math.max(0,o===ME?ME.s:o.sp);ev.x=p.x+Math.sin(h)*3.5;ev.z=p.z+Math.cos(h)*3.5;ev.vx=Math.sin(h)*sp;ev.vz=Math.cos(h)*sp}
+ const m=new THREE.Mesh(bulG,bulM);m.position.set(ev.x,1.4,ev.z);scene.add(m);
+ BUL.push({m,o,x:ev.x,z:ev.z,vx:ev.vx,vz:ev.vz,t:0,idx:o===ME?ME.idx:nearestAll(ev.x,ev.z),pid:ev.pid})}
+function dropBomb(o,ev){if(ev.x===undefined){const h=headOf(o),p=o.mesh.position;ev.x=p.x-Math.sin(h)*4.5;ev.z=p.z-Math.cos(h)*4.5}const x=ev.x,z=ev.z;
  const g=new THREE.Group(),b=new THREE.Mesh(bombG,bombM),led=new THREE.Mesh(ledG,new THREE.MeshBasicMaterial({color:0xff3030}));led.position.y=1.1;g.add(b,led);g.position.set(x,1.1,z);scene.add(g);
- BOMBS.push({m:g,led,o,x,z,t:0})}
-function emp(o){for(const r of RACERS){if(r===o||r.done)continue;r.slowT=4;
+ BOMBS.push({m:g,led,o,x,z,t:0,pid:ev.pid})}
+function emp(o){for(const r of RACERS){if(r===o||r.done||!auth(r))continue;r.slowT=4;
   if(r===ME){ME.heat=0;say('EMP! Engines fried',1.4);$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),60)}else{r.charge=0;r.burst=0}}
  if(o===ME)say('EMP! Rivals slowed',1.2)}
 function useItem(o){const it=o.item;if(!it||(o===ME&&(ME.rollT>0||state!=='race'||ME.done)))return;
  {const p=o.mesh.position,nm={missile:'missile',gun:'pew',bomb:'drop',boost:'full',emp:'emp'}[it];if(o===ME||it==='emp')sfx(nm);else sfx(nm,p.x,p.z)}
- if(it==='gun'){fireBullet(o);o.ammo--;if(o.ammo<=0)o.item=null}
+ const ev={k:it,from:o.netId,pid:(NET.myId||'l')+'-'+(++NET.pid)};
+ if(it==='gun'){fireBullet(o,ev);o.ammo--;if(o.ammo<=0)o.item=null}
  else{o.item=null;
-  if(it==='missile')fireMissile(o);else if(it==='bomb')dropBomb(o);else if(it==='emp')emp(o);
-  else if(it==='boost'){if(o===ME){ME.heat=100;say('Full boost!',.8)}else o.burst=2.2}}}
+  if(it==='missile')fireMissile(o,ev);else if(it==='bomb')dropBomb(o,ev);else if(it==='emp')emp(o);
+  else if(it==='boost'){if(o===ME){ME.heat=100;say('Full boost!',.8)}else o.burst=2.2}}
+ if(NET.on&&it!=='boost')netSend({t:'ev',ev})}
+// an item used on another phone: show it here too
+function applyEv(ev){const o=byId(ev.from);if(!o)return;const p=o.mesh.position;sfx({missile:'missile',gun:'pew',bomb:'drop',emp:'emp'}[ev.k],p.x,p.z);
+ if(ev.k==='missile')fireMissile(o,ev);else if(ev.k==='gun')fireBullet(o,ev);else if(ev.k==='bomb')dropBomb(o,ev);else if(ev.k==='emp')emp(o)}
+// another phone says its racer got hit: remove that projectile here and show the spinout
+function applyHit(d){for(const A of[MISS,BUL,BOMBS]){const k=A.findIndex(x=>x.pid===d.pid);if(k>=0){const x=A[k];boom(x.m.position.x,x.m.position.z,d.c||0xff6a2b,5);del(x.m);A.splice(k,1)}}
+ const e=byId(d.id);if(e&&e!==ME){const q=e.mesh.position;puff(q.x,q.z,dustAt(nearestAll(q.x,q.z),false),14,3,8)}}
 function del(m){scene.remove(m)}
 function clearItems(){[...MISS,...BUL,...BOMBS,...BOOMS].forEach(x=>del(x.m));MISS=[];BUL=[];BOMBS=[];BOOMS=[];BOXES.forEach(b=>{b.t=0;b.m.visible=true})}
 
@@ -760,28 +804,28 @@ function updItems(dt){
   b.m.rotation.y+=dt*1.5;b.m.position.y=2+Math.sin(clock*3+b.m.position.x)*.3;
   for(const r of RACERS){const p=r.mesh.position,dx=p.x-b.m.position.x,dz=p.z-b.m.position.z;
    if(dx*dx+dz*dz<9){b.t=3;b.m.visible=false;
-    if(state==='race'&&!r.done&&!r.item&&!(r===ME&&ME.rollT>0)){const it=rollItem(Math.min(3,order().indexOf(r)+(r.racer==='nebula'&&Math.random()<.5?1:0)));
+    if(auth(r)&&state==='race'&&!r.done&&!r.item&&!(r===ME&&ME.rollT>0)){const it=rollItem(Math.min(3,order().indexOf(r)+(r.racer==='nebula'&&Math.random()<.5?1:0)));
      if(r===ME){ME.rollT=.9;ME.next=it;sfx('roll')}else{r.item=it;r.itemT=1.5+rnd()*4;if(it==='gun')r.ammo=3}}
     break}}}
  if(ME.rollT>0){ME.rollT-=dt;if(ME.rollT<=0){ME.item=ME.next;ME.ammo=ME.item==='gun'?3:0;sfx('got')}}
  // rivals use their items
- for(const a of AIS)if(a.item&&state==='race'&&!a.done&&a.spin<=0){a.itemT-=dt;if(a.itemT<=0){useItem(a);a.itemT=.4}}
+ for(const a of AIS)if(!a.remote&&a.item&&state==='race'&&!a.done&&a.spin<=0){a.itemT-=dt;if(a.itemT<=0){useItem(a);a.itemT=.4}}
  // missiles
  MISS=MISS.filter(m=>{m.t+=dt;m.d+=125*dt;
   if(m.tgt){if(m.tgt.done){del(m.m);return false}m.lane+=(lat(m.tgt)-m.lane)*Math.min(1,3*dt)}
   const s=at(m.d),n=NM[s.i];m.m.position.set(s.p.x+n.x*m.lane,1.8,s.p.z+n.z*m.lane);m.m.rotation.y=hd(T[s.i]);
-  for(const r of RACERS){if(r===m.o)continue;const p=r.mesh.position,dx=p.x-m.m.position.x,dz=p.z-m.m.position.z;
-   if(dx*dx+dz*dz<9||(r===m.tgt&&m.d>=r.prog)){hit(r,1.6,'Hit by a missile!');boom(p.x,p.z,0xff6a2b,6);del(m.m);return false}}
+  for(const r of RACERS){if(r===m.o||r.left)continue;const p=r.mesh.position,dx=p.x-m.m.position.x,dz=p.z-m.m.position.z;
+   if(dx*dx+dz*dz<9||(r===m.tgt&&m.d>=r.prog)){if(auth(r)){hit(r,1.6,'Hit by a missile!');netSend({t:'hit',id:r.netId,pid:m.pid,c:0xff6a2b})}boom(p.x,p.z,0xff6a2b,6);del(m.m);return false}}
   if(m.t>(m.tgt?10:3.5)){boom(m.m.position.x,m.m.position.z,0xff6a2b,3);del(m.m);return false}return true});
  // bullets
  BUL=BUL.filter(b=>{b.t+=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,1.4,b.z);b.idx=nearest(b.x,b.z,b.idx);
   const p=P[b.idx],n=NM[b.idx];if(Math.abs((b.x-p.x)*n.x+(b.z-p.z)*n.z)>OOB||b.t>1.6){boom(b.x,b.z,0x7dff8a,1.5);del(b.m);return false}
-  for(const r of RACERS){if(r===b.o)continue;const q=r.mesh.position,dx=q.x-b.x,dz=q.z-b.z;
-   if(dx*dx+dz*dz<7.5){hit(r,1,'Blasted!');boom(b.x,b.z,0x7dff8a,3.5);del(b.m);return false}}return true});
+  for(const r of RACERS){if(r===b.o||r.left)continue;const q=r.mesh.position,dx=q.x-b.x,dz=q.z-b.z;
+   if(dx*dx+dz*dz<7.5){if(auth(r)){hit(r,1,'Blasted!');netSend({t:'hit',id:r.netId,pid:b.pid,c:0x7dff8a})}boom(b.x,b.z,0x7dff8a,3.5);del(b.m);return false}}return true});
  // bombs
  BOMBS=BOMBS.filter(b=>{b.t+=dt;b.led.visible=Math.sin(b.t*(b.t<1.2?20:8))>0;
-  for(const r of RACERS){if((r===b.o&&b.t<1.2)||r.y>1.5)continue;const q=r.mesh.position,dx=q.x-b.x,dz=q.z-b.z;
-   if(dx*dx+dz*dz<8){hit(r,1.5,'Boom! Hit a bomb');boom(b.x,b.z,0xff8a3d,7);del(b.m);return false}}
+  for(const r of RACERS){if((r===b.o&&b.t<1.2)||(r.y||0)>1.5||r.left||!auth(r))continue;const q=r.mesh.position,dx=q.x-b.x,dz=q.z-b.z;
+   if(dx*dx+dz*dz<8){hit(r,1.5,'Boom! Hit a bomb');netSend({t:'hit',id:r.netId,pid:b.pid,c:0xff8a3d});boom(b.x,b.z,0xff8a3d,7);del(b.m);return false}}
   if(b.t>45){del(b.m);return false}return true});
  // explosions
  BOOMS=BOOMS.filter(e=>{e.t+=dt;const k=e.t/.45;e.m.scale.setScalar(.5+k*e.size);e.m.material.opacity=.85*(1-k);if(k>=1){del(e.m);e.m.material.dispose();return false}return true});
@@ -803,21 +847,23 @@ const mx=x=>110+(-(x-(bx0+bx1)/2))*sc,mz=z=>110-(z-(bz0+bz1)/2)*sc;
 function drawMini(){mg.clearRect(0,0,220,220);mg.lineWidth=12;mg.strokeStyle='rgba(255,255,255,.28)';mg.lineJoin='round';mg.beginPath();P.forEach((p,i)=>i?mg.lineTo(mx(p.x),mz(p.z)):mg.moveTo(mx(p.x),mz(p.z)));mg.closePath();mg.stroke();
  for(const r of[...AIS,ME]){const p=r.mesh.position;mg.fillStyle='#'+r.col.toString(16).padStart(6,'0');mg.beginPath();mg.arc(mx(p.x),mz(p.z),r===ME?11:8,0,7);mg.fill();if(r===ME){mg.lineWidth=3;mg.strokeStyle='#fff';mg.stroke()}}}
 
+function buildStand(){const tb=$('rStand');tb.textContent='';[ME,...AIS].sort((a,b)=>(!!a.left-!!b.left)||((a.done&&b.done)?a.ft-b.ft:a.done?-1:b.done?1:b.prog-a.prog)).forEach((r,i)=>{
+ const tr=tb.insertRow();if(r===ME)tr.className='me';tr.insertCell().textContent=ord(i);const nc=tr.insertCell(),dt=document.createElement('span');dt.className='dot';dt.style.background='#'+r.col.toString(16).padStart(6,'0');nc.append(dt,r.name+(r.remote&&!r.isAI&&NET.on?'':''));
+ tr.insertCell().textContent=r.left?'left':r.done?fmt(r.ft):'still racing'})}
 function rank(){const all=[ME,...AIS].sort((a,b)=>(a.done&&b.done)?a.ft-b.ft:a.done?-1:b.done?1:b.prog-a.prog);return all.indexOf(ME)}
 
 function finish(){const place=rank();say(place===0?'Winner!':'Finish',2);musicStop();sfx('finish');
  let best=null;const bk='pr-best-'+PL.key;try{best=+localStorage.getItem(bk)||(PL.key==='mars'?+localStorage.getItem('dr-best')||null:null);if(!best||ME.ft<best){localStorage.setItem(bk,ME.ft);best=ME.ft}}catch(e){}
  setTimeout(()=>{$('rPlace').textContent=ord(place)+(place===0?' place!':' place');$('rTime').textContent=PL.name+' · '+fmt(ME.ft);
-  const tb=$('rStand');tb.textContent='';[ME,...AIS].sort((a,b)=>(a.done&&b.done)?a.ft-b.ft:a.done?-1:b.done?1:b.prog-a.prog).forEach((r,i)=>{
-   const tr=tb.insertRow();if(r===ME)tr.className='me';tr.insertCell().textContent=ord(i);const nc=tr.insertCell(),dt=document.createElement('span');dt.className='dot';dt.style.background='#'+r.col.toString(16).padStart(6,'0');nc.append(dt,r.name);
-   tr.insertCell().textContent=r.done?fmt(r.ft):'still racing'});
+  buildStand();onlineResultsUI();
   $('rSplits').innerHTML=splits.map((s,i)=>`Lap ${i+1}: ${fmt(s)}`).join(' · ')+(best?`<br>Best race: ${fmt(best)}`:'');$('done').hidden=false},2200)}
 
-function begin(){const nv=$('pname').value.trim();ME.name=nv||'You';try{localStorage.setItem('pr-name',ME.name)}catch(e){}
- auInit();musicStop();paused=false;document.body.classList.remove('paused');$('pause').hidden=true;$('fade').classList.remove('on');show(null);$('done').hidden=true;assignRacers();reset();state="count";count=3;lastC=null}
+function begin(online){if(NET.on&&!online)return; // online races are started by the host
+ const nv=$('pname').value.trim();ME.name=nv||'You';try{localStorage.setItem('pr-name',ME.name)}catch(e){}
+ auInit();musicStop();paused=false;document.body.classList.remove('paused');$('pause').hidden=true;$('fade').classList.remove('on');show(null);$('done').hidden=true;if(!online)assignRacers();reset();state="count";count=3;lastC=null}
 let lastC=null;
-$('again').onclick=()=>{if(typeof updateReady!=='undefined'&&updateReady)location.reload();else begin()};
-const SCR=['home','garage','select','howto'];
+$('again').onclick=()=>{if(NET.on){if(NET.host)backToLobby();return}if(typeof updateReady!=='undefined'&&updateReady)location.reload();else begin()};
+const SCR=['home','garage','select','howto','online'];let garageBack=null;
 function show(id){for(const k of SCR)$(k).hidden=k!==id;if(id==='garage')openGarage();else closeGarage()}
 function bestOf(k){try{const v=+localStorage.getItem('pr-best-'+k)||(k==='mars'?+localStorage.getItem('dr-best'):0);return v?fmt(v):''}catch(e){return ''}}
 function renderCards(){const box=$('cards');box.textContent='';
@@ -826,13 +872,13 @@ function renderCards(){const box=$('cards');box.textContent='';
   const nb=document.createElement('b'),ni=document.createElement('i'),ns=document.createElement('small'),ne=document.createElement('em');
   nb.textContent=pl.name;ni.textContent=pl.track;ns.textContent=pl.blurb;const bt=bestOf(k);ne.textContent=bt?'Best: '+bt:'';t.append(nb,ni,ns,ne);b.append(d,t);
   b.onclick=()=>{if(PL.key!==k){buildWorld(k);reset()}begin()};box.append(b)}}
-$('goRace').onclick=()=>{auInit();show('garage')};$('gGo').onclick=()=>{renderCards();show('select')};$('goHow').onclick=()=>show('howto');
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.to||'home'));
+$('goRace').onclick=()=>{auInit();show('garage')};$('gGo').onclick=()=>{if(garageBack==='online'){garageBack=null;if(NET.on){if(NET.host){NET.players[0]=meP();broadcastLobby()}else netSend({t:'upd',p:meP()})}show('online');onlineStep(NET.on?'lobby':'choose');return}renderCards();show('select')};$('goHow').onclick=()=>show('howto');
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{if(b.closest('#online')&&NET.on)netLeave();if(b.closest('#garage')&&garageBack==='online'){garageBack=null;show('online');onlineStep(NET.on?'lobby':'choose');return}show(b.dataset.to||'home')});
 // ----- garage: spinning preview, stats, colors -----
 let gIdx=0,gSwipe=false;
 // racer cards: cards/<racer>-<color>.webp (art made by the player); preloaded so color taps are instant
 function cardSrc(k,c){return 'cards/'+k+'-'+c+'.webp'}
-function openGarage(){gIdx=Math.max(0,RKEYS.indexOf(ME.racer));
+function openGarage(){gIdx=Math.max(0,RKEYS.indexOf(ME.racer));$('gGo').textContent=garageBack==='online'?'Done':'Choose planet';
  if(!gSwipe){gSwipe=true;for(const k of RKEYS)for(let c=0;c<4;c++){const im=new Image();im.src=cardSrc(k,c)}
   const v=$('gImg');let sx=null;v.addEventListener('pointerdown',e=>{sx=e.clientX});v.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)stepRacer(e.clientX<sx?1:-1);sx=null})}
  renderGarage()}
@@ -851,12 +897,105 @@ function renderGarage(){const V=VEH[ME.racer],col=V.cols[ME.colI][1],hex='#'+col
 $('gPrev').onclick=()=>stepRacer(-1);$('gNext').onclick=()=>stepRacer(1);
 $('pname').value=ME.name==='You'?'':ME.name;
 let paused=false;
-function setPause(on){if(on&&!(state==='race'||state==='count'))return;if(on&&ME.done)return;paused=on;document.body.classList.toggle('paused',on);$('pause').hidden=!on;releaseAll();
+function setPause(on){if(NET.on){$('pause').hidden=!on;$('restart').hidden=true;$('pauseNote').hidden=false;return}$('restart').hidden=false;$('pauseNote').hidden=true;
+ if(on&&!(state==='race'||state==='count'))return;if(on&&ME.done)return;paused=on;document.body.classList.toggle('paused',on);$('pause').hidden=!on;releaseAll();
  try{if(AU.ctx){on?AU.ctx.suspend():AU.ctx.resume()}}catch(e){}}
 function toMenu(){paused=false;document.body.classList.remove('paused');$('fade').classList.remove('on');$('pause').hidden=true;$('done').hidden=true;musicStop();try{AU.ctx&&AU.ctx.resume()}catch(e){}reset();state='menu';$('msg').textContent='';show('home')}
 $('pauseB').addEventListener('click',()=>setPause(true));$('resume').onclick=()=>setPause(false);
-$('restart').onclick=()=>{setPause(false);begin()};$('quit').onclick=toMenu;$('toMenu').onclick=toMenu;
+$('restart').onclick=()=>{setPause(false);begin()};$('quit').onclick=()=>{if(NET.on)netLeave();toMenu()};$('toMenu').onclick=()=>{if(NET.on)netLeave();toMenu()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)setPause(true)});
+// ===== ONLINE RACES: up to 4 phones, peer-to-peer (PeerJS); the host relays messages and runs the AI =====
+const NET={on:false,host:false,peer:null,conn:null,conns:new Map(),myId:'',code:'',players:[],planet:'earth',racing:false,pid:0,lastSend:0,latest:new Map(),grid:null};
+const PEER_LIB='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const peerOpts=()=>{const q=new URLSearchParams(location.search);return q.get('peerhost')?{host:q.get('peerhost'),port:+q.get('peerport')||9000,path:'/',secure:false}:{}}; // ?peerhost= is only for local testing
+let peerLoading=null;
+function loadPeer(){if(window.Peer)return Promise.resolve();return peerLoading||(peerLoading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=PEER_LIB;sc.onload=ok;sc.onerror=()=>{peerLoading=null;no(new Error('lib'))};document.head.append(sc)}))}
+const mkCode=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+const meP=()=>({id:NET.myId,name:ME.name,racer:ME.racer,col:VEH[ME.racer].cols[ME.colI][1]});
+function netSend(m,except){if(!NET.on)return;try{if(NET.host){for(const [id,c] of NET.conns)if(id!==except&&c.open)c.send(m)}else if(NET.conn&&NET.conn.open)NET.conn.send(m)}catch(e){}}
+function netErr(e){const t=e&&e.type,msg=t==='peer-unavailable'?"Couldn't find a race with that code. Check it and try again.":t==='full'?'That race is full or already started.':(e&&e.message==='lib')||t==='network'||t==='server-error'||t==='socket-error'?"Couldn't reach the online service. Check your internet connection.":'Something went wrong with the connection. Try again.';
+ netLeave();onlineStep('choose');$('onMsg').textContent=msg}
+function readName(){const nv=$('pname').value.trim();ME.name=nv||'You';try{localStorage.setItem('pr-name',ME.name)}catch(e){}}
+async function netHost(){readName();$('onMsg').textContent='Setting up your race…';try{await loadPeer()}catch(e){return netErr(e)}
+ netLeave();NET.on=true;NET.host=true;NET.myId='h';NET.players=[meP()];
+ const open=()=>{NET.code=mkCode();const p=new Peer('planetracers-'+NET.code,peerOpts());NET.peer=p;
+  p.on('open',()=>{$('onMsg').textContent='';onlineStep('lobby')});
+  p.on('error',e=>{if(e.type==='unavailable-id'){p.destroy();open()}else if(e.type!=='peer-unavailable')netErr(e)});
+  p.on('disconnected',()=>{try{p.reconnect()}catch(e){}});
+  p.on('connection',c=>{c.on('open',()=>{if(NET.players.length>=4||NET.racing){c.send({t:'full'});setTimeout(()=>c.close(),400);return}NET.conns.set(c.peer,c)});
+   c.on('data',d=>hostRecv(c,d));c.on('close',()=>dropPlayer(c.peer));c.on('error',()=>dropPlayer(c.peer))})};
+ open()}
+async function netJoin(){readName();const code=$('joinCode').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4){$('onMsg').textContent='Enter the 4-character code from the host.';return}
+ $('onMsg').textContent='Joining…';try{await loadPeer()}catch(e){return netErr(e)}
+ netLeave();NET.on=true;NET.host=false;const p=new Peer(peerOpts());NET.peer=p;
+ p.on('open',id=>{NET.myId=id;const c=p.connect('planetracers-'+code,{reliable:true});NET.conn=c;
+  const to=setTimeout(()=>{if(!c.open)netErr({type:'peer-unavailable'})},9000);
+  c.on('open',()=>{clearTimeout(to);NET.code=code;c.send({t:'hello',p:meP()});$('onMsg').textContent='';onlineStep('lobby')});
+  c.on('data',guestRecv);c.on('close',hostLeft)});
+ p.on('error',e=>netErr(e))}
+function netLeave(){if(NET.peer){try{netSend({t:'bye'})}catch(e){}try{NET.peer.destroy()}catch(e){}}
+ Object.assign(NET,{on:false,host:false,peer:null,conn:null,conns:new Map(),myId:'',code:'',players:[],racing:false,latest:new Map(),grid:null});
+ assignRacers()}
+function hostLeft(){if(!NET.on)return;netLeave();toast('The host left, so the online race ended.',5000);toMenu()}
+function broadcastLobby(){netSend({t:'lobby',players:NET.players,planet:NET.planet});lobbyUI()}
+function dropPlayer(id){if(!NET.conns.has(id)&&!NET.players.some(p=>p.id===id))return;NET.conns.delete(id);NET.latest.delete(id);NET.players=NET.players.filter(p=>p.id!==id);
+ const e=byId(id);if(e&&NET.racing){e.left=true;e.mesh.visible=false;netSend({t:'left',id})}broadcastLobby()}
+function hostRecv(c,d){if(!d||!d.t)return;
+ if(d.t==='hello'||d.t==='upd'){const i=NET.players.findIndex(p=>p.id===c.peer),pl={...d.p,id:c.peer,name:String(d.p.name||'Racer').slice(0,12)};if(i>=0)NET.players[i]=pl;else if(NET.players.length<4)NET.players.push(pl);broadcastLobby()}
+ else if(d.t==='s'){d.st.id=c.peer;NET.latest.set(c.peer,d.st);applyState(d.st)}
+ else if(d.t==='ev'){d.ev.from=c.peer;applyEv(d.ev);netSend(d,c.peer)}
+ else if(d.t==='hit'){applyHit(d);netSend(d,c.peer)}
+ else if(d.t==='bye')dropPlayer(c.peer)}
+function guestRecv(d){if(!d||!d.t)return;
+ if(d.t==='full')netErr({type:'full'});
+ else if(d.t==='lobby'){NET.players=d.players;NET.planet=d.planet;if(NET.racing||state!=='menu'){NET.racing=false;$('done').hidden=true;$('pause').hidden=true;musicStop();reset();state='menu';$('msg').textContent='';show('online')}onlineStep('lobby')}
+ else if(d.t==='start')startOnline(d);
+ else if(d.t==='S'){for(const st of d.L)if(st.id!==NET.myId)applyState(st)}
+ else if(d.t==='ev')applyEv(d.ev);
+ else if(d.t==='hit')applyHit(d);
+ else if(d.t==='left'){const e=byId(d.id);if(e){e.left=true;e.mesh.visible=false}}}
+function hostStart(){if(!NET.host)return;const ps=NET.players.slice(0,4),used=new Set(ps.map(p=>p.racer)),free=RKEYS.filter(k=>!used.has(k));
+ const L=ps.map(p=>({...p,ai:false}));let k=0;while(L.length<4){const rk=free.length?free.splice(Math.floor(Math.random()*free.length),1)[0]:RKEYS[k];L.push({id:'ai'+k,name:AINAMES[k],racer:rk,col:VEH[rk].cols[0][1],ai:true});k++}
+ for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
+ [[-10,-5],[-10,5],[-24,-5],[-24,5]].forEach((g,i)=>{L[i].gd=g[0];L[i].gl=g[1]});
+ const m={t:'start',planet:NET.planet,grid:L};netSend(m);startOnline(m)}
+function startOnline(m){NET.racing=true;NET.grid=m.grid;NET.latest=new Map();if(PL.key!==m.planet)buildWorld(m.planet);
+ const mine=m.grid.find(e=>e.id===NET.myId);if(!mine)return;
+ ME.netId=mine.id;ME.grid=[mine.gd,mine.gl];setRacer(ME,mine.racer,mine.col);
+ m.grid.filter(e=>e!==mine).forEach((e,i)=>{const a=AIS[i];a.name=e.name;a.netId=e.id;a.d0=e.gd;a.l0=e.gl;a.isAI=e.ai;a.remote=!(NET.host&&e.ai);a.left=false;a.net=null;
+  setRacer(a,e.racer,e.col);a.base=49+a.st[0]*.35;makeTag(a);a.mesh.visible=true});
+ begin(true)}
+function applyState(st){const e=byId(st.id);if(!e||e===ME||!e.remote)return;e.net=st;e.prog=st.p;e.done=!!st.dn;e.ft=st.ft;e.spin=st.sp;e.slowT=st.sl;e.y=st.y}
+function updRemote(a,dt){const u=a.mesh.userData,mp=a.mesh.position;if(a.left){a.mesh.visible=false;return}
+ if(!a.net){const s=at(a.d0),n=NM[s.i];mp.set(s.p.x+n.x*a.l0,1.3,s.p.z+n.z*a.l0);a.mesh.rotation.set(0,hd(T[s.i]),0);a.prog=a.d0;return}
+ const n=a.net,k=Math.min(1,10*dt);mp.x+=(n.x-mp.x)*k;mp.z+=(n.z-mp.z)*k;mp.y=1.3+Math.sin(clock*5+a.d0)*.12+(n.y||0);
+ a.mesh.rotation.y+=adiff(n.h,a.mesh.rotation.y)*k;u.body.rotation.y=a.spin>0?clock*12:0;u.under.material.color.setHex(a.slowT>0?0xb18cff:n.dr?0x5ff4ff:a.glowCol);
+ const fs=n.b?1.6:.7;for(const f of u.flame.children)f.scale.z=fs;u.fl.opacity=.5+Math.random()*.4}
+function netTick(now){if(!NET.on||!NET.racing||now-NET.lastSend<66)return;NET.lastSend=now;
+ const st=r=>({id:r.netId,x:+r.mesh.position.x.toFixed(2),z:+r.mesh.position.z.toFixed(2),y:+(r.y||0).toFixed(2),h:+r.mesh.rotation.y.toFixed(3),p:+(r.prog||0).toFixed(1),sp:+Math.max(0,r.spin||0).toFixed(2),sl:+Math.max(0,r.slowT||0).toFixed(1),b:(r===ME?wasBoost:r.burst>0)?1:0,dn:r.done?1:0,ft:+(r.ft||0).toFixed(2),dr:r===ME&&ME.drift?1:0});
+ if(NET.host)netSend({t:'S',L:[st(ME),...AIS.filter(a=>!a.remote).map(st),...NET.latest.values()]});else netSend({t:'s',st:st(ME)})}
+function backToLobby(){if(!NET.host)return;NET.racing=false;$('done').hidden=true;musicStop();reset();state='menu';$('msg').textContent='';show('online');broadcastLobby();onlineStep('lobby')}
+function onlineResultsUI(){const on=NET.on;$('again').hidden=on&&!NET.host;$('again').textContent=on?'Back to lobby':'Race again';$('toMenu').textContent=on?'Leave online race':'Main menu';$('rWait').hidden=!(on&&!NET.host)}
+setInterval(()=>{if(NET.on&&!$('done').hidden)buildStand()},1000);
+// ----- online screen -----
+function onlineStep(step){$('onChoose').hidden=step!=='choose';$('onLobby').hidden=step!=='lobby';if(step==='lobby')lobbyUI();else onlineMe()}
+function onlineMe(){const V=VEH[ME.racer];$('onMe').textContent=`${ME.name} · ${V.name} (${V.cols[ME.colI][0]})`}
+function lobbyUI(){if(!NET.on)return;$('onCode').textContent=NET.code;
+ const ul=$('onPlayers');ul.textContent='';NET.players.forEach((p,i)=>{const li=document.createElement('li'),dot=document.createElement('span');dot.className='dot';dot.style.background='#'+p.col.toString(16).padStart(6,'0');
+  li.append(dot,`${p.name} · ${VEH[p.racer]?VEH[p.racer].name:''}${i===0?' (host)':''}${p.id===NET.myId?' (you)':''}`);ul.append(li)});
+ for(let i=NET.players.length;i<4;i++){const li=document.createElement('li');li.className='ai';li.textContent='Open spot (AI racer if empty)';ul.append(li)}
+ const pk=$('onPlanets');pk.textContent='';for(const k of['earth','moon','mars']){const b=document.createElement('button');b.className='opt'+(NET.planet===k?' on':'');b.textContent=PLANETS[k].name;b.disabled=!NET.host;
+  b.onclick=()=>{NET.planet=k;broadcastLobby()};pk.append(b)}
+ $('onStart').hidden=!NET.host;$('onWait').hidden=NET.host}
+$('goOnline').onclick=()=>{auInit();readName();show('online');onlineStep(NET.on?'lobby':'choose')};
+$('onHost').onclick=netHost;$('onJoin').onclick=netJoin;$('onStart').onclick=hostStart;
+$('onLeave').onclick=()=>{netLeave();onlineStep('choose')};
+$('onRacer').onclick=$('onRacer2').onclick=()=>{garageBack='online';show('garage')};
+$('onCopy').onclick=async()=>{const link=location.origin+location.pathname+'#join-'+NET.code,txt=`Race me in Planet Racers! Code: ${NET.code}\n${link}`;
+ try{if(navigator.share){await navigator.share({text:txt});return}await navigator.clipboard.writeText(txt);toast('Invite copied. Paste it to your friends.',3000)}catch(e){}};
+$('joinCode').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)});
+{const m=location.hash.match(/^#join-([A-Za-z0-9]{4})$/);if(m)setTimeout(()=>{$('joinCode').value=m[1].toUpperCase();show('online');onlineStep('choose');$('onMsg').textContent='Tap Join to enter your friend\'s race.'},300)}
+
 
 // input
 document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k;
@@ -908,7 +1047,7 @@ function frame(now){
  if(state==='count'){const c0=Math.ceil(count);count-=dt;const c1=Math.ceil(count);if(c1!==lastC){lastC=c1;say(c1>0?String(c1):'Go!',c1>0?1:.8,true);sfx(c1>0?'beep':'go');if(c1===0){musicStart();for(const r of [ME,...AIS])if(r.racer==='nebula'){const it=rollItem(2);r.item=it;r.ammo=it==='gun'?3:0;if(r!==ME)r.itemT=3+Math.random()*4}}}if(count<=0){state='race';clock=0}}
  if(state==='race')clock+=dt;
  if(tilt){if(state==='count')tiltBase=tiltAng;let d=tiltBase===null?0:adiff(tiltAng,tiltBase);if(tiltInv)d=-d;tiltSteer=Math.abs(d)<.04?0:Math.max(-1,Math.min(1,d/.42))}
- const boosting=updMe(dt);AIS.forEach(a=>updAI(a,dt));updItems(dt);updDust(dt);engineSound(boosting,dt);musicTick();
+ const boosting=updMe(dt);AIS.forEach(a=>updAI(a,dt));updItems(dt);updDust(dt);netTick(now);engineSound(boosting,dt);musicTick();
  padTex.offset.y-=dt*1.6;
  // camera
  const fx=Math.sin(ME.h),fz=Math.cos(ME.h),back=state==='menu'?26:13;
@@ -939,7 +1078,7 @@ function toast(html,ms=4500){const t=$('toast');t.innerHTML=html;t.hidden=false;
 if(stamped){$('ver').textContent='Version '+when(BUILT);
  let prev=null;try{prev=localStorage.getItem('pr-ver');localStorage.setItem('pr-ver',BUILD)}catch(e){}
  if(prev&&prev!==BUILD)setTimeout(()=>toast("<b>Updated!</b> You're playing the newest version ("+when(BUILT)+')'),600)}
-const safeToReload=()=>state==='menu'&&!paused&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
+const safeToReload=()=>state==='menu'&&!paused&&!NET.on&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
 function applyUpdate(){if(updateReady&&safeToReload())location.reload()}
 async function checkUpdate(){if(!stamped||updateReady)return;
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();

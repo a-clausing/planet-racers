@@ -19,6 +19,18 @@ It opens full screen, landscape, with its own icon. After the first visit it als
 
 Every push to `main` deploys automatically (see `.github/workflows/pages.yml`). The deploy stamps a version into the game and writes `version.json`. The game checks for a newer version when it opens, when you come back to it and every few minutes. It installs the update on a menu screen, never mid-race, then shows **"Updated! You're playing the newest version"**. The current version is shown at the bottom of the home screen.
 
+## Race friends online
+
+Tap **Race friends** on the home screen.
+
+1. One player taps **Host a race** and gets a 4-character room code. **Invite friends** shares the code and a join link.
+2. Friends open the game on their own phones, tap **Race friends**, enter the code and tap **Join**. Opening the invite link fills the code in for you.
+3. The host picks the planet and taps **Start race**. Up to 4 racers; AI racers fill any empty spots.
+
+Items work between phones: missiles lock on to friends, bombs stay on the track for everyone, EMP slows the whole field. After the race the host can take everyone **Back to lobby** for a rematch.
+
+Phones connect directly to each other using [PeerJS](https://peerjs.com/) (its free public service introduces the phones). The host's phone relays messages and runs the AI racers, so the race ends if the host leaves. A slow connection can make other racers look a little jumpy.
+
 ## How to play
 
 | | Phone | Keyboard |
@@ -109,6 +121,7 @@ Inside `index.html`, the main pieces are:
 - **`updMe` / `updAI`**: player and rival physics (drifting, boost, jumps, off-path rules)
 - **`ITEMS`, `useItem`, `updItems`**: item boxes, missiles, blaster shots, bombs, EMP
 - **`SONGS`**: each planet's music, written as notes and played with the Web Audio API
+- **Online (`NET`, `netHost`, `netJoin`, `startOnline`, `applyEv`, `applyHit`)**: room codes, lobby, sending racer positions about 15 times a second, and item events. Each phone decides whether its own racer got hit; the host decides for the AI.
 - **`SFX`**: sound effects, all generated in code, so there are no audio files
 
 ### Adding a planet
