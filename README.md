@@ -48,6 +48,20 @@ Every push to `main` deploys automatically (see `.github/workflows/pages.yml`). 
 
 Racers at the back get the stronger items. Rivals pick up and use items too.
 
+## Racers
+
+Pick your racer and its color before each race. Rivals drive the other racers.
+
+| Racer | Strength | Speed | Accel | Handling | Drift charge | Toughness | Colors (first is default) |
+|---|---|---|---|---|---|---|---|
+| Viper | Top speed | 10 | 6 | 6 | 6 | 4 | Crimson, Electric Purple, Black Chrome, Toxic Lime |
+| Solaris | Acceleration; boost kicks in instantly | 7 | 10 | 6 | 5 | 4 | Solar Gold, Pearl White, Sunset Orange, Sky Blue |
+| Bulldog | Toughness; shoves rivals aside | 6 | 5 | 5 | 6 | 10 | Army Green, Desert Tan, Gunmetal, Hazard Orange |
+| Raven | Drifting and handling | 6 | 6 | 9 | 8 | 3 | Midnight Purple, Jet Black, Blood Red, Steel Blue |
+| Nebula | Technology; starts with an item, better items from boxes | 7 | 6 | 6 | 6 | 5 | Nebula Teal, Cosmic Blue, Silver, Magenta |
+
+Toughness controls how long you spin out when hit and how much speed bumps and rough ground cost you.
+
 ## Planets
 
 | Planet | Track | Laps | What's special |
@@ -86,6 +100,7 @@ icons/                 app icons
 
 Inside `index.html`, the main pieces are:
 
+- **`VEH`**: the five racers: shape (`build`), stats, colors and thruster spots; `buildRacer(key, color)` makes one
 - **`PLANETS`**: one entry per planet: track shape (`cp` control points), size, laps, colors, sky, gravity, zones (such as the beach), item box and pad spots
 - **`buildWorld(key)`**: builds a planet's track, ground, scenery and sky
 - **`updMe` / `updAI`**: player and rival physics (drifting, boost, jumps, off-path rules)
