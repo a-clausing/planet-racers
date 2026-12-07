@@ -54,11 +54,13 @@ Pick your racer and its color before each race. Rivals drive the other racers.
 
 | Racer | Strength | Speed | Accel | Handling | Drift charge | Toughness | Colors (first is default) |
 |---|---|---|---|---|---|---|---|
-| Viper | Top speed | 10 | 6 | 6 | 6 | 4 | Crimson, Electric Purple, Black Chrome, Toxic Lime |
-| Solaris | Acceleration; boost kicks in instantly | 7 | 10 | 6 | 5 | 4 | Solar Gold, Pearl White, Sunset Orange, Sky Blue |
-| Bulldog | Toughness; shoves rivals aside | 6 | 5 | 5 | 6 | 10 | Army Green, Desert Tan, Gunmetal, Hazard Orange |
-| Raven | Drifting and handling | 6 | 6 | 9 | 8 | 3 | Midnight Purple, Jet Black, Blood Red, Steel Blue |
-| Nebula | Technology; starts with an item, better items from boxes | 7 | 6 | 6 | 6 | 5 | Nebula Teal, Cosmic Blue, Silver, Magenta |
+| Viper | Top speed | 9 | 6 | 6 | 6 | 5 | Crimson, Electric Purple, Black Chrome, Toxic Lime |
+| Solaris | Acceleration; boost kicks in faster | 7 | 9 | 6 | 5 | 5 | Solar Gold, Pearl White, Sunset Orange, Sky Blue |
+| Bulldog | Toughness; nudges rivals aside | 6 | 6 | 6 | 5 | 9 | Army Green, Desert Tan, Gunmetal, Hazard Orange |
+| Raven | Drifting and handling | 6 | 6 | 8 | 8 | 4 | Midnight Purple, Jet Black, Blood Red, Steel Blue |
+| Nebula | Technology; starts with an item, slightly better items | 6 | 6 | 6 | 6 | 6 | Nebula Teal, Cosmic Blue, Silver, Magenta |
+
+Every racer's stats add up to 32 (Nebula 30, plus its item perk). Each has one standout, and the gap between best and worst is kept small so any racer can win.
 
 Toughness controls how long you spin out when hit and how much speed bumps and rough ground cost you.
 
