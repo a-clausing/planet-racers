@@ -147,8 +147,8 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
 .pt small{display:block;font-size:14px;opacity:.9;line-height:1.35}.pt em{display:block;font-style:normal;font-size:13px;margin-top:4px;color:var(--cyan)}
 .gwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center;margin-bottom:14px;text-align:left}
 @media (max-width:560px){.gwrap{grid-template-columns:minmax(0,1fr)}}
-.gview{position:relative;height:min(52vh,260px);border-radius:18px;background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.12),rgba(20,8,24,.55) 70%);overflow:hidden}
-#gcv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.gview{position:relative;height:min(52vh,280px);border-radius:18px;overflow:hidden}
+#gImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:pan-y;transition:opacity .15s}
 .gnav{position:absolute;top:50%;left:6px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(20,8,24,.6);color:#fff;font:28px/1 sans-serif;cursor:pointer}.gnav.r{left:auto;right:6px}
 .gdots{position:absolute;bottom:8px;left:0;right:0;display:flex;justify-content:center;gap:6px}.gdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}.gdots i.on{background:#fff}
 .ginfo{background:rgba(20,8,24,.6);border-radius:16px;padding:12px 14px}
@@ -174,7 +174,7 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
 <div class="scr" id="garage" hidden><div class="card wide">
   <h2 class="sh">Choose your racer</h2>
   <div class="gwrap">
-    <div class="gview"><canvas id="gcv"></canvas><button class="gnav" id="gPrev" aria-label="Previous racer">&#8249;</button><button class="gnav r" id="gNext" aria-label="Next racer">&#8250;</button><div class="gdots" id="gDots"></div></div>
+    <div class="gview"><img id="gImg" alt="" draggable="false"><button class="gnav" id="gPrev" aria-label="Previous racer">&#8249;</button><button class="gnav r" id="gNext" aria-label="Next racer">&#8250;</button><div class="gdots" id="gDots"></div></div>
     <div class="ginfo">
       <div class="gname"><b id="gName"></b><span id="gTag"></span></div>
       <div id="gStats"></div>
@@ -829,22 +829,18 @@ function renderCards(){const box=$('cards');box.textContent='';
 $('goRace').onclick=()=>{auInit();show('garage')};$('gGo').onclick=()=>{renderCards();show('select')};$('goHow').onclick=()=>show('howto');
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.to||'home'));
 // ----- garage: spinning preview, stats, colors -----
-let gR=null,gScene,gCam,gModel=null,gPad,gOn=false,gIdx=0;
+let gIdx=0,gSwipe=false;
+// racer cards: cards/<racer>-<color>.webp (art made by the player); preloaded so color taps are instant
+function cardSrc(k,c){return 'cards/'+k+'-'+c+'.webp'}
 function openGarage(){gIdx=Math.max(0,RKEYS.indexOf(ME.racer));
- if(!gR){const cv=$('gcv');gR=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});gR.setPixelRatio(Math.min(devicePixelRatio,2));
-  gScene=new THREE.Scene();gScene.add(new THREE.HemisphereLight(0xffffff,0x553344,1));const l=new THREE.DirectionalLight(0xffffff,.8);l.position.set(5,8,6);gScene.add(l);
-  gCam=new THREE.PerspectiveCamera(32,1,.1,100);gCam.position.set(0,4.8,13.8);gCam.lookAt(0,.4,0);
-  gPad=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.9,.25,40),new THREE.MeshLambertMaterial({color:0x2a2233}));gPad.position.y=-1.15;gScene.add(gPad);
-  let sx=null;cv.addEventListener('pointerdown',e=>{sx=e.clientX});cv.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)stepRacer(e.clientX<sx?1:-1);sx=null})}
- gOn=true;renderGarage();requestAnimationFrame(gLoop)}
-function closeGarage(){gOn=false}
-function gLoop(){if(!gOn)return;const cv=$('gcv'),w=cv.clientWidth,h=cv.clientHeight;if(w&&h){gR.setSize(w,h,false);gCam.aspect=w/h;gCam.updateProjectionMatrix()}
- if(gModel)gModel.rotation.y+=.012;gR.render(gScene,gCam);requestAnimationFrame(gLoop)}
+ if(!gSwipe){gSwipe=true;for(const k of RKEYS)for(let c=0;c<4;c++){const im=new Image();im.src=cardSrc(k,c)}
+  const v=$('gImg');let sx=null;v.addEventListener('pointerdown',e=>{sx=e.clientX});v.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)stepRacer(e.clientX<sx?1:-1);sx=null})}
+ renderGarage()}
+function closeGarage(){}
 function stepRacer(d){gIdx=(gIdx+d+RKEYS.length)%RKEYS.length;ME.racer=RKEYS[gIdx];try{ME.colI=+(localStorage.getItem('pr-col-'+ME.racer)||0)}catch(e){ME.colI=0}saveRacer();renderGarage()}
 function saveRacer(){try{localStorage.setItem('pr-racer',ME.racer);localStorage.setItem('pr-col-'+ME.racer,ME.colI)}catch(e){}}
 function renderGarage(){const V=VEH[ME.racer],col=V.cols[ME.colI][1],hex='#'+col.toString(16).padStart(6,'0');
- if(gModel){gScene.remove(gModel);disposeTree(gModel)}gModel=buildRacer(ME.racer,col);gModel.userData.under.visible=false;gModel.rotation.y=-.7;gScene.add(gModel);
- for(const f of gModel.userData.flame.children)f.scale.z=.5;gPad.material.color.set(new THREE.Color(col).multiplyScalar(.35));
+ const gi=$('gImg');gi.src=cardSrc(ME.racer,ME.colI);gi.alt=V.name+' in '+V.cols[ME.colI][0];
  $('gName').textContent=V.name;$('gTag').textContent=V.tag;$('gTag').style.color=neon(col)===0xffffff?'#fff':'#'+neon(col).toString(16).padStart(6,'0');
  $('gStats').innerHTML=STATN.map((n,i)=>`<div class="srow"><span>${n}</span><div class="sbar">${Array.from({length:10},(_,j)=>`<i style="${j<V.st[i]?'background:'+hex:''}"></i>`).join('')}</div><b>${V.st[i]}</b></div>`).join('');
  $('gSpec').textContent=V.spec||'';

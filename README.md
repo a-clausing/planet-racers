@@ -98,6 +98,7 @@ index.html             the whole game: HTML, CSS and JavaScript
 manifest.webmanifest   name, icons and full-screen landscape settings for "Add to Home Screen"
 sw.js                  service worker for offline play
 icons/                 app icons
+cards/                 racer card art, one per racer and color: <racer>-<0..3>.webp (0 = default color)
 ```
 
 Inside `index.html`, the main pieces are:
