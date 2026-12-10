@@ -142,6 +142,7 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
 .disc{flex:none;width:72px;height:72px;border-radius:50%;box-shadow:inset -10px -8px 18px rgba(0,0,0,.45),0 0 20px rgba(255,255,255,.12)}
 .disc.mars{background:radial-gradient(circle at 34% 32%,#f2a476,#c4532c 52%,#6b2414)}
 .disc.moon{background:radial-gradient(circle at 70% 64%,#7f8187 0 7px,transparent 8px),radial-gradient(circle at 36% 58%,#888a90 0 5px,transparent 6px),radial-gradient(circle at 58% 30%,#8a8c92 0 9px,transparent 10px),radial-gradient(circle at 34% 32%,#f4f4f6,#aeb0b5 52%,#55575c)}
+.disc.jupiter{background:radial-gradient(ellipse 14px 9px at 64% 64%,#c0503a 0 70%,transparent 100%),repeating-linear-gradient(172deg,#f1dcb8 0 7px,#d79a68 7px 12px,#b9744c 12px 15px,#ead1a8 15px 21px),#d9a77a;box-shadow:inset -12px -10px 20px rgba(0,0,0,.45),0 0 20px rgba(255,220,170,.2)}
 .disc.earth{background:radial-gradient(circle at 62% 38%,#4fa04a 0 9px,transparent 10px),radial-gradient(circle at 36% 62%,#58a84c 0 12px,transparent 13px),radial-gradient(circle at 30% 28%,rgba(255,255,255,.8) 0 4px,transparent 6px),radial-gradient(circle at 34% 32%,#7cc0ff,#2b67c9 55%,#123a7a)}
 .pt b{display:block;font:22px/1.1 'Russo One',sans-serif}.pt i{display:block;font-style:normal;color:#ffd166;font-weight:700;font-size:14px;margin:2px 0 4px}
 .pt small{display:block;font-size:14px;opacity:.9;line-height:1.35}.pt em{display:block;font-style:normal;font-size:13px;margin-top:4px;color:var(--cyan)}
@@ -239,8 +240,8 @@ body.paused #msg,body.paused #warn,body.menu #hud,body.menu #pads,body.menu #msg
 {
 const touch=matchMedia('(hover:none),(pointer:coarse)').matches;
 document.getElementById('how').innerHTML=touch
- ?'<b>Steer</b><span>Put your thumb anywhere on the left half of the screen and slide left or right. Hold the phone sideways.</span><b>Brake</b><span>The gas is always on. Brake while steering at speed to drift, and hold Brake when stopped to reverse.</span><b>Boost</b><span>Drift to fill the boost bar, then tap or hold Boost to spend it.</span><b>Racers</b><span>Five racers with different strengths: Viper (top speed), Solaris (acceleration), Bulldog (toughness), Raven (drifting) and Nebula (items). Pick one and its color before each race.</span><b>Item boxes</b><span>Drive through a ? box to grab an item, then tap Item to use it.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Race friends</b><span>Host a race and share the 4-letter code, or join a friend\'s code. Up to 4 racers, with AI filling empty spots.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>'
- :'<b>← → / A D</b><span>Steer.</span><b>↓ / S</b><span>Brake. The gas is always on. Brake while turning to drift.</span><b>Space</b><span>Boost. Drift to fill the boost bar first.</span><b>E</b><span>Use item. Drive through ? boxes to get one.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Race friends</b><span>Host a race and share the 4-letter code, or join a friend\'s code. Up to 4 racers, with AI filling empty spots.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>';
+ ?'<b>Steer</b><span>Put your thumb anywhere on the left half of the screen and slide left or right. Hold the phone sideways.</span><b>Brake</b><span>The gas is always on. Brake while steering at speed to drift, and hold Brake when stopped to reverse.</span><b>Boost</b><span>Drift to fill the boost bar, then tap or hold Boost to spend it.</span><b>Racers</b><span>Five racers with different strengths: Viper (top speed), Solaris (acceleration), Bulldog (toughness), Raven (drifting) and Nebula (items). Pick one and its color before each race.</span><b>Item boxes</b><span>Drive through a ? box to grab an item, then tap Item to use it.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Race friends</b><span>Host a race and share the 4-letter code, or join a friend\'s code. Up to 4 racers, with AI filling empty spots.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Jupiter</b><span>The track floats above the clouds. Go off the edge and you fall, then restart from where you left the deck. Watch for crosswinds pushing you sideways.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>'
+ :'<b>← → / A D</b><span>Steer.</span><b>↓ / S</b><span>Brake. The gas is always on. Brake while turning to drift.</span><b>Space</b><span>Boost. Drift to fill the boost bar first.</span><b>E</b><span>Use item. Drive through ? boxes to get one.</span><b>The path</b><span>Leaving it slows you way down. Stray too far and you get sent back to where you left it.</span><b>Race friends</b><span>Host a race and share the 4-letter code, or join a friend\'s code. Up to 4 racers, with AI filling empty spots.</span><b>Cyan pads</b><span>Free speed burst.</span><b>Jupiter</b><span>The track floats above the clouds. Go off the edge and you fall, then restart from where you left the deck. Watch for crosswinds pushing you sideways.</span><b>Ramps</b><span>On low-gravity planets, yellow-striped ramps launch you into the air. You can barely steer mid-air, and you sail right over bombs.</span>';
 if(touch)document.getElementById('opts').hidden=false;
 
 const R=new THREE.WebGLRenderer({antialias:true});
@@ -296,6 +297,14 @@ const PLANETS={
   path:{edge:'105,107,113',mid:'#73757b',main:'#5c5e64',gd:'35,35,40',gl:'150,150,156',pl:'195,195,200',pd:'55,55,60',sp:'30,30,35'},
   dustPath:0x8a8c92,dustOff:0xb8babf,gate:0x3a3d48,grav:9,deco:'craters',earth:true,stars:true,
   pads:[{f:.2,o:0},{f:.6222,o:5},{f:.8222,o:-5}]},
+ jupiter:{key:'jupiter',name:'Jupiter',track:'Storm Skyway',seed:55,laps:3,sky:true,blurb:'A floating skyway above Jupiter\'s storms. Heavy gravity, crosswinds, and nothing but clouds past the edge.',
+  // sweeping loop of hover-deck with two crosswind stretches
+  cp:[[0,0],[140,-10],[250,50],[270,150],[200,210],[230,290],[150,350],[40,320],[-40,370],[-160,340],[-210,250],[-150,190],[-230,110],[-200,20],[-100,-20]],
+  zones:[{kind:'wind',a:5,b:7},{kind:'wind',a:10,b:12}],
+  fog:0xe2b88e,fogN:220,fogF:1300,hemi:[0xfff1dc,0x8a5a3a,.95],sun:[0xfff6ea,.85],
+  sky:{lo:[.96,.8,.6],mid:[.78,.56,.46],hi:[.17,.15,.34],sd:[-.3,.35,.9],sc:[1,.97,.9],gl:[.5,.4,.3]},
+  dustPath:0x9fe8ff,dustOff:0x9fe8ff,gate:0x1d2233,grav:60,jv:1.5,rampMax:99,deco:'skyway',
+  pads:[{f:.17,o:0},{f:.38,o:-6},{f:.6,o:6},{f:.82,o:0}]},
  earth:{key:'earth',name:'Earth',track:'Coast to Peaks',seed:33,laps:1,n:2400,scale:1.9,blurb:'One huge, twisty lap: S-bends through the fields, a wavy beach run, mountain switchbacks with jumps and a forest snake.',
   // winding trail: S-bends, hairpins, wavy beach run, mountain switchbacks with short ramp straights, forest snake
   cp:[[0,0],[80,35],[160,-15],[240,40],[320,0],[400,45],[470,10],[540,40],[555,110],[500,150],[540,210],[610,250],[660,320],[640,410],[670,500],[645,590],[670,680],[630,760],[550,790],[470,770],[390,800],[270,800],[190,830],[110,805],[-10,805],[-80,835],[-130,810],[-210,800],[-260,740],[-230,680],[-160,670],[-110,620],[-170,560],[-230,500],[-170,440],[-110,380],[-180,320],[-240,260],[-180,200],[-110,150],[-150,80],[-100,20],[-50,-10]],
@@ -324,10 +333,30 @@ function pathTex(C){return tex(256,256,(g,w,h)=>{const gr=g.createLinearGradient
 const far=(a,b,m)=>{const d=Math.abs(a-b);return Math.min(d,N-d)>m};
 function pickRamps(){const sc=[];for(let i=0;i<N;i++){if(PL.rampZone&&zoneAt(i)!==PL.rampZone)continue;let t=0;for(let k=-6;k<42;k++)t+=CURV[(i+k+N)%N];sc.push([t,i])}sc.sort((a,b)=>a[0]-b[0]);
  const avoid=[...(PL.boxes||BOXF).map(f=>Math.round(f*N)),...PADS.map(p=>p.i)],out=[];
- for(const [t,i] of sc){if(out.length>=3||t>(PL.rampZone?3.5:1.2))break;if(out.every(o=>far(o,i,220/DS))&&avoid.every(a=>far(a,i,80/DS))&&far(0,i,120/DS))out.push(i)}return out}
+ for(const [t,i] of sc){if(out.length>=3||t>(PL.rampMax||(PL.rampZone?3.5:1.2)))break;if(out.every(o=>far(o,i,220/DS))&&avoid.every(a=>far(a,i,80/DS))&&far(0,i,120/DS))out.push(i)}return out}
 function trackDist(x,z){let md=1e9;for(let i=0;i<N;i+=6){const dx=P[i].x-x,dz=P[i].z-z;md=Math.min(md,dx*dx+dz*dz)}return Math.sqrt(md)}
 function disposeTree(o){o.traverse(c=>{if(c.geometry&&!c.geometry.shared)c.geometry.dispose();if(c.material&&!c.material.shared)c.material.dispose()})}
 
+// Jupiter: a glowing hover-deck held up by tethers, over a sea of banded clouds with the Great Red Spot
+function buildSkyway(){
+ const dt=tex(256,256,(g,w,h)=>{g.fillStyle='#2b3047';g.fillRect(0,0,w,h);
+  for(let y=0;y<h;y+=64){g.fillStyle='#1c2033';g.fillRect(0,y,w,3)}for(let i=0;i<700;i++){g.fillStyle=`rgba(255,255,255,${rnd()*.06})`;g.fillRect(rnd()*w,rnd()*h,2,2)}
+  for(let x of[.25,.75]){g.fillStyle='rgba(120,200,255,.18)';g.fillRect(w*x-2,0,4,h)}
+  g.fillStyle='#5ff4ff';for(let y=8;y<h;y+=64)g.fillRect(w/2-3,y,6,30);
+  g.fillStyle='rgba(95,244,255,.55)';g.fillRect(0,0,10,h);g.fillRect(w-10,0,10,h)});worldTex.push(dt);
+ const deck=new THREE.Mesh(ribbon(-HW-1,HW+1,.03,.03,24),new THREE.MeshLambertMaterial({map:dt,side:THREE.DoubleSide}));world.add(deck);
+ world.add(new THREE.Mesh(ribbon(-HW-1,HW+1,-.9,-.9,24),new THREE.MeshLambertMaterial({color:0x151826,side:THREE.DoubleSide})));
+ const edge=new THREE.MeshBasicMaterial({color:0x5ff4ff,side:THREE.DoubleSide});for(const sd of[-1,1])world.add(new THREE.Mesh(ribbon(sd*(HW+1),sd*(HW+1),-.9,.03,24),edge));
+ const teth=new THREE.MeshBasicMaterial({color:0x8fdcff,transparent:true,opacity:.28}),tg=new THREE.CylinderGeometry(.35,.35,150,6),ng=new THREE.SphereGeometry(.7,8,6);
+ for(let i=0;i<N;i+=40){for(const sd of[-1,1]){const p=P[i],n=NM[i],x=p.x+n.x*sd*(HW+.5),z=p.z+n.z*sd*(HW+.5);const t=new THREE.Mesh(tg,teth);t.position.set(x,-76,z);world.add(t);const nd=new THREE.Mesh(ng,edge);nd.position.set(x,-1,z);world.add(nd)}}
+ const ct=tex(512,512,(g,w,h)=>{const C=['#f3e2c7','#e7c39a','#d39868','#b8744c','#f0d8b2','#c98a5c','#e9cfa8','#a8653f'];let y=0,k=0;
+  while(y<h){const bh=18+rnd()*46;g.fillStyle=C[k++%C.length];g.beginPath();g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*.03+y)*5);g.lineTo(w,y+bh+6);for(let x=w;x>=0;x-=16)g.lineTo(x,y+bh+Math.sin(x*.025+y*2)*6);g.fill();y+=bh}
+  for(let i=0;i<90;i++){g.strokeStyle=`rgba(255,250,235,${.08+rnd()*.12})`;g.lineWidth=2+rnd()*3;g.beginPath();g.ellipse(rnd()*w,rnd()*h,10+rnd()*40,3+rnd()*8,0,0,7);g.stroke()}});
+ ct.repeat.set(3,3);worldTex.push(ct);
+ const sea=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshBasicMaterial({map:ct}));sea.rotation.x=-Math.PI/2;sea.position.y=-150;sea.name='clouds';world.add(sea);
+ const rs=tex(256,160,(g,w,h)=>{for(let k=0;k<9;k++){const f=1-k/9;g.fillStyle=`rgba(${190+k*6},${70+k*12},${50+k*8},${.55+k*.04})`;g.beginPath();g.ellipse(w/2,h/2,w/2*f,h/2*f,.05*k,0,7);g.fill()}});worldTex.push(rs);
+ const spot=new THREE.Mesh(new THREE.PlaneGeometry(900,520),new THREE.MeshBasicMaterial({map:rs,transparent:true,depthWrite:false}));spot.rotation.x=-Math.PI/2;spot.position.set(60,-149,260);spot.name='spot';world.add(spot);
+ const fl=new THREE.Mesh(new THREE.CircleGeometry(160,24),new THREE.MeshBasicMaterial({color:0xfff6e0,transparent:true,opacity:0,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.y=-147;fl.name='flash';world.add(fl)}
 function buildWorld(key){
  PL=PLANETS[key];seed=PL.seed;N=PL.n||900;
  if(world){scene.remove(world);disposeTree(world);worldTex.forEach(t=>t.dispose());worldTex=[]}
@@ -345,13 +374,14 @@ function buildWorld(key){
  const near=v=>{let b=0,bd=1e18;for(let i=0;i<N;i++){const dx=P[i].x-v[0]*(PL.scale||1.6),dz=P[i].z-v[1]*(PL.scale||1.6),d=dx*dx+dz*dz;if(d<bd){bd=d;b=i}}return b};
  ZONES=(PL.zones||[]).map(z=>({kind:z.kind,a:near(PL.cp[z.a]),b:near(PL.cp[z.b])}));
  // ground + path
+ if(PL.sky)buildSkyway();else{
  const gt=groundTex(PL.ground);gt.repeat.set(140,140);const pt=pathTex(PL.path);worldTex.push(gt,pt);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshLambertMaterial({map:gt}));ground.rotation.x=-Math.PI/2;ground.position.y=-.05;world.add(ground);
  { // the path, with its own look inside zones such as the beach
   const own=ZONES.filter(z=>PL.zpath&&PL.zpath[z.kind]).map(z=>({...z,b:z.b<z.a?z.b+N:z.b})).sort((a,b)=>a.a-b.a);
   const pm=t=>new THREE.MeshLambertMaterial({map:t,transparent:true,depthWrite:false}),seg=(a,b,t)=>{const m=new THREE.Mesh(ribbon(-HW-3,HW+3,.03,.03,30,a,b),pm(t));m.renderOrder=2;world.add(m)};
   let cur=0;for(const z of own){if(z.a>cur)seg(cur,z.a,pt);const zt=pathTex(PL.zpath[z.kind]);worldTex.push(zt);seg(z.a,z.b,zt);cur=z.b}
-  if(cur<N)seg(cur,N,pt);}
+  if(cur<N)seg(cur,N,pt);}}
  // start gate
  const gate=new THREE.Group();gate.position.copy(P[0]);gate.rotation.y=hd(T[0]);world.add(gate);
  const line=new THREE.Mesh(new THREE.PlaneGeometry(HW*2,3),new THREE.MeshLambertMaterial({map:chk}));line.rotation.x=-Math.PI/2;line.position.y=.04;gate.add(line);
@@ -367,7 +397,8 @@ function buildWorld(key){
  for(const ri of RAMPS){const g=new THREE.Group();g.position.copy(P[ri]);g.rotation.y=hd(T[ri]);
   const w=new THREE.Mesh(new THREE.BoxGeometry(HW*2-2,.5,8),new THREE.MeshLambertMaterial({map:rampTex}));w.rotation.x=-.2;w.position.y=.5;g.add(w);world.add(g)}
  // scenery
- if(PL.deco==='mesas'){
+ if(PL.deco==='skyway'){}
+ else if(PL.deco==='mesas'){
   const ms=[0xa94c2f,0xbf6440,0x8a3d2c,0xcf7c50].map(c=>new THREE.MeshLambertMaterial({color:c,flatShading:true})),rg=new THREE.CylinderGeometry(.75,1,1,7);
   for(let placed=0,tries=0;placed<150&&tries<4000;tries++){const x=30+(rnd()-.5)*1300,z=140+(rnd()-.5)*1300,r=6+rnd()*24;
    if(trackDist(x,z)<HW+r+34)continue;const h=8+rnd()*rnd()*90,m=new THREE.Mesh(rg,ms[placed%4]);m.scale.set(r,h,r*(.6+rnd()*.7));m.position.set(x,h/2-1,z);m.rotation.y=rnd()*6;world.add(m);placed++}
@@ -412,6 +443,7 @@ function buildWorld(key){
  }
  // sky decorations
  if(PL.moons)for(const [x,y,z,r] of[[-420,520,1000,26],[520,300,1050,14]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:0xd9c8c0,fog:false}));m.position.set(x,y,z);skyDeco.add(m)}
+ if(PL.key==='jupiter'){for(const [x,y,z,r,c] of[[-500,420,1050,30,0xe8c95a],[560,260,1080,22,0xeee6d2]]){const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,12),new THREE.MeshBasicMaterial({color:c,fog:false}));m.position.set(x,y,z);skyDeco.add(m)}}
  if(PL.clouds){const cm=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,fog:false});
   for(let k=0;k<18;k++){const a=rnd()*6.283,d=900+rnd()*250,y=180+rnd()*260,g=new THREE.Group();g.position.set(Math.cos(a)*d,y,Math.sin(a)*d);
    for(let b=0;b<4;b++){const m=new THREE.Mesh(new THREE.SphereGeometry(30+rnd()*30,10,8),cm);m.position.set((b-1.5)*45,rnd()*12,rnd()*30);m.scale.y=.55;g.add(m)}skyDeco.add(g)}}
@@ -525,7 +557,7 @@ try{tiltInv=localStorage.getItem('dr-inv')==='1'}catch(e){}
 let state='menu',clock=0,count=0,shake=0,splits=[],lastLapT=0;
 
 function reset(){
- const G=ME.grid||[-24,5],s=at(G[0]);Object.assign(ME,{x:s.p.x+NM[s.i].x*G[1],z:s.p.z+NM[s.i].z*G[1],h:hd(T[s.i]),s:0,lap:0,idx:s.i,heat:23,armed:false,fs:false,y:0,vy:0,off:false,oob:0,lastOn:s.i,drift:false,padT:0,roll:0,done:false,prog:G[0],ft:0,lat:G[1],spin:0,slowT:0,item:null,ammo:0,rollT:0,next:null});ME.md=ME.h;
+ const G=ME.grid||[-24,5],s=at(G[0]);Object.assign(ME,{x:s.p.x+NM[s.i].x*G[1],z:s.p.z+NM[s.i].z*G[1],h:hd(T[s.i]),s:0,lap:0,idx:s.i,heat:23,armed:false,fs:false,falling:false,inWind:false,y:0,vy:0,off:false,oob:0,lastOn:s.i,drift:false,padT:0,roll:0,done:false,prog:G[0],ft:0,lat:G[1],spin:0,slowT:0,item:null,ammo:0,rollT:0,next:null});ME.md=ME.h;
  AIS.forEach(a=>Object.assign(a,{d:a.d0,lane:a.l0,lt:a.l0,sp:0,burst:0,charge:0,prog:a.d0,done:false,ft:0,spin:0,slowT:0,item:null,ammo:0,itemT:0,y:0,vy:0}));
  if(window.drItems)clearItems();
  clock=0;splits=[];lastLapT=0;
@@ -542,10 +574,10 @@ let msgT=0;const say=(t,d=1,big=false)=>{const m=$('msg');m.textContent=t;m.clas
 function updMe(dt){
  const racing=state==='race'&&!ME.done;
  ME.spin-=dt;ME.slowT-=dt;
- if(ME.oob>0){const was=ME.oob;ME.oob-=dt;if(was>.45&&ME.oob<=.45){const i=ME.lastOn;ME.x=P[i].x;ME.z=P[i].z;ME.h=ME.md=hd(T[i]);ME.s=0;ME.idx=i;$('fade').classList.remove('on')}}
- const ctl=racing&&ME.spin<=0&&ME.oob<=0;
+ if(ME.oob>0){const was=ME.oob;ME.oob-=dt;if(was>.45&&ME.oob<=.45){const i=ME.lastOn;ME.x=P[i].x;ME.z=P[i].z;ME.h=ME.md=hd(T[i]);ME.s=0;ME.idx=i;ME.y=0;ME.vy=0;ME.falling=false;$('fade').classList.remove('on')}}
+ const ctl=racing&&ME.spin<=0&&ME.oob<=0&&!ME.falling;
  const air=ME.y>0;
- const steer=ctl?Math.max(-1,Math.min(1,(inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer))*(air?.35:1):0;
+ const steer=ctl?Math.max(-1,Math.min(1,(inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer))*(air?(PL.sky?.75:.35):1):0;
  // drifting: easier to start, holds while Brake stays down, and charges faster the longer you hold it
  const drift=ctl&&!air&&inp.brake&&ME.s>(ME.drift?18:24)&&(ME.drift||Math.abs(steer)>.15);
  ME.dT=drift?(ME.dT||0)+dt:0;if(!drift)ME.lastTier=0;const tier=ME.dT>2?2:ME.dT>1?1:0;
@@ -572,10 +604,18 @@ function updMe(dt){
  if(prev<N*.2&&ME.idx>N*.8)ME.lap--;
  const p=P[ME.idx],n=NM[ME.idx],d=(ME.x-p.x)*n.x+(ME.z-p.z)*n.z;ME.lat=d;
  // low-gravity jumps
- if(ME.y>0||ME.vy>0){ME.vy-=PL.grav*dt;ME.y+=ME.vy*dt;if(ME.y<=0){ME.y=0;ME.vy=0;shake=Math.max(shake,.3);puff(ME.x,ME.z,dustAt(ME.idx,Math.abs(d)>OFF),14,3,5);sfx('land')}}
+ if(ME.y>0||ME.vy>0){ME.vy-=PL.grav*dt;ME.y+=ME.vy*dt;if(ME.y<=0){ME.y=0;ME.vy=0;shake=Math.max(shake,PL.grav>30?.6:.3);puff(ME.x,ME.z,dustAt(ME.idx,Math.abs(d)>OFF),14,3,5);sfx('land')}}
  else if(racing)for(const ri of RAMPS){const di=Math.abs(ME.idx-ri);if(Math.min(di,N-di)<=1&&Math.abs(d)<HW&&ME.s>15){ME.vy=(4+ME.s*.1)*(PL.jv||1);ME.y=.01;sfx('jump');if(ME.s>60)say('Big air!',.8)}}
- ME.off=Math.abs(d)>OFF&&ME.y<=0;if(!ME.off&&Math.abs(d)<=OFF)ME.lastOn=ME.idx;
- if(ME.off&&ME.y<=0&&ME.oob<=0&&Math.abs(d)>OOB&&racing){ME.oob=.9;say('Out of bounds',1.3);sfx('hurt');$('fade').classList.add('on')}
+ ME.off=Math.abs(d)>OFF&&ME.y<=0&&!PL.sky;if(!ME.off&&Math.abs(d)<=OFF)ME.lastOn=ME.idx;
+ if(PL.sky&&racing&&ME.oob<=0){ // skyway: past the edge there's nothing but cloud
+  if(!ME.falling&&Math.abs(d)>HW+1.5&&ME.y<=.01&&ME.vy<=0){ME.falling=true;ME.vy=-2;say('Falling!',1.2)}
+  if(ME.falling){ME.vy-=45*dt;ME.y+=ME.vy*dt;if(ME.y<-16){ME.oob=.9;sfx('hurt');$('fade').classList.add('on')}}}
+ // crosswinds push you sideways in the wind zones
+ if(PL.sky&&racing&&!ME.falling&&ME.oob<=0&&zoneAt(ME.idx)==='wind'){const g=Math.sin(clock*.8+ME.idx*.013)*(.55+.45*Math.sin(clock*2.1)),nn=NM[ME.idx];
+  ME.x+=nn.x*g*12*dt;ME.z+=nn.z*g*12*dt;if(!ME.inWind){ME.inWind=true;say('Crosswind!',1.3)}
+  if(Math.random()<dt*30){const a=(Math.random()-.5)*60,f=8+Math.random()*30,px=ME.x+Math.sin(ME.h)*f+nn.x*a,pz=ME.z+Math.cos(ME.h)*f+nn.z*a;streak(px,pz,nn.x*g*40,nn.z*g*40)}}
+ else ME.inWind=false;
+ if(!PL.sky&&ME.off&&ME.y<=0&&ME.oob<=0&&Math.abs(d)>OOB&&racing){ME.oob=.9;say('Out of bounds',1.3);sfx('hurt');$('fade').classList.add('on')}
  for(const pd of PADS){const di=Math.abs(ME.idx-pd.i);if(Math.min(di,N-di)<=2&&Math.abs(d-pd.o)<3.4){if(ME.padT<=0){shake=.2;sfx('pad')}ME.padT=1.1}}
  ME.prog=(ME.lap-1)*L+ME.idx*DS;
  if(PL.laps===1&&racing&&!ME.fs&&ME.lap===1&&ME.idx>N*.75){ME.fs=true;say('Final stretch!',1.3);sfx('lap')}
@@ -656,6 +696,7 @@ const SFX={
  scrape:()=>noise(.18,{vol:.12,type:'bandpass',freq:900}),
  hurt:()=>tone(500,.6,{type:'sine',vol:.16,to:90}),
  lap:()=>{tone(784,.15,{type:'triangle',vol:.2});tone(1047,.28,{type:'triangle',vol:.2,delay:.12})},
+ thunder:()=>{noise(1.6,{vol:.28,freq:220,to:60});tone(55,1.2,{type:'sine',vol:.18,to:35})},
  jump:()=>tone(260,.5,{type:'sine',vol:.16,to:620}),
  land:()=>noise(.3,{vol:.3,freq:500,to:90}),
  finish:()=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,{type:'triangle',vol:.18,delay:i*.1}))};
@@ -689,6 +730,10 @@ const SONGS={
   bp:[0,null,12,0,null,0,12,null,0,null,12,0,7,null,12,0],kick:[0,4,8,12],snare:[4,12],lead:'triangle',
   mel:[[[0,74,2],[2,76,2],[4,79,4],[8,78,2],[10,76,2],[12,74,4]],[[0,74,4],[4,78,2],[6,81,2],[8,78,4],[12,74,4]],[[0,76,2],[2,79,2],[4,83,4],[8,81,2],[10,79,2],[12,76,4]],[[0,72,4],[4,76,4],[8,79,4],[12,76,4]],
    [[0,79,2],[2,81,2],[4,83,2],[6,81,2],[8,79,4],[12,74,4]],[[0,78,4],[4,74,2],[6,78,2],[8,81,8]],[[0,76,2],[2,79,2],[4,84,4],[8,83,4],[12,79,4]],[[0,81,8],[8,78,4],[12,74,4]]]},
+ jupiter:{bpm:124,fin:130,ch:[[57,60,64],[57,60,65],[55,60,64],[55,59,62],[57,60,64],[57,60,65],[55,59,62],[56,59,64]],bs:[45,41,48,43,45,41,43,40],
+  bp:[0,null,12,0,null,0,12,null,0,null,12,0,7,null,12,0],kick:[0,4,8,12],snare:[4,12],lead:'triangle',
+  mel:[[[0,76,2],[2,74,2],[4,72,4],[8,69,4],[12,72,4]],[[0,77,4],[4,76,2],[6,74,2],[8,72,8]],[[0,72,2],[2,74,2],[4,76,4],[8,79,4],[12,76,4]],[[0,74,8],[8,71,4],[12,74,4]],
+   [[0,81,4],[4,79,2],[6,77,2],[8,76,4],[12,72,4]],[[0,77,2],[2,76,2],[4,74,4],[8,72,4],[12,69,4]],[[0,71,2],[2,72,2],[4,74,4],[8,76,4],[12,79,4]],[[0,80,8],[8,76,4],[12,71,4]]]},
  moon:{bpm:112,fin:118,ch:[[64,67,71],[60,64,67],[62,67,71],[62,66,69],[64,67,71],[60,64,67],[57,60,64],[59,63,66]],bs:[40,36,43,38,40,36,33,35],
   bp:[0,null,null,12,null,null,0,null,0,null,null,12,null,7,null,null],kick:[0,6,10],snare:[8],lead:'sine',
   mel:[[[0,76,4],[4,79,2],[6,78,2],[8,76,6],[14,74,2]],[[0,72,4],[4,76,4],[8,79,6],[14,76,2]],[[0,74,2],[2,76,2],[4,79,4],[8,83,4],[12,81,4]],[[0,78,8],[8,74,4],[12,76,4]],
@@ -724,6 +769,7 @@ const dGeo=new THREE.BufferGeometry();dGeo.setAttribute('position',new THREE.Buf
 const dustTex=tex(32,32,(g,w,h)=>{const gr=g.createRadialGradient(16,16,0,16,16,16);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.5,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 const dust=new THREE.Points(dGeo,new THREE.PointsMaterial({size:2.6,map:dustTex,vertexColors:true,transparent:true,depthWrite:false,opacity:.75}));dust.frustumCulled=false;scene.add(dust);
 let dI=0;const tc=new THREE.Color();
+function streak(x,z,vx,vz){const i=dI++%DN;dPos[i*3]=x;dPos[i*3+1]=1+Math.random()*3;dPos[i*3+2]=z;dVel[i*3]=vx;dVel[i*3+1]=4;dVel[i*3+2]=vz;dLife[i]=.7;dCol[i*3]=dCol[i*3+1]=dCol[i*3+2]=1}
 function puff(x,z,col,n,spread,up){tc.setHex(col);for(let k=0;k<n;k++){const i=dI++%DN;
  dPos[i*3]=x+(rnd()-.5)*spread;dPos[i*3+1]=.4;dPos[i*3+2]=z+(rnd()-.5)*spread;
  dVel[i*3]=(rnd()-.5)*5;dVel[i*3+1]=up*(.5+rnd()*.6);dVel[i*3+2]=(rnd()-.5)*5;dLife[i]=1;
@@ -867,7 +913,7 @@ const SCR=['home','garage','select','howto','online'];let garageBack=null;
 function show(id){for(const k of SCR)$(k).hidden=k!==id;if(id==='garage')openGarage();else closeGarage()}
 function bestOf(k){try{const v=+localStorage.getItem('pr-best-'+k)||(k==='mars'?+localStorage.getItem('dr-best'):0);return v?fmt(v):''}catch(e){return ''}}
 function renderCards(){const box=$('cards');box.textContent='';
- for(const k of['earth','moon','mars']){const pl=PLANETS[k],b=document.createElement('button');b.className='pcard';
+ for(const k of['earth','moon','mars','jupiter']){const pl=PLANETS[k],b=document.createElement('button');b.className='pcard';
   const d=document.createElement('span');d.className='disc '+k;const t=document.createElement('span');t.className='pt';
   const nb=document.createElement('b'),ni=document.createElement('i'),ns=document.createElement('small'),ne=document.createElement('em');
   nb.textContent=pl.name;ni.textContent=pl.track;ns.textContent=pl.blurb;const bt=bestOf(k);ne.textContent=bt?'Best: '+bt:'';t.append(nb,ni,ns,ne);b.append(d,t);
@@ -984,7 +1030,7 @@ function lobbyUI(){if(!NET.on)return;$('onCode').textContent=NET.code;
  const ul=$('onPlayers');ul.textContent='';NET.players.forEach((p,i)=>{const li=document.createElement('li'),dot=document.createElement('span');dot.className='dot';dot.style.background='#'+p.col.toString(16).padStart(6,'0');
   li.append(dot,`${p.name} · ${VEH[p.racer]?VEH[p.racer].name:''}${i===0?' (host)':''}${p.id===NET.myId?' (you)':''}`);ul.append(li)});
  for(let i=NET.players.length;i<4;i++){const li=document.createElement('li');li.className='ai';li.textContent='Open spot (AI racer if empty)';ul.append(li)}
- const pk=$('onPlanets');pk.textContent='';for(const k of['earth','moon','mars']){const b=document.createElement('button');b.className='opt'+(NET.planet===k?' on':'');b.textContent=PLANETS[k].name;b.disabled=!NET.host;
+ const pk=$('onPlanets');pk.textContent='';for(const k of['earth','moon','mars','jupiter']){const b=document.createElement('button');b.className='opt'+(NET.planet===k?' on':'');b.textContent=PLANETS[k].name;b.disabled=!NET.host;
   b.onclick=()=>{NET.planet=k;broadcastLobby()};pk.append(b)}
  $('onStart').hidden=!NET.host;$('onWait').hidden=NET.host}
 $('goOnline').onclick=()=>{auInit();readName();show('online');onlineStep(NET.on?'lobby':'choose')};
@@ -1056,7 +1102,8 @@ function frame(now){
  shake=Math.max(0,shake-dt*1.5);cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;
  look.set(ME.x+fx*9,1.6+ME.y*.9,ME.z+fz*9);cam.lookAt(look);
  const fov=70+Math.max(0,ME.s-45)*.4;cam.fov+=(fov-cam.fov)*Math.min(1,4*dt);cam.updateProjectionMatrix();
- sky.position.copy(cam.position);{const e=skyDeco.getObjectByName('earth');if(e)e.rotation.y+=dt*.03;const w=world.getObjectByName('water');if(w)w.material.map.offset.x+=dt*.01}
+ sky.position.copy(cam.position);{const e=skyDeco.getObjectByName('earth');if(e)e.rotation.y+=dt*.03;const w=world.getObjectByName('water');if(w)w.material.map.offset.x+=dt*.01;const cl=world.getObjectByName('clouds');if(cl){cl.material.map.offset.x+=dt*.004;const sp=world.getObjectByName('spot');sp.rotation.z+=dt*.01;const fl=world.getObjectByName('flash');
+  if(Math.random()<dt*.35){fl.position.x=ME.x+(Math.random()-.5)*900;fl.position.z=ME.z+(Math.random()-.5)*900;fl.material.opacity=.95;setTimeout(()=>sfx('thunder'),300+Math.random()*700)}fl.material.opacity=Math.max(0,fl.material.opacity-dt*5)}}
  R.render(scene,cam);
  // hud
  document.body.classList.toggle('menu',state==='menu');
