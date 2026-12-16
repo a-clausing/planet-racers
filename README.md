@@ -60,9 +60,22 @@ Phones connect directly to each other using [PeerJS](https://peerjs.com/) (its f
 
 Racers at the back get the stronger items. Rivals pick up and use items too.
 
+## Aliens
+
+Pick a driver first. You race the other three as rivals.
+
+| Alien | From | Personality | Perk |
+|---|---|---|---|
+| Jax | Earth | Hotshot kid pilot who learned to fly before walking | +1 Acceleration |
+| Lumi | The Moon | Sleepy moon-bunny who somehow drifts better than anyone awake | +1 Drift charge |
+| Rusk | Mars | Scrappy canyon racer made of red rock; never backs down | +1 Top speed |
+| Gusto | Jupiter | Big gassy cloud creature who puffs up huge when angry | +1 Toughness |
+
+Drivers sit in the cockpit, turn their heads into corners, and pop speech bubbles with little alien voices when they get hit or land a hit on you.
+
 ## Racers
 
-Pick your racer and its color before each race. Rivals drive the other racers.
+Twin-engine racers: two big engines out front, joined by a glowing binder beam and tethered to a small open cockpit. Any alien can drive any racer; the alien's perk adds to the racer's stats (max 10).
 
 | Racer | Strength | Speed | Accel | Handling | Drift charge | Toughness | Colors (first is default) |
 |---|---|---|---|---|---|---|---|
@@ -72,9 +85,11 @@ Pick your racer and its color before each race. Rivals drive the other racers.
 | Raven | Drifting and handling | 6 | 6 | 8 | 8 | 4 | Midnight Purple, Jet Black, Blood Red, Steel Blue |
 | Nebula | Technology; starts with an item, slightly better items | 6 | 6 | 6 | 6 | 6 | Nebula Teal, Cosmic Blue, Silver, Magenta |
 
-Every racer's stats add up to 32 (Nebula 30, plus its item perk). Each has one standout, and the gap between best and worst is kept small so any racer can win.
+### Engine damage, crashes and rams
 
-Toughness controls how long you spin out when hit and how much speed bumps and rough ground cost you.
+- Getting hit by items, crashing and being rammed damages your engines (Toughness reduces it). Past half they smoke and you lose a little top speed; near the top they catch fire and you lose more. Max it out and the engine blows: you crash. Engines slowly recover on their own. A flame meter appears under your item slot when you're damaged.
+- Rocks (and on Jupiter, red-ringed pylons) sit along the edges of the path. Hit one fast and you crash for two seconds, then relaunch from a stop. Slow bumps just cost speed.
+- Rivals sometimes swerve to ram you when they're alongside.
 
 ## Planets
 
@@ -111,12 +126,12 @@ index.html             the whole game: HTML, CSS and JavaScript
 manifest.webmanifest   name, icons and full-screen landscape settings for "Add to Home Screen"
 sw.js                  service worker for offline play
 icons/                 app icons
-cards/                 racer card art, one per racer and color: <racer>-<0..3>.webp (0 = default color)
+cards/                 earlier racer card art (not used since the twin-engine rebuild)
 ```
 
 Inside `index.html`, the main pieces are:
 
-- **`VEH`**: the five racers: shape (`build`), stats, colors and thruster spots; `buildRacer(key, color)` makes one
+- **`VEH`** and **`ALIENS`**: the five twin-engine racers (shape, stats, colors) and the four alien drivers (look, perk, voice, lines); `buildRacer(key, color, alien)` builds one with its driver
 - **`PLANETS`**: one entry per planet: track shape (`cp` control points), size, laps, colors, sky, gravity, zones (such as the beach), item box and pad spots
 - **`buildWorld(key)`**: builds a planet's track, ground, scenery and sky
 - **`updMe` / `updAI`**: player and rival physics (drifting, boost, jumps, off-path rules)
