@@ -31,6 +31,18 @@ After the race the host can take everyone **Back to lobby** for a rematch.
 
 Phones connect directly to each other using [PeerJS](https://peerjs.com/) (its free public service introduces the phones). The host's phone relays messages and runs the AI racers, so the race ends if the host leaves. A slow connection can make other racers look a little jumpy.
 
+## Planet Racers 64 (retro version)
+
+A separate, retro take on the game lives in [`retro/index.html`](retro/index.html) and plays at **https://a-clausing.github.io/planet-racers/retro/**. It's a single self-contained file in the style of a 1999 console racer:
+
+- Drawn at about 240 lines tall and scaled up with chunky pixels, low-poly worlds, heavy fog and a pixel font.
+- Twin-engine pods linked by a glowing energy beam, top speeds around 600 mph, 3 laps against 7 rivals.
+- Four worlds: **Sunscar Canyon** (Ozzara, desert), **Frostfang Run** (Glacis, ice), **Tidewalk Circuit** (Thalor, ocean platforms and a glass tunnel) and **Molten Mines** (Vulkor, lava and conveyor belts). Each has a hidden shortcut, a big jump and a hazard section.
+- Drift to charge boost; boosting heats the engines (max it and power cuts out). Walls and rocks damage the left or right engine separately; too much and you blow up.
+- Item boxes: Turbo, Mine, Shield and Repair.
+- Three circuits (Dust, Comet and Inferno Cups) with points and prize money, Grunko's Junkyard for upgrades (new or cheaper used parts), and 8 pilots to unlock.
+- Progress saves on the device (`localStorage`).
+
 ## How to play
 
 | | Phone | Keyboard |
