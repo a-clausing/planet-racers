@@ -203,6 +203,7 @@ tr.me td{color:var(--gold)}
 <div class="scr dim" id="pause" hidden>
  <h2>PAUSED</h2>
  <button class="btn" id="pResume">RESUME</button>
+ <button class="btn dk" id="pCam">CAMERA: FAR</button>
  <button class="btn alt" id="pRestart">RESTART RACE</button>
  <button class="btn dk" id="pMenu">MAIN MENU</button>
 </div>
@@ -266,7 +267,7 @@ sky.renderOrder=-10;scene.add(sky);
 const showScene=new THREE.Scene(),showCam=new THREE.PerspectiveCamera(36,4/3,.5,300);
 showScene.background=new THREE.Color(0x140a2a);showScene.fog=new THREE.Fog(0x140a2a,40,120);
 showScene.add(new THREE.HemisphereLight(0xffffff,0x4a2a6a,1));{const d=new THREE.DirectionalLight(0xfff1d6,.8);d.position.set(3,6,4);showScene.add(d)}
-function resize(){const a=innerWidth/Math.max(1,innerHeight);RH=240;RW=Math.round(RH*a);R.setSize(RW,RH,false);fxc.width=RW;fxc.height=RH;
+function resize(){const a=innerWidth/Math.max(1,innerHeight);RH=Math.min(360,Math.max(240,Math.round(innerHeight*.9)));RW=Math.round(RH*a);R.setSize(RW,RH,false);fxc.width=RW;fxc.height=RH;
  cam.aspect=a;cam.updateProjectionMatrix();showCam.aspect=a;showCam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
@@ -663,7 +664,7 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  const rr=fixing?8+S.rep*1.6:S.rep*.3;m.dL=Math.max(0,m.dL-rr*dt);m.dR=Math.max(0,m.dR-rr*dt);
  const ctl=racing&&m.spin<=0,air=m.air;
  let si=clamp((inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer,-1,1);
- const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steer=ctl?clamp(si*(air?.3:1)+bias,-1.2,1.2):0;
+ const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steerT=ctl?clamp(si*(air?.3:1)+bias,-1.2,1.2):0;m.stS=(m.stS||0)+(steerT-(m.stS||0))*Math.min(1,9*dt);let steer=m.stS;
  // POWER-SLIDE: brake while turning at speed to swing the pod round tight corners
  const drift=ctl&&!air&&inp.brake&&m.s>(m.drift?26:40)&&(m.drift||Math.abs(si)>.2);m.drift=drift;
  // BOOST: hold full speed until BOOST READY lights up, then hold BOOST. The engines spool up, then you surge.
@@ -738,7 +739,7 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
   if(drift){const sc=0xffd27a;for(const s of[-1,1]){const ex=m.x+Math.cos(m.h)*s*EX,ez=m.z-Math.sin(m.h)*s*EX;FX.emit(ex,m.y+.5,ez,(Math.random()-.5)*6,4,(Math.random()-.5)*6,sc,.3,8);DUST.emit(ex,m.y+.3,ez,(Math.random()-.5)*10,3+Math.random()*3,(Math.random()-.5)*10,c,.5,10)}}
   else if(m.off&&Math.random()<.7)DUST.emit(bx,m.y+.4,bz,(Math.random()-.5)*12,4+Math.random()*4,(Math.random()-.5)*12,c,.6,10)}
  return boosting}
-function placeMe(dt,steer,drift){const m=ME,u=m.mesh.userData;m.mesh.position.set(m.x,m.y+1.5+Math.sin(clock*7)*.12,m.z);
+function placeMe(dt,steer,drift){const m=ME,u=m.mesh.userData;m.mesh.position.set(m.x,m.y+1.5+Math.sin(clock*4)*.08,m.z);
  m.roll=lerp(m.roll||0,steer*.6+(drift?steer*.3:0),Math.min(1,7*dt));m.mesh.rotation.set(clamp(-m.vy*.012,-.35,.35),m.h,0,'YXZ');u.body.rotation.z=-m.roll;u.body.rotation.y=m.spin>0?m.spin*12:adiff(m.md,m.h)*.5}
 
 // ---------- rival AI ----------
@@ -773,8 +774,8 @@ function updAI(a,dt){const M=MAIN,racing=state==='race';a.shield-=dt;a.burst-=dt
  placeAI(a,dt,racing)}
 function placeAI(a,dt){const M=MAIN,{i,t,j}=at(a.d),P=M.P[i],Q=M.P[j],n=M.NM[i],x=lerp(P.x,Q.x,t)+n.x*a.lane,z=lerp(P.z,Q.z,t)+n.z*a.lane,y=lerp(P.y,Q.y,t)+a.y;
  const u=a.mesh.userData,dl=(a.lane-(a.pl0||a.lane))/Math.max(dt,1e-3);a.pl0=a.lane;
- a.mesh.position.set(x,y+1.5+Math.sin(clock*7+a.pl.id.length)*.12,z);a.mesh.rotation.set(clamp(-a.vy*.012,-.35,.35),hd(M.T[i])-clamp(dl/Math.max(a.sp,20),-.3,.3),0,'YXZ');
- u.body.rotation.z=clamp(dl*.02,-.4,.4);u.body.rotation.y=a.spin>0?a.spin*12:0;a.x=x;a.z=z;a.midx=i;a.lat=a.lane;
+ a.mesh.position.set(x,y+1.5+Math.sin(clock*4+a.pl.id.length)*.08,z);const yt=hd(M.T[i])-clamp(dl/Math.max(a.sp,20),-.3,.3);a.yawS=a.yawS==null?yt:a.yawS+adiff(yt,a.yawS)*Math.min(1,8*dt);a.mesh.rotation.set(clamp(-a.vy*.012,-.35,.35),a.yawS,0,'YXZ');
+ a.rollS=(a.rollS||0)+(clamp(dl*.02,-.4,.4)-(a.rollS||0))*Math.min(1,6*dt);u.body.rotation.z=a.rollS;u.body.rotation.y=a.spin>0?a.spin*12:0;a.x=x;a.z=z;a.midx=i;a.lat=a.lane;
  if(a.lap!==undefined)a.lap=Math.floor(a.d/M.N)+1}
 
 // ---------- shared visual effects per racer ----------
@@ -1000,6 +1001,8 @@ if(SAVE.opts.tilt&&TOUCH){if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.
 // RACE FLOW
 // =====================================================================
 function setPause(on){if(state!=='race'&&state!=='count')return;paused=on;releaseAll();if(on){show('pause');document.body.classList.remove('menu');if(AU.ctx)AU.ctx.suspend()}else{$('pause').hidden=true;if(AU.ctx)AU.ctx.resume()}}
+function camUI(){$('pCam').textContent='CAMERA: '+(SAVE.opts.cam?'CLOSE':'FAR')}
+$('pCam').onclick=()=>{SAVE.opts.cam=SAVE.opts.cam?0:1;save();camUI();sfx('select')};camUI();
 $('pauseB').onclick=()=>setPause(true);$('pResume').onclick=()=>setPause(false);
 $('pRestart').onclick=()=>{paused=false;$('pause').hidden=true;if(AU.ctx)AU.ctx.resume();startRace(raceCfg)};
 $('pMenu').onclick=()=>{paused=false;if(AU.ctx)AU.ctx.resume();toMenu()};
@@ -1013,7 +1016,7 @@ function startRace(cfg){raceCfg=cfg;resultsShown=false;paused=false;
  // grid: the champion starts on pole, you start mid-pack
  ais.sort((a,b)=>(b.pl.pers==='ace')-(a.pl.pers==='ace')||b.S.top-a.S.top);RACERS=[ME,...ais];
  const slots=[ais[0],ais[1],ais[2],ais[3],ais[4],ME,ais[5],ais[6]];slots.forEach((r,k)=>reset(r,k));
- camYaw=ME.h;state='count';count=3.6;lastC=-1;clock=0;GATE.forEach(l=>l.material.color.setHex(0x330000));
+ camYaw=ME.h;camSnap=true;state='count';count=3.6;lastC=-1;clock=0;GATE.forEach(l=>l.material.color.setHex(0x330000));
  for(const k of SCR)$(k).hidden=true;document.body.classList.remove('menu');$('fade').classList.remove('on');
  updSlot();musicStop();calcMap();say(WD.name,2.4)}
 function onFinish(){const pl=rankOf(ME);bigSay(pl===0?'WINNER!':ordS(pl),2.5,pl===0);sfx(pl===0?'buy':'lap');finishT=3}
@@ -1080,14 +1083,17 @@ function updHud(dt,boosting){const m=ME;const pl=rankOf(m);$('pos').innerHTML=or
  const wrong=state==='race'&&!m.done&&m.s>20&&(Math.sin(m.md)*MAIN.T[m.midx].x+Math.cos(m.md)*MAIN.T[m.midx].z)<-.3;
  $('warn').textContent=wrong?'WRONG WAY!':m.off&&state==='race'&&m.fall<=0?'OFF TRACK!':'';
  hudT-=dt;if(hudT<=0){hudT=.1;drawMini()}}
-function speedLines(boosting){fx.clearRect(0,0,RW,RH);const m=ME;const k=clamp((m.s-125)/45,0,1)*.5+(boosting?1:m.padT>0?.7:0);if(k<.05||state!=='race')return;
- const cx=RW/2,cy=RH*.45,D=Math.hypot(RW,RH)/2;fx.fillStyle=boosting||m.burst>0?'#bff6ff':'#ffffff';fx.globalAlpha=Math.min(.8,.35*k);
- for(let i=0;i<34;i++){const a=Math.random()*6.283,r1=(.32+Math.random()*.35)*D,len=(.08+Math.random()*.3)*D*k,ca=Math.cos(a),sa=Math.sin(a);for(let s=0;s<len;s+=2)fx.fillRect(Math.round(cx+ca*(r1+s)),Math.round(cy+sa*(r1+s)),1,1)}fx.globalAlpha=1}
+const STREAKS=Array.from({length:22},()=>({a:Math.random()*6.283,r:Math.random(),v:.6+Math.random()*.8}));
+function speedLines(boosting,dt){fx.clearRect(0,0,RW,RH);const m=ME;const k=clamp((m.s-130)/45,0,1)*.35+(boosting?.75:m.padT>0?.5:0);if(k<.05||state!=='race')return;
+ const cx=RW/2,cy=RH*.45,D=Math.hypot(RW,RH)/2;fx.strokeStyle=boosting?'#bff6ff':'#ffffff';fx.lineWidth=Math.max(1,RH/240);
+ for(const s of STREAKS){s.r+=s.v*dt*(1.5+k*2);if(s.r>1){s.r=0;s.a=Math.random()*6.283;s.v=.6+Math.random()*.8}const r1=(.35+s.r*.65)*D,len=(.05+.18*k)*D*s.r,ca=Math.cos(s.a),sa=Math.sin(s.a);
+  fx.globalAlpha=Math.min(.6,k*.6)*Math.sin(s.r*Math.PI);fx.beginPath();fx.moveTo(cx+ca*r1,cy+sa*r1);fx.lineTo(cx+ca*(r1+len),cy+sa*(r1+len));fx.stroke()}fx.globalAlpha=1}
 
 // =====================================================================
 // MAIN LOOP
 // =====================================================================
-let last=performance.now(),camYaw=0;const camT=new THREE.Vector3(),look=new THREE.Vector3();
+let last=performance.now(),camYaw=0,shakeT=0,camSnap=true;const camT=new THREE.Vector3(),look=new THREE.Vector3(),lookT=new THREE.Vector3();
+const CAMF=[[15,5],[11,3.6]]; // [distance back, height]: FAR (default) and CLOSE
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=state==='menu'?dt:0;
  if(state==='menu'){showroom(dt);R.render(showScene,showCam);fx.clearRect(0,0,RW,RH);musicTick();requestAnimationFrame(frame);return}
  if(paused){requestAnimationFrame(frame);return}
@@ -1101,15 +1107,19 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=state
  // animated textures
  if(world.userData.padT)world.userData.padT.offset.y-=dt*2.4;{const w=world.getObjectByName('water');if(w)w.material.map.offset.set(clock*.01,clock*.006);const mg=world.getObjectByName('magma');if(mg)mg.material.map.offset.set(clock*.004,clock*.01);if(world.userData.belt)world.userData.belt.offset.x+=dt*1.6}
  // chase camera: low, behind, lagging into turns
- const m=ME;camYaw+=adiff(m.md,camYaw)*Math.min(1,4.2*dt);const sp=Math.max(0,m.s),back=9.6+sp*.011,fx_=Math.sin(camYaw),fz=Math.cos(camYaw);
- camT.set(m.x-fx_*back,m.y+2.9+sp*.003,m.z-fz*back);
- if(m.path===0&&MAIN.TUN[m.midx])camT.y=Math.min(camT.y,MAIN.P[m.midx].y+tunH(MAIN,m.midx)-3);
- cam.position.lerp(camT,1-Math.exp(-12*dt));
- shake=Math.max(0,shake-dt*2.2);const sh=shake*.5+(sp>140&&state==='race'?(sp-140)*.004:0);cam.position.x+=(Math.random()-.5)*sh;cam.position.y+=(Math.random()-.5)*sh;
- look.set(m.x+fx_*14,m.y+1.7,m.z+fz*14);cam.lookAt(look);
- const fov=clamp(66+sp*.14+(boosting?12:m.spool>0?-4:0),60,106);cam.fov+=(fov-cam.fov)*Math.min(1,5*dt);cam.updateProjectionMatrix();
+ // chase camera: higher and farther back, with smooth springs so nothing snaps or jitters
+ const m=ME,sp=Math.max(0,m.s);camYaw+=adiff(m.md,camYaw)*Math.min(1,3*dt);
+ const back=CAMF[SAVE.opts.cam|0][0]+sp*.022,hgt=CAMF[SAVE.opts.cam|0][1]+sp*.008,fx_=Math.sin(camYaw),fz=Math.cos(camYaw);
+ camT.set(m.x-fx_*back,m.y+hgt,m.z-fz*back);
+ if(m.path===0&&MAIN.TUN[m.midx])camT.y=Math.min(camT.y,MAIN.P[m.midx].y+tunH(MAIN,m.midx)-2.5);
+ lookT.set(m.x+fx_*20,m.y+2.2,m.z+fz*20);
+ if(camSnap){cam.position.copy(camT);look.copy(lookT);camSnap=false}else{cam.position.lerp(camT,1-Math.exp(-7*dt));look.lerp(lookT,1-Math.exp(-10*dt))}
+ // impact shake is a short smooth wobble, not random noise
+ shake=Math.max(0,shake-dt*2.5);shakeT+=dt*28;const sh=shake*.35;
+ cam.position.x+=Math.sin(shakeT)*sh;cam.position.y+=Math.sin(shakeT*1.3+1)*sh*.7;cam.lookAt(look);
+ const fov=clamp(64+sp*.1+(boosting?9:0),60,96);cam.fov+=(fov-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix();
  sky.position.copy(cam.position);
- R.render(scene,cam);speedLines(boosting);updHud(dt,boosting);engineSound(boosting,dt);musicTick();
+ R.render(scene,cam);speedLines(boosting,dt);updHud(dt,boosting);engineSound(boosting,dt);musicTick();
  if(m.done&&!resultsShown){finishT-=dt;if(finishT<=0)showResults()}
  requestAnimationFrame(frame)}
 // ===== AUTO-UPDATE: each deploy stamps BUILD; the game checks for a newer build and installs it on the menus =====
