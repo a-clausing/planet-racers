@@ -16,8 +16,9 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (new URL(req.url).pathname.endsWith('version.json')) return; // always ask the network for the latest version
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
-      .catch(() => caches.match('./index.html')));
+    // each page (the main game and /retro/) is cached under its own address, so offline you get the right game
+    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req.url.split(/[?#]/)[0], copy)); return r; })
+      .catch(() => caches.match(req.url.split(/[?#]/)[0]).then(hit => hit || caches.match('./index.html'))));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {

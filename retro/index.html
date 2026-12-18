@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <title>Planet Racers 64</title>
+<link rel="manifest" href="manifest.webmanifest?v=1">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
+<link rel="icon" href="../icons/icon-192.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -907,7 +910,7 @@ $('sndB').onclick=()=>{auInit();setSnd(!AU.on)};
 $('pname').value=SAVE.name||'';$('pname').addEventListener('input',()=>{SAVE.name=$('pname').value.trim().toUpperCase().slice(0,12);save()});
 $('pname').addEventListener('keydown',e=>{if(e.key==='Enter')$('pname').blur()});
 document.addEventListener('pointerdown',()=>{if(!AU.ctx){auInit();if(state==='menu'&&AU.music)musicStart('menu')}else auInit()},{capture:true});
-function homeNote(){$('homeNote').innerHTML=`Bank <span class="money">$${SAVE.money}</span> · Pilots ${SAVE.unlocked.length}/8`+(SAVE.cur?` · ${CIRCUITS[SAVE.cur.c].name} race ${SAVE.cur.race+1}/4 in progress`:'')}
+let homeNote=function(){$('homeNote').innerHTML=`Bank <span class="money">$${SAVE.money}</span> · Pilots ${SAVE.unlocked.length}/8`+(SAVE.cur?` · ${CIRCUITS[SAVE.cur.c].name} race ${SAVE.cur.race+1}/4 in progress`:'')}
 $('goRace').onclick=()=>{SAVE.name=$('pname').value.trim().toUpperCase().slice(0,12);save();openPilots()};
 $('goHow').onclick=()=>{howUI();show('howto')};$('hBack').onclick=()=>{show('home');homeNote()};
 
@@ -1109,6 +1112,19 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=state
  R.render(scene,cam);speedLines(boosting);updHud(dt,boosting);engineSound(boosting,dt);musicTick();
  if(m.done&&!resultsShown){finishT-=dt;if(finishT<=0)showResults()}
  requestAnimationFrame(frame)}
+// ===== AUTO-UPDATE: each deploy stamps BUILD; the game checks for a newer build and installs it on the menus =====
+const BUILD='__BUILD__',BUILT='__BUILT__',stamped=!BUILD.startsWith('__');let updateReady=false;
+const when=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})};
+if(stamped){let prev=null;try{prev=localStorage.getItem('pr64-ver');localStorage.setItem('pr64-ver',BUILD)}catch(e){}
+ if(prev&&prev!==BUILD)setTimeout(()=>toast("UPDATED! You're playing the newest version ("+when(BUILT)+')',4500),700)}
+const safeToReload=()=>state==='menu'&&!paused&&!(document.activeElement&&document.activeElement.tagName==='INPUT');
+async function checkUpdate(){if(!stamped||updateReady)return;try{const r=await fetch('../version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=await r.json();
+ if(v.version&&v.version!==BUILD){updateReady=true;if(safeToReload())location.reload();else toast('UPDATE READY. It installs when this race ends.',4500)}}catch(e){}}
+setInterval(()=>{if(updateReady){if(safeToReload())location.reload()}else checkUpdate()},180000);
+setInterval(()=>{if(updateReady&&safeToReload())location.reload()},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setTimeout(checkUpdate,4000);
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}));
+const _hn=homeNote;homeNote=function(){_hn();if(stamped)$('homeNote').innerHTML+='<br>Version '+when(BUILT)};
 sndUI();homeNote();show('home');document.body.classList.add('menu');
 requestAnimationFrame(frame);
 
