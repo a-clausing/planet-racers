@@ -38,9 +38,10 @@ A separate, retro take on the game lives in [`retro/index.html`](retro/index.htm
 - Drawn at about 240 lines tall and scaled up with chunky pixels, low-poly worlds, heavy fog and a pixel font.
 - Twin-engine pods linked by a glowing energy beam, top speeds around 600 mph, 3 laps against 7 rivals.
 - Four worlds: **Sunscar Canyon** (Ozzara, desert), **Frostfang Run** (Glacis, ice), **Tidewalk Circuit** (Thalor, ocean platforms and a glass tunnel) and **Molten Mines** (Vulkor, lava and conveyor belts). Each has a hidden shortcut, a big jump and a hazard section.
-- Drift to charge boost; boosting heats the engines (max it and power cuts out). Walls and rocks damage the left or right engine separately; too much and you blow up.
-- Item boxes: Turbo, Mine, Shield and Repair.
-- Three circuits (Dust, Comet and Inferno Cups) with points and prize money, Grunko's Junkyard for upgrades (new or cheaper used parts), and 8 pilots to unlock.
+- Classic pod-racer boost: stay flat out until BOOST READY lights, hold Boost, the engines spool up, then you surge. Heat climbs while you boost; max it and the engines catch fire.
+- Hold Repair to fix engines and put out fires while flying (you slow down). Walls, rocks and rivals damage the left or right engine separately; a head-on wall hit at full speed blows you up.
+- Brake while steering to power-slide. No weapons or items: just speed, heat and damage.
+- Three circuits (Dust, Comet and Inferno Cups) with points and prize money, Grunko's Junkyard for 7 upgrades including Air Brake (new or cheaper used parts), fair-split or winner-takes-all prize money, and 8 pilots to unlock.
 - Progress saves on the device (`localStorage`).
 
 ## How to play
