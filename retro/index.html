@@ -16,7 +16,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--cy:#4ff2ff;--gold:#ffd23f;--or:#ff8a1f;--red:#ff3b3b;--ink:#0b0716;--glass:rgba(10,6,24,.55);--px:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{-webkit-user-select:text;user-select:text}
+#touch *,#midB *{touch-action:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:var(--px);
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
@@ -1009,10 +1011,22 @@ for(const b of document.querySelectorAll('.pb[data-k]')){const k=b.dataset.k;
  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp[k]=0;b.classList.remove('on')})}
 // steering pad: anywhere on the left half
 let wId=null,wX=0;const wz=$('steerZone'),wh=$('wheel');
-wz.addEventListener('pointerdown',e=>{e.preventDefault();if(wId!==null)return;wId=e.pointerId;wz.setPointerCapture(e.pointerId);wX=e.clientX;wh.style.left=e.clientX+'px';wh.style.top=e.clientY+'px';wh.classList.add('on');$('hint').hidden=true;touchSteer=0});
+wz.addEventListener('pointerdown',e=>{e.preventDefault();wId=e.pointerId;wz.setPointerCapture(e.pointerId);wX=e.clientX;wh.style.left=e.clientX+'px';wh.style.top=e.clientY+'px';wh.classList.add('on');$('hint').hidden=true;touchSteer=0});
 wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;const x=clamp((e.clientX-wX)/Math.min(80,innerWidth*.09),-1,1);touchSteer=Math.sign(x)*Math.pow(Math.abs(x),1.35);wh.style.transform=`rotate(${touchSteer*110}deg)`});
 const wEnd=e=>{if(e.pointerId!==wId)return;wId=null;touchSteer=0;wh.classList.remove('on');wh.style.transform=''};
 for(const ev of['pointerup','pointercancel','lostpointercapture'])wz.addEventListener(ev,wEnd);
+addEventListener('pointerup',wEnd);addEventListener('pointercancel',wEnd);
+// safety net: when a finger lifts, release the wheel and any button that no finger is still touching
+// (phones sometimes lose a "finger up" event, which used to leave the wheel or a button stuck)
+function sweepTouches(list){const pts=Array.from(list||[]),inside=r=>pts.some(t=>t.clientX>=r.left-12&&t.clientX<=r.right+12&&t.clientY>=r.top-12&&t.clientY<=r.bottom+12);
+ if(wId!==null&&!inside(wz.getBoundingClientRect())){wId=null;touchSteer=0;wh.classList.remove('on');wh.style.transform=''}
+ document.querySelectorAll('.pb.on').forEach(b=>{if(!inside(b.getBoundingClientRect())){b.classList.remove('on');if(b.dataset.k)inp[b.dataset.k]=0}});
+ const rb=$('repB');if(rb.classList.contains('on')&&!inside(rb.getBoundingClientRect())){rb.classList.remove('on');inp.repair=0}}
+for(const ev of['touchend','touchcancel'])document.addEventListener(ev,e=>sweepTouches(e.touches),{passive:true});
+// no magnifier, text selection or double-tap zoom on the game controls
+for(const id of['touch','midB','hud'])$(id).addEventListener('touchstart',e=>{if(e.target.closest('#midB'))return;e.preventDefault()},{passive:false});
+document.addEventListener('selectstart',e=>{if(e.target.id!=='pname')e.preventDefault()});
+let lastTap=0;document.addEventListener('touchend',e=>{if(document.body.classList.contains('menu'))return;const n=performance.now();if(n-lastTap<320&&e.target.closest('#touch'))e.preventDefault();lastTap=n},{passive:false});
 {const b=$('repB');b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp.repair=1;b.classList.add('on')});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp.repair=0;b.classList.remove('on')})}
 function releaseAll(){for(const k in inp)inp[k]=0;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));wId=null;touchSteer=0;wh.classList.remove('on')}
 addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(state==='race'||state==='count')setPause(true)}});
