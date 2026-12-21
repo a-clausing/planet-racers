@@ -37,11 +37,10 @@ A separate, retro take on the game lives in [`retro/index.html`](retro/index.htm
 
 - Drawn at about 240 lines tall and scaled up with chunky pixels, low-poly worlds, heavy fog and a pixel font.
 - Twin-engine pods linked by a glowing energy beam, top speeds around 600 mph, 3 laps against 7 rivals.
+- Twin-stick controls: your left thumb runs the left engine, your right thumb the right engine (untouched = full ahead). Slide one down to turn toward that side; one up and one down to drift. Coming out of a drift fires an automatic boost: longer, smoother drifts give bigger boosts.
+- Blasters: tap the left or right side to fire that side's blaster. Hits chip engine health and nudge rivals a little; some rivals shoot back. Hold the wrench button to repair.
 - Wide open courses with no painted road, stripes or marker flags: canyon walls, sand and snow banks, sandbars through the sea and a rock ridge over lava show the way. Easy steering with a gentle assist that lines the pod up with the course when you let go.
 - Four worlds: **Sunscar Canyon** (Ozzara, desert), **Frostfang Run** (Glacis, ice), **Tidewalk Circuit** (Thalor, sandbars through the sea and a glass tunnel) and **Molten Mines** (Vulkor, lava and conveyor belts). Each has a hidden shortcut, a big jump and a hazard section.
-- Classic pod-racer boost: stay flat out until BOOST READY lights, hold Boost, the engines spool up, then you surge. Heat climbs while you boost; max it and the engines catch fire.
-- Hold Repair to fix engines and put out fires while flying (you slow down). Walls, rocks and rivals damage the left or right engine separately; a head-on wall hit at full speed blows you up.
-- Brake while steering to power-slide. No weapons or items: just speed, heat and damage.
 - Three circuits (Dust, Comet and Inferno Cups) with points and prize money, Grunko's Junkyard for 7 upgrades including Air Brake (new or cheaper used parts), fair-split or winner-takes-all prize money, and 8 pilots to unlock.
 - Progress saves on the device (`localStorage`).
 

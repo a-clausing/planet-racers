@@ -81,6 +81,13 @@ body.menu #midB{display:none}
 .rb{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.4);background:var(--glass);display:grid;place-items:center;padding:0}
 .rb svg{width:20px;height:20px;fill:#fff}
 
+.zone{position:absolute;top:0;bottom:0;width:50%;pointer-events:auto;touch-action:none}#zoneL{left:0}#zoneR{right:0}
+.stick{position:absolute;width:110px;height:150px;margin:-38px 0 0 -55px;border:3px solid rgba(255,255,255,.45);border-radius:55px;background:rgba(10,6,24,.25);opacity:0;transition:opacity .2s;pointer-events:none}
+.stick.on{opacity:.8;transition:opacity .05s}.stick i{position:absolute;left:50%;top:38px;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.75);border:3px solid #fff}
+.stick.low i{background:var(--or)}
+.zh{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:8px;line-height:1.8;opacity:.6}#hintL{left:max(18px,env(safe-area-inset-left))}#hintR{right:max(18px,env(safe-area-inset-right));text-align:right}
+#repB.has{border-color:#7dff8a;box-shadow:0 0 10px rgba(125,255,138,.6)}#repB.on{background:var(--or)}
+#boostT{font-size:8px}
 /* ---------- screens ---------- */
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto}
 .scr.dim{background:rgba(5,2,15,.72)}
@@ -142,7 +149,7 @@ tr.me td{color:var(--gold)}
   <div id="pos">1<sup>ST</sup></div>
   <div id="lap">LAP 1/3</div>
   <div id="eng"><div class="ei" id="eL">L</div><div class="ei" id="eR">R</div><div id="heatBar"><i id="heatF"></i></div></div>
-  <div id="heatW" hidden>HEAT!</div>
+  <div id="heatW" hidden>ENGINE FIRE!</div>
  </div>
  <div id="timer" class="sh">0:00.00</div>
  <div id="msg" class="sh"></div>
@@ -151,16 +158,11 @@ tr.me td{color:var(--gold)}
  <canvas id="mini" width="118" height="118"></canvas>
 </div>
 <div id="touch">
- <div id="steerZone"><svg id="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="9" fill="#fff"/><path d="M50 50 L10 46 M50 50 L90 46 M50 50 L50 92" stroke="#fff" stroke-width="9"/><rect x="45" y="2" width="10" height="12" fill="#ff8a1f"/></svg>
-  <div id="hint" class="sh">Touch and slide here to steer</div></div>
- <div id="btns">
-  <button class="pb" id="bItem" data-k="repair" aria-label="Repair"><span class="l">REPAIR</span></button>
-  <div id="bBar"><i id="bBarF"></i></div>
-  <button class="pb" id="bBrake" data-k="brake"><span class="l">BRAKE</span></button>
-  <button class="pb" id="bBoost" data-k="boost"><span class="f" id="bFill"></span><span class="l">BOOST</span></button>
- </div>
+ <div class="zone" id="zoneL"><div class="stick" id="stL"><i></i></div><div class="zh sh" id="hintL">LEFT ENGINE<br>slide down to slow it<br>tap to fire</div></div>
+ <div class="zone" id="zoneR"><div class="stick" id="stR"><i></i></div><div class="zh sh" id="hintR">RIGHT ENGINE<br>slide down to slow it<br>tap to fire</div></div>
 </div>
 <div id="midB">
+ <button class="rb" id="repB" aria-label="Repair (hold)"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-3-3 5-5-3.3-3.3a4 4 0 0 1-5-5L10 7l2-2z"/></svg></button>
  <button class="rb" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/></svg></button>
  <button class="rb" id="sndB" aria-label="Sound"></button>
 </div>
@@ -373,7 +375,7 @@ function pathIdxs(p,a,b,step=2){const out=[];if(a==null){for(let i=0;i<p.N;i+=st
 function buildTrack(key){
  WD=WORLDS[key];seed=WKEYS.indexOf(key)*97+13;
  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.shared){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.dispose())}});worldTex.forEach(t=>t.dispose());worldTex=[]}
- world=new THREE.Group();scene.add(world);OBST=[];MOVERS=[];ICICLES=[];BOXES=[];PADS=[];FX.clear();DUST.clear();
+ world=new THREE.Group();scene.add(world);OBST=[];BOLTS=[];MOVERS=[];ICICLES=[];BOXES=[];PADS=[];FX.clear();DUST.clear();
  const deck=WD.mode==='deck',baseY=deck?WD.deckY:0;
  // air and light
  scene.fog.color.setHex(WD.fog);scene.fog.near=WD.fogN;scene.fog.far=WD.fogF;scene.background.setHex(WD.fog);cam.far=WD.fogF+40;cam.updateProjectionMatrix();
@@ -454,7 +456,7 @@ const m=gb.mesh(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.Double
  const boxM=new THREE.MeshBasicMaterial({map:boxT});
  if(typeof ITEMS_ON!=='undefined'&&ITEMS_ON)for(const f of WD.boxes){const i=cpIdx(f);for(const o of[-.6,-.2,.2,.6]){const P=M.P[i],n=M.NM[i],lat=o*M.W[i],b=new THREE.Mesh(new THREE.BoxGeometry(3,3,3),boxM);b.position.set(P.x+n.x*lat,P.y+2.6,P.z+n.z*lat);world.add(b);BOXES.push({m:b,i,t:0})}}
  // ---- hazards ----
- if(WD.boulders){const bm=new THREE.MeshLambertMaterial({color:WD.rock[0],flatShading:true});for(let k=0;k<9;k++){const f=WD.boulders[0]+(WD.boulders[1]-WD.boulders[0])*(k+.5)/9,i=cpIdx(f),P=M.P[i],n=M.NM[i],lat=(k%2?1:-1)*(2+rnd()*(M.W[i]-5)),r=2.2+rnd()*1.6;
+ if(false&&WD.boulders){const bm=new THREE.MeshLambertMaterial({color:WD.rock[0],flatShading:true});for(let k=0;k<9;k++){const f=WD.boulders[0]+(WD.boulders[1]-WD.boulders[0])*(k+.5)/9,i=cpIdx(f),P=M.P[i],n=M.NM[i],lat=(k%2?1:-1)*(2+rnd()*(M.W[i]-5)),r=2.2+rnd()*1.6;
    const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,0),bm);m.position.set(P.x+n.x*lat,P.y+r*.6,P.z+n.z*lat);m.rotation.set(rnd()*3,rnd()*3,0);world.add(m);OBST.push({x:m.position.x,z:m.position.z,r,i})}}
  if(WD.movers){const cm=new THREE.MeshLambertMaterial({color:0xd0402a,flatShading:true}),sm=new THREE.MeshLambertMaterial({color:0xffd23f,flatShading:true});
   for(let k=0;k<6;k++){const f=WD.movers[0]+(WD.movers[1]-WD.movers[0])*k/5,i=cpIdx(f),g=new THREE.Group();const b=new THREE.Mesh(new THREE.BoxGeometry(6,5,6),k%2?cm:sm);b.position.y=2.5;g.add(b);world.add(g);MOVERS.push({g,i,amp:M.W[i]-4,ph:k*1.7,sp:.9+k*.12,r:3.8,x:0,z:0})}}
@@ -521,7 +523,7 @@ function buildScenery(deck){
   const cact=sprite(16,32,(g)=>{g.fillStyle='#3e8a3a';g.fillRect(6,4,4,28);g.fillRect(2,12,3,8);g.fillRect(2,18,6,3);g.fillRect(11,9,3,9);g.fillRect(9,15,5,3);g.fillStyle='#5fb04f';g.fillRect(7,4,1,28)});
   crossQuads(cact,scatter(260,M.W[0]+60,460,(x,z)=>[x,0,z,.8+rnd()*.8,rnd()*3]),4,8);
   const rk=sprite(32,16,(g)=>{g.fillStyle='#9c4426';g.beginPath();g.moveTo(2,16);g.lineTo(6,5);g.lineTo(14,1);g.lineTo(24,4);g.lineTo(30,16);g.fill();g.fillStyle='#cc6a38';g.fillRect(8,5,10,4)});
-  crossQuads(rk,scatter(160,M.W[0]+20,420,(x,z)=>[x,0,z,1+rnd()*1.8,rnd()*3]),8,4);
+  crossQuads(rk,scatter(160,M.W[0]+70,440,(x,z)=>[x,0,z,1+rnd()*1.8,rnd()*3]),8,4);
   const mm=WD.rock.slice(0,4).map(L),mg=new THREE.CylinderGeometry(.75,1,1,7);scatter(70,140,720,(x,z)=>{const r=15+rnd()*40,h=30+rnd()*rnd()*130,m=new THREE.Mesh(mg,mm[(rnd()*4)|0]);m.scale.set(r,h,r*(.6+rnd()*.6));m.position.set(x,h/2-1,z);m.rotation.y=rnd()*6;world.add(m)});
   // stone arches over the track
   const am=L(WD.rock[1]);for(const f of WD.arches){const i=cpIdx(f),P=M.P[i],R=M.W[i]+10,geo=new THREE.TorusGeometry(R,6,6,22,Math.PI),pa=geo.attributes.position;
@@ -532,7 +534,7 @@ function buildScenery(deck){
   const tree=sprite(16,32,(g)=>{g.fillStyle='#5a7a8a';g.fillRect(7,26,2,6);g.fillStyle='#2f5a6a';for(let y=0;y<4;y++){g.beginPath();g.moveTo(8,y*6);g.lineTo(1+y,10+y*6);g.lineTo(15-y,10+y*6);g.fill()}g.fillStyle='#ffffff';for(let y=0;y<4;y++)g.fillRect(5,y*6+3,6,2)});
   crossQuads(tree,scatter(300,M.W[0]+60,470,(x,z)=>[x,0,z,.9+rnd()*.9,rnd()*3]),5,10);
   const cr=sprite(16,24,(g)=>{g.fillStyle='#bfe6ff';g.beginPath();g.moveTo(8,0);g.lineTo(14,10);g.lineTo(10,24);g.lineTo(5,24);g.lineTo(2,10);g.fill();g.fillStyle='#ffffff';g.fillRect(6,4,2,16)});
-  crossQuads(cr,scatter(120,M.W[0]+20,400,(x,z)=>[x,0,z,1+rnd()*2,rnd()*3]),4,6);
+  crossQuads(cr,scatter(120,M.W[0]+70,420,(x,z)=>[x,0,z,1+rnd()*2,rnd()*3]),4,6);
   const mm=[L(0xeaf4fb),L(0xc4dcef),L(0xa9c6e2)],sm=L(0xffffff);scatter(60,180,780,(x,z)=>{const r=60+rnd()*110,h=90+rnd()*180,m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6+(rnd()*3|0)),mm[(rnd()*3)|0]);m.position.set(x,h/2-2,z);m.rotation.y=rnd()*6;world.add(m)})}
  if(k==='ocean'){
   const im=[L(0x3a7a4a),L(0xd8c48a),L(0x5a6a6a)];scatter(40,90,700,(x,z)=>{const r=30+rnd()*70,h=20+rnd()*70,m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),im[(rnd()*3)|0]);m.position.set(x,h/2-6,z);m.rotation.y=rnd()*6;world.add(m)});
@@ -547,7 +549,7 @@ function buildScenery(deck){
   scatter(26,120,760,(x,z)=>{const r=60+rnd()*90,h=70+rnd()*120,g=new THREE.Group(),m=new THREE.Mesh(new THREE.CylinderGeometry(r*.18,r,h,7,1,true),vm[(rnd()*2)|0]);m.position.y=h/2-9;g.add(m);
    const c=new THREE.Mesh(new THREE.CircleGeometry(r*.18,7),glow);c.rotation.x=-Math.PI/2;c.position.y=h-9.5;g.add(c);g.position.set(x,0,z);world.add(g);(world.userData.vents=world.userData.vents||[]).push([x,h-9,z])});
   const cry=sprite(16,24,(g)=>{g.fillStyle='#ff4a1a';g.beginPath();g.moveTo(8,0);g.lineTo(14,12);g.lineTo(9,24);g.lineTo(4,24);g.lineTo(2,11);g.fill();g.fillStyle='#ffd23f';g.fillRect(7,5,2,12)});
-  const rk=[];for(let i=0;i<M.N;i+=4)for(const s of[-1,1]){if(rnd()<.6)continue;const P=M.P[i],n=M.NM[i],l=s*(M.W[i]+8+rnd()*60);rk.push([P.x+n.x*l,-9,P.z+n.z*l,1+rnd()*1.5,rnd()*3])}crossQuads(cry,rk.slice(0,260),4,7);
+  const rk=[];for(let i=0;i<M.N;i+=4)for(const s of[-1,1]){if(rnd()<.6)continue;const P=M.P[i],n=M.NM[i],l=s*(M.W[i]+26+rnd()*60);rk.push([P.x+n.x*l,-9,P.z+n.z*l,1+rnd()*1.5,rnd()*3])}crossQuads(cry,rk.slice(0,260),4,7);
   // conveyor belt stripes that scroll
   const bt=tex(16,16,(g,w,h)=>{g.fillStyle='#2a2a2a';g.fillRect(0,0,w,h);g.fillStyle='#ffd23f';for(let x=0;x<w;x+=8){g.fillRect(x,0,3,h)}},{nearest:true});worldTex.push(bt);world.userData.belt=bt;
   const gb={pos:[],uv:[]};const pm=new THREE.MeshBasicMaterial({map:bt,transparent:true,opacity:.28,depthWrite:false});
@@ -561,7 +563,7 @@ const ITEMS_ON=false,PADS_ON=false,EDGE=()=>WD.mode==='deck'?12:WD.water?3:1.6; 
 // PILOTS and PODS
 // =====================================================================
 const STATS=['thrust','top','corner','cool','repair','traction','abrake'];
-const STATN={thrust:'THRUST',top:'TOP SPEED',corner:'CORNERING',cool:'COOLING',repair:'REPAIR',traction:'TRACTION',abrake:'AIR BRAKE'};
+const STATN={thrust:'THRUST',top:'TOP SPEED',corner:'CORNERING',cool:'BLASTERS',repair:'REPAIR',traction:'TRACTION',abrake:'AIR BRAKE'};
 const PILOTS=[
  {id:'kip',name:'KIP RENDO',home:'Ozzara',bio:'Junkyard kid who built his pod from salvage. Good at everything.',st:[6,6,6,6,6,6,6],pers:'normal',col:0xff8a1f,col2:0xffd23f,eng:'round',start:true},
  {id:'vexa',name:'VEXA THORN',home:'Vulkor',bio:'Hot-headed speed demon. Huge thrust, runs hot, loves to ram.',st:[9,6,5,4,5,6,5],pers:'aggressive',col:0xd6243a,col2:0x1a1a1a,eng:'needle',start:true},
@@ -609,7 +611,7 @@ function setSilhouette(g,on){g.traverse(o=>{if(o.material&&o.material.color&&o.m
 // RACERS
 // =====================================================================
 let RACERS=[],ME=null,state='menu',clock=0,count=0,lastC=-1,paused=false,shake=0,raceCfg=null,finishT=0;
-const inp={l:0,r:0,brake:0,boost:0,repair:0};let touchSteer=0,tiltSteer=0;
+const inp={l:0,r:0,brake:0,boost:0,repair:0,lu:0,ld:0,ru:0,rd:0};let touchSteer=0,tiltSteer=0,stickL=1,stickR=1;
 const ITEMS={
  burst:{name:'TURBO',svg:'<path d="M13 2 4 14h6l-2 8 10-13h-6z" fill="#ffd23f" stroke="#000" stroke-width="1.2"/>'},
  mine:{name:'MINE',svg:'<circle cx="12" cy="13" r="7" fill="#333" stroke="#000"/><path d="M12 3v4M4 13H2m20 0h-2M6 7 4.5 5.5M18 7l1.5-1.5" stroke="#ccc" stroke-width="2"/><circle cx="12" cy="13" r="2.5" fill="#ff3b3b"/>'},
@@ -620,7 +622,7 @@ function rollItem(rank){const w=rank<2?[2,4,3,1]:rank<5?[3,3,2,2]:[5,1,1,3];let 
 class Racer{constructor(pl,lv,me){this.pl=pl;this.me=me;this.lv=lv;this.S=statsOf(lv);this.mesh=buildPod(pl);scene.add(this.mesh);this.name=me?(SAVE.name||'YOU'):pl.name.split(' ')[0]}}
 function reset(r,slot){const M=MAIN,back=Math.round((14+Math.floor(slot/2)*15)/M.DS),i=wrap(-back,M.N),lat=(slot%2?1:-1)*M.W[i]*.42,P=M.P[i],n=M.NM[i];
  Object.assign(r,{x:P.x+n.x*lat,z:P.z+n.z*lat,y:P.y,vy:0,h:hd(M.T[i]),s:0,path:0,idx:i,midx:i,bi:-1,lat,lap:0,prog:-back*M.DS,boost:22,heat:0,over:0,dL:0,dR:0,shield:0,item:null,dead:0,fall:0,spin:0,burst:0,padT:0,
-  pushX:0,pushZ:0,done:false,ft:0,drift:false,dT:0,tier:0,armed:false,spool:0,boosting:false,readyT:0,ready:false,fire:0,fixing:false,wallCd:0,obCd:0,lastSafe:i,lastPath:0,off:false,air:false,
+  pushX:0,pushZ:0,done:false,ft:0,drift:false,dT:0,tier:0,armed:false,autoB:0,cdL:0,cdR:0,fireCd:2+Math.random()*3,eLs:1,eRs:1,spool:0,boosting:false,readyT:0,ready:false,fire:0,fixing:false,wallCd:0,obCd:0,lastSafe:i,lastPath:0,off:false,air:false,
   d:-back,lane:lat,lt:lat,sp:0,itemT:0,ramCd:3+Math.random()*5,charge:0,side:0,passSign:0,flick:0});r.md=r.h;r.mesh.visible=true;r.mesh.userData.shield.visible=false}
 const W_=(p,i)=>p.W[i];
 function say(t,d=1.2){$('msg').textContent=t;sayT=d}let sayT=0;
@@ -658,34 +660,38 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  const fixing=racing&&inp.repair&&(m.dL>0||m.dR>0||m.fire>0);if(fixing&&!m.fixing)sfx('fix');m.fixing=fixing;
  const rr=fixing?8+S.rep*1.6:S.rep*.3;m.dL=Math.max(0,m.dL-rr*dt);m.dR=Math.max(0,m.dR-rr*dt);
  const ctl=racing&&m.spin<=0,air=m.air;
- let si=clamp((inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer,-1,1);
- const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steerT=ctl?clamp(si*(air?.3:1)+bias,-1.2,1.2):0;m.stS=(m.stS||0)+(steerT-(m.stS||0))*Math.min(1,14*dt);let steer=m.stS;
- // POWER-SLIDE: brake while turning at speed to swing the pod round tight corners
- const drift=ctl&&!air&&inp.brake&&m.s>(m.drift?26:40)&&(m.drift||Math.abs(si)>.2);m.drift=drift;
- // BOOST: hold full speed until BOOST READY lights up, then hold BOOST. The engines spool up, then you surge.
- // Heat climbs the whole time you boost: let go before it maxes out or the engines catch fire.
+ // TWIN-STICK ENGINES: each stick sets one engine's thrust. Untouched = full ahead (gas always on).
+ // Pull a stick down to throttle that engine back (all the way down = reverse); the pod swings toward the weaker engine.
+ let eL=stickL,eR=stickR;
+ if(inp.lu)eL=1;if(inp.ld)eL=-1;if(inp.ru)eR=1;if(inp.rd)eR=-1;
+ const ks=(inp.r?1:0)-(inp.l?1:0);if(ks>0)eR=Math.min(eR,1-1.1*ks);if(ks<0)eL=Math.min(eL,1+1.1*ks);
+ if(inp.brake){eL=Math.min(eL,-.6);eR=Math.min(eR,-.6)}
+ m.eLs=(m.eLs==null?1:m.eLs)+(eL-(m.eLs==null?1:m.eLs))*Math.min(1,12*dt);m.eRs=(m.eRs==null?1:m.eRs)+(eR-(m.eRs==null?1:m.eRs))*Math.min(1,12*dt);
+ const thr=(m.eLs+m.eRs)/2,diff=(m.eLs-m.eRs)/2; // diff>0: left engine pushing harder, so the pod turns right
+ const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steer=ctl?clamp(diff*(air?.3:1.15)+bias,-1.2,1.2):0;
+ // DRIFT: one stick up and the other pulled down, at speed
+ const split=Math.abs(m.eLs-m.eRs),drift=ctl&&!air&&m.s>(m.drift?28:42)&&split>(m.drift?.85:1.15);
+ // AUTO BOOST: the longer and smoother the drift, the bigger the boost when you come out of it
+ if(drift){if(!m.drift){m.dT=0;m.dRough=0;m.dDir=Math.sign(diff);m.dPrev=diff;m.tier=0}m.dT+=dt;m.dRough+=Math.abs(diff-m.dPrev);if(Math.sign(diff)!==m.dDir&&Math.abs(diff)>.2)m.dRough+=.6;m.dPrev=diff;
+  const tier=m.dT>2.2?3:m.dT>1.3?2:m.dT>.55?1:0;if(tier>m.tier){m.tier=tier;sfx('charge')}}
+ else if(m.drift){m.smooth=clamp(1-m.dRough/(.6+m.dT*1.2),.25,1);const t=[0,.7,1.3,2][m.tier||0]*(.45+.55*m.smooth);
+  if(t>0&&racing&&!air){m.autoB=Math.max(m.autoB||0,t);sfx('turbo');shake=Math.max(shake,.45);say(['','BOOST','SUPER BOOST','ULTRA BOOST'][m.tier]+(m.smooth>.8?' · SMOOTH!':''),.9)}m.tier=0}
+ m.drift=drift;m.autoB=(m.autoB||0)-dt;const boosting=m.autoB>0;m.boosting=boosting;m.ready=false;m.spool=0;m.heat=0;
  const top=S.top*(1-(m.dL+m.dR)/200*.3)*(m.fire>0?.6:1);
- if(racing&&!inp.boost)m.armed=true;
- if(!m.boosting&&m.spool<=0){if(ctl&&!air&&!inp.brake&&!fixing&&m.s>=top*.9&&m.fire<=0&&m.heat<80)m.readyT+=dt;else m.readyT=Math.max(0,m.readyT-2*dt)}
- const wasReady=m.ready;m.ready=m.readyT>=.7;if(m.ready&&!wasReady&&racing)sfx('ready');
- if(ctl&&m.armed&&inp.boost&&m.ready&&m.spool<=0&&!m.boosting){m.spool=.01;sfx('spool')}
- if(m.spool>0){if(!inp.boost||!ctl||fixing)m.spool=0;else{m.spool+=dt;if(m.spool>=.55){m.spool=0;m.boosting=true;m.readyT=0;sfx('turbo');shake=Math.max(shake,.7)}}}
- if(m.boosting&&(!inp.boost||!ctl||m.fire>0||fixing)){m.boosting=false;m.readyT=0}
- const boosting=m.boosting;
- if(boosting)m.heat+=(34-S.cool*1.5)*dt;else m.heat=Math.max(0,m.heat-(9+S.cool*2.2)*dt*(m.fire>0?.3:1));
- if(m.heat>=100&&m.fire<=0){m.heat=100;m.fire=3.2;m.boosting=false;m.readyT=0;damage(m,0,20);say('ENGINE FIRE! HOLD REPAIR',1.8);sfx('overheat');if(m.dead>0)return false}
- if(m.fire>0){m.fire-=dt*(fixing?3:1);damage(m,0,5*dt);if(m.dead>0)return false;if(m.fire<=0)m.heat=Math.min(m.heat,55)}
- let max=top;if(boosting)max+=52;if(m.padT>0)max+=30;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
+ if(m.fire>0){m.fire-=dt*(fixing?3:1);damage(m,0,5*dt);if(m.dead>0)return false}
+ let max=thr>=0?top*(.62+.38*thr):0;if(boosting)max=top+50;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
  if(m.spin>0)m.s-=m.s*Math.min(1,3*dt);
- else if(racing&&inp.brake&&!drift){if(m.s>4)m.s-=S.brake*dt;else m.s=Math.max(-22,m.s-30*dt)}
- else if(racing){const a=S.acc*(boosting?2.6:m.padT>0?2:1);if(m.s<max)m.s=Math.min(max,m.s+a*dt);else m.s=Math.max(max,m.s-(m.off?110:fixing?70:45)*dt);if(drift)m.s-=(10-S.ab*.5)*dt}
+ else if(racing){if(drift)m.s-=(9-S.ab*.5)*dt;
+  else if(thr<-.15&&m.s<6)m.s=Math.max(-24,m.s+thr*30*dt);
+  else if(m.s<max)m.s=Math.min(max,m.s+S.acc*(boosting?2.4:1)*dt);
+  else m.s=Math.max(max,m.s-(m.off?110:thr<0?S.brake:45)*dt)}
  else m.s-=Math.sign(m.s)*Math.min(Math.abs(m.s),40*dt);
- const turn=S.turn*(drift?1.3+S.ab*.03:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
+ const turn=S.turn*(drift?.8+S.ab*.03:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
  m.h-=steer*turn*dt;
- // steering assist: with your thumb off the pad the pod gently lines itself up with the course
- if(ctl&&!air&&Math.abs(si)<.08&&!drift){const ap=m.path===1&&BR?BR:M,ai=m.path===1&&BR?Math.max(0,m.bi):m.midx;const th=hd(ap.T[ai]);if(Math.abs(adiff(th,m.h))<1.2)m.h+=adiff(th,m.h)*Math.min(1,1.1*dt)}
+ // steering assist: with both engines even, the pod gently lines itself up with the course
+ if(ctl&&!air&&Math.abs(diff)<.06&&!drift&&thr>0){const ap=m.path===1&&BR?BR:M,ai=m.path===1&&BR?Math.max(0,m.bi):m.midx;const th=hd(ap.T[ai]);if(Math.abs(adiff(th,m.h))<1.2)m.h+=adiff(th,m.h)*Math.min(1,1.1*dt)}
  const grip=S.grip*WD.grip*(drift?.35:1);m.md+=adiff(m.h,m.md)*Math.min(1,grip*dt);
- const slip=Math.abs(adiff(m.h,m.md));m.s-=m.s*Math.min(.5,slip*.35)*dt;
+ const slip=Math.abs(adiff(m.h,m.md));m.s-=m.s*Math.min(.5,slip*(m.drift?.12:.35))*dt;
  m.x+=(Math.sin(m.md)*m.s+m.pushX)*dt;m.z+=(Math.cos(m.md)*m.s+m.pushZ)*dt;const pd=Math.exp(-4*dt);m.pushX*=pd;m.pushZ*=pd;
  // ---- which path am I on? ----
  m.midx=nearestOn(M,m.x,m.z,m.path===1?wrap(BR.A+Math.round(BR.span*m.bi/(BR.N-1)),M.N):m.midx,m.path===1?60:28);
@@ -746,7 +752,7 @@ function placeMe(dt,steer,drift){const m=ME,u=m.mesh.userData;m.mesh.position.se
 const at=(d)=>{const M=MAIN,f=wrap(d,M.N),i=Math.floor(f),t=f-i,j=(i+1)%M.N;return{i,t,j}};
 function updAI(a,dt){const M=MAIN,racing=state==='race';a.shield-=dt;a.burst-=dt;a.spin-=dt;a.ramCd-=dt;a.padT-=dt;a.mesh.userData.shield.visible=a.shield>0;
  if(a.dead>0){a.dead-=dt;if(a.dead<=0)respawn(a),a.d=Math.floor(a.d),a.sp=0;placeAI(a,dt,0);return}
- a.dL=Math.max(0,a.dL-a.S.rep*dt);a.dR=Math.max(0,a.dR-a.S.rep*dt);
+ a.dL=Math.max(0,a.dL-a.S.rep*.5*dt);a.dR=Math.max(0,a.dR-a.S.rep*.5*dt);if(state==='race'&&!a.done)aiFire(a,dt);
  const {i}=at(a.d),cfg=raceCfg;
  if(racing&&!a.done){
   let c=0;for(let k=0;k<70;k+=5)c=Math.max(c,M.CURV[wrap(i+k,M.N)]);
@@ -808,6 +814,26 @@ function updWorld(dt){const M=MAIN;
  if(WD.key==='lava'&&Math.random()<dt*14){const i=(Math.random()*M.N)|0,P=M.P[i],n=M.NM[i],l=(Math.random()<.5?-1:1)*(M.W[i]+6+Math.random()*30);FX.emit(P.x+n.x*l,-8.5,P.z+n.z*l,0,16+Math.random()*10,0,0xffa030,1,30)}}
 function rankOf(r){return order().indexOf(r)}
 function order(){return RACERS.slice().sort((a,b)=>(a.done&&b.done)?a.ft-b.ft:a.done?-1:b.done?1:b.prog-a.prog)}
+
+// ---------- blasters: small bolts that chip engine health and give a little nudge ----------
+let BOLTS=[];const boltGeo=new THREE.BoxGeometry(.4,.4,6);
+function fire(r,side){if(r.dead>0||state!=='race'||r.done)return;const k=side<0?'cdL':'cdR';if(r[k]>0)return;r[k]=r===ME?.42-r.lv[3]*.022:1.1;
+ const q=r.mesh.position,h=r===ME?r.h:r.mesh.rotation.y,fx=Math.sin(h),fz=Math.cos(h),rx=-fz,rz=fx;let aim=h,best=170;
+ for(const o of RACERS){if(o===r||o.dead>0)continue;const p=o.mesh.position,dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d<best&&d>4){const a=Math.atan2(dx,dz);if(Math.abs(adiff(a,h))<.2){best=d;aim=a}}}
+ const x=q.x+rx*side*EX+fx*11,z=q.z+rz*side*EX+fz*11,sp=Math.max(0,r===ME?r.s:r.sp)+260,m=new THREE.Mesh(boltGeo,ADD(r===ME?0x7dff8a:0xff4a3a));
+ m.position.set(x,q.y,z);m.rotation.y=aim;world.add(m);BOLTS.push({m,x,y:q.y,z,vx:Math.sin(aim)*sp,vz:Math.cos(aim)*sp,t:.9,own:r});
+ if(r===ME)sfx('pew');else sfx('pew',x,z)}
+function updBolts(dt){for(let k=BOLTS.length-1;k>=0;k--){const b=BOLTS[k];b.t-=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,b.y,b.z);let hit=null;
+  for(const r of RACERS){if(r===b.own||r.dead>0)continue;const p=r.mesh.position;if(Math.hypot(p.x-b.x,p.z-b.z)<5&&Math.abs(p.y-b.y)<5){hit=r;break}}
+  if(hit){const p=hit.mesh.position,h=hit===ME?hit.h:hit.mesh.rotation.y,rx=-Math.cos(h),rz=Math.sin(h),side=Math.sign((b.x-p.x)*rx+(b.z-p.z)*rz)||1;
+   if(hit.shield>0){}else damage(hit,side,7);
+   const push=(6+4*hit.S.dmul),bl=Math.hypot(b.vx,b.vz)||1;
+   if(hit===ME){hit.pushX+=b.vx/bl*push*.6;hit.pushZ+=b.vz/bl*push*.6;shake=Math.max(shake,.35);say('HIT!',.4);sfx('zap')}else{hit.lane-=side*push*.12;sfx('zap',b.x,b.z)}
+   burst(b.x,b.y,b.z,b.own===ME?0x7dff8a:0xff6a3a,10,14,8,.35)}
+  if(hit||b.t<=0){world.remove(b.m);b.m.material.dispose();BOLTS.splice(k,1)}}
+ if(ME){ME.cdL-=dt;ME.cdR-=dt}}
+function aiFire(a,dt){a.cdL-=dt;a.cdR-=dt;a.fireCd-=dt;const pers=a.pl.pers;if(pers==='cautious'||a.fireCd>0||ME.dead>0)return;
+ const ahead=ME.prog-a.prog;if(ahead>25&&ahead<150&&Math.abs(ME.lat-a.lane)<10){fire(a,Math.random()<.5?-1:1);a.fireCd=pers==='aggressive'?1.6+Math.random()*1.5:3.5+Math.random()*3}}
 // =====================================================================
 // AUDIO: everything synthesized with Web Audio
 // =====================================================================
@@ -849,6 +875,7 @@ const SFX={
  splash:()=>{hiss(1,{f:2600,to:300,v:.5});tone(200,.4,{to:60,v:.2,type:'sine'})},sizzle:()=>{hiss(1.2,{f:4000,type:'highpass',v:.4});tone(90,.5,{to:40,v:.3,type:'sawtooth'})},fallw:()=>tone(600,.8,{to:80,v:.2,type:'triangle'}),
  crack:()=>hiss(.12,{f:5000,type:'highpass',v:.3}),shatter:()=>{hiss(.4,{f:6000,type:'highpass',v:.35});[2093,2637,3136].forEach((f,i)=>tone(f,.15,{v:.06,at:i*.03,type:'triangle'}))},
  ready:()=>{tone(1047,.06,{v:.14,type:'square'});tone(1568,.1,{v:.14,type:'square',at:.07})},spool:()=>{tone(200,.55,{to:1400,v:.16,type:'sawtooth'});hiss(.55,{f:400,to:5000,v:.18,type:'bandpass',q:3})},
+ pew:()=>tone(1500,.12,{to:300,v:.12,type:'square'}),zap:()=>{hiss(.15,{f:3000,type:'bandpass',q:2,v:.3});tone(200,.12,{to:90,v:.2,type:'sawtooth'})},
  whoosh:o=>hiss(.55,{f:2400,to:260,v:.42,type:'bandpass',q:1.4,pan:o}),select:()=>tone(660,.06,{v:.12,type:'triangle'}),buy:()=>{[784,988,1319].forEach((f,i)=>tone(f,.08,{v:.13,at:i*.06,type:'triangle'}))},no:()=>tone(160,.2,{v:.15,type:'square'})};
 function sfx(n,x,z,o){if(!AU.ctx||!SFX[n])return;let v=1;if(x!==undefined&&ME){const d=Math.hypot(ME.x-x,ME.z-z);v=Math.max(0,1-d/260);if(v<.05)return}AU.vs=v;try{SFX[n](o)}finally{AU.vs=1}}
 
@@ -953,36 +980,38 @@ $('eBack').onclick=()=>openPilots();
 
 // ---------- how to play ----------
 function howUI(){const T=TOUCH;$('howList').innerHTML=[
- ['GAS','Always on. You never have to hold it.'],
- ['STEER',T?'Put your thumb anywhere on the left half and slide. The farther you slide, the harder you turn.':'← → or A D'],
- ['BOOST','Stay flat out for a moment and BOOST READY lights up (the Boost button glows). Then hold '+(T?'BOOST':'SPACE')+': the engines spool up for half a second, then you surge.'],
- ['HEAT','Heat climbs the whole time you boost. Let go before it maxes out or your engines catch fire and lose power.'],
- ['REPAIR','Hold '+(T?'REPAIR':'E')+' to fix damaged engines and put out fires while you fly. You slow down while repairing.'],
- ['BRAKE',T?'BRAKE button. Hold it while steering to power-slide through tight corners. Hold it when stopped to reverse.':'↓ or S. Hold while turning to power-slide.'],
+ ['ENGINES',T?'Two thumbsticks: your left thumb runs the LEFT engine, your right thumb the RIGHT engine. Put a thumb down anywhere on its side. Untouched, both engines run full ahead.':'W / S: left engine up and down. ↑ / ↓: right engine. A D or ← → also steer. SPACE brakes.'],
+ ['STEER','Slide one stick down to throttle that engine back and the pod swings toward that side. Slide both down to brake; keep holding when stopped to reverse.'],
+ ['DRIFT','One stick up and the other all the way down at speed. To drift left: right stick up, left stick down.'],
+ ['BOOST','Boost is automatic. Come out of a drift and you surge forward. The longer and smoother the drift, the bigger the boost: watch the bar under your engines turn cyan, then orange, then purple.'],
+ ['BLASTERS',(T?'Tap quickly on the left or right side':'Q and E')+' to fire that side\'s blaster. Hits chip your rivals\' engine health and nudge them a little. Watch out: some rivals shoot back.'],
+ ['REPAIR','Hold the wrench button'+(T?'':' (or R)')+' at the bottom to fix engines and put out fires. You slow down while repairing.'],
  ['DAMAGE','Walls, rocks and rivals hurt your left or right engine. A hurt engine pulls you sideways and slows you. Hit a wall head-on at full speed and you blow up.'],
  ['TRACK','Leaving the track slows you down. Stray too far, or fall off a platform, and you get put back.'],
  ['SHORTCUTS','Every track hides a shortcut, has a big jump and a hazard section.'],
  ['MONEY','Win prize money in circuits (split it fairly, or winner takes all), then spend it at the Junkyard. Used parts are cheaper but weaker.'],
  ['PILOTS','Finish ahead of a locked pilot to unlock them. Each pod has different stats.'],
  ['PAUSE',T?'Round buttons at the bottom: pause and sound.':'Esc or P']].map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
- $('tiltRow').hidden=!T;tiltUI()}
+ $('tiltRow').hidden=true;tiltUI()}
 
 // =====================================================================
 // INPUT
 // =====================================================================
-const keymap={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',ArrowDown:'brake',KeyS:'brake',Space:'boost',KeyE:'repair',KeyR:'repair'};
-addEventListener('keydown',e=>{if(document.activeElement===$('pname'))return;if(keymap[e.code]){inp[keymap[e.code]]=1;e.preventDefault()}if((e.code==='Escape'||e.code==='KeyP')&&(state==='race'||state==='count'))setPause(!paused)});
+const keymap={KeyW:'lu',KeyS:'ld',ArrowUp:'ru',ArrowDown:'rd',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'brake',KeyR:'repair'};
+addEventListener('keydown',e=>{if(document.activeElement===$('pname'))return;if(keymap[e.code]){inp[keymap[e.code]]=1;e.preventDefault()}if(e.code==='KeyQ'&&ME)fire(ME,-1);if(e.code==='KeyE'&&ME)fire(ME,1);if((e.code==='Escape'||e.code==='KeyP')&&(state==='race'||state==='count'))setPause(!paused)});
 addEventListener('keyup',e=>{if(keymap[e.code])inp[keymap[e.code]]=0});
-for(const b of document.querySelectorAll('.pb[data-k]')){const k=b.dataset.k;
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp[k]=1;b.classList.add('on')});
- for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp[k]=0;b.classList.remove('on')})}
-// steering pad: anywhere on the left half
-let wId=null,wX=0;const wz=$('steerZone'),wh=$('wheel');
-wz.addEventListener('pointerdown',e=>{e.preventDefault();if(wId!==null)return;wId=e.pointerId;wz.setPointerCapture(e.pointerId);wX=e.clientX;wh.style.left=e.clientX+'px';wh.style.top=e.clientY+'px';wh.classList.add('on');$('hint').hidden=true;touchSteer=0});
-wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;{const x=clamp((e.clientX-wX)/Math.min(80,innerWidth*.09),-1,1);touchSteer=Math.sign(x)*Math.pow(Math.abs(x),1.35)}wh.style.transform=`rotate(${touchSteer*110}deg)`});
-const wEnd=e=>{if(e.pointerId!==wId)return;wId=null;touchSteer=0;wh.classList.remove('on');wh.style.transform=''};
-for(const ev of['pointerup','pointercancel','lostpointercapture'])wz.addEventListener(ev,wEnd);
-function releaseAll(){for(const k in inp)inp[k]=0;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));wId=null;touchSteer=0;wh.classList.remove('on')}
+// twin sticks: put a thumb down anywhere on a side, slide down to throttle that engine back; a quick tap fires that side's blaster
+const STK={};
+for(const [side,zid,sid] of[[-1,'zoneL','stL'],[1,'zoneR','stR']]){const z=$(zid),st=$(sid),S={id:null,y0:0,x0:0,t0:0,moved:0};STK[side]=S;
+ const set=v=>{if(side<0)stickL=v;else stickR=v};
+ z.addEventListener('pointerdown',e=>{e.preventDefault();if(S.id!==null)return;S.id=e.pointerId;z.setPointerCapture(e.pointerId);S.x0=e.clientX;S.y0=e.clientY;S.t0=performance.now();S.moved=0;
+  st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.querySelector('i').style.transform='';st.classList.add('on');$(side<0?'hintL':'hintR').hidden=true;set(1)});
+ z.addEventListener('pointermove',e=>{if(e.pointerId!==S.id)return;const dy=e.clientY-S.y0,dx=e.clientX-S.x0;S.moved=Math.max(S.moved,Math.hypot(dx,dy));const R=Math.min(80,innerHeight*.2),k=clamp(dy/R,0,1);
+  set(1-2*Math.pow(k,1.15));st.querySelector('i').style.transform=`translateY(${clamp(dy,-10,R)}px)`;st.classList.toggle('low',k>.1)});
+ const end=e=>{if(e.pointerId!==S.id)return;S.id=null;set(1);st.classList.remove('on','low');if(performance.now()-S.t0<230&&S.moved<14&&state==='race'&&ME&&!paused)fire(ME,side)};
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,end)}
+{const b=$('repB');b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp.repair=1;b.classList.add('on')});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp.repair=0;b.classList.remove('on')})}
+function releaseAll(){for(const k in inp)inp[k]=0;stickL=stickR=1;for(const k in STK)STK[k].id=null;document.querySelectorAll('.stick').forEach(s=>s.classList.remove('on','low'))}
 addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(state==='race'||state==='count')setPause(true)}});
 for(const ev of['gesturestart','dblclick','contextmenu'])document.addEventListener(ev,e=>{if(e.target.id!=='pname')e.preventDefault()});
 // tilt steering (optional)
@@ -1053,7 +1082,7 @@ const QUIPS=['"Fresh off a wreck, barely scorched. Mostly."','"New parts for win
 let shopBack=null;
 function openShop(back){shopBack=back;$('shQuip').textContent='Grunko says: '+QUIPS[(Math.random()*QUIPS.length)|0];$('shGo').textContent=back?'DONE':'NEXT RACE';renderShop();show('shop')}
 function renderShop(){$('shMoney').textContent='$'+SAVE.money;const L=$('shList');L.textContent='';
- const desc={thrust:'Faster acceleration',top:'Higher top speed',corner:'Sharper turning',cool:'Boost longer before overheating, cool faster',repair:'Faster repairs, tougher engines',traction:'More grip in turns',abrake:'Harder braking and tighter power-slides'};
+ const desc={thrust:'Faster acceleration',top:'Higher top speed',corner:'Sharper turning',cool:'Blasters fire faster',repair:'Faster repairs, tougher engines',traction:'More grip in turns',abrake:'Harder braking and tighter power-slides'};
  for(const k of STATS){const [lv,used]=SAVE.up[k],row=document.createElement('div');row.className='shopRow';const price=PRICE[lv],usedP=price?Math.round(price*.45/10)*10:0;
   row.innerHTML=`<span style="color:var(--gold)">${STATN[k]}</span><span class="pips">${[0,1,2,3,4].map(j=>`<i class="${j<lv?(j>=lv-used?'u':'n'):''}"></i>`).join('')}</span><span style="color:#cfc8e8">${desc[k]}</span>`;
   const nb=document.createElement('button');nb.className='sb';nb.textContent=lv>=5?'MAXED':`NEW $${price}`;nb.disabled=lv>=5||SAVE.money<price;nb.onclick=()=>buy(k,false);
@@ -1075,10 +1104,9 @@ function updSlot(){}
 let hudT=0;
 function updHud(dt,boosting){const m=ME;const pl=rankOf(m);$('pos').innerHTML=ordH(pl);$('lap').textContent=`LAP ${clamp(m.lap,1,raceCfg.laps)}/${raceCfg.laps}`;
  $('timer').textContent=fmt(state==='race'?(m.done?m.ft:clock):0);
- const cls=d=>'ei'+(d>70?' b':d>40?' w':'');$('eL').className=cls(m.dL);$('eR').className=cls(m.dR);$('heatF').style.width=m.heat+'%';
- const hot=m.heat>70||m.fire>0;$('heatW').hidden=!hot;$('heatW').textContent=m.fire>0?'ENGINE FIRE!':'HEAT!';$('heatW').classList.toggle('on',hot);
- $('bBarF').style.width=m.heat+'%';$('bFill').style.height=m.heat+'%';$('bBar').classList.toggle('hot',m.heat>75);const rd=m.ready&&!m.boosting&&m.spool<=0&&state==='race';$('bBoost').classList.toggle('ready',rd);$('bBoost').classList.toggle('go',m.boosting||m.spool>0);$('bBoost').classList.toggle('empty',!rd&&!m.boosting&&!(m.spool>0));
- $('bItem').classList.toggle('has',m.dL>0.5||m.dR>0.5||m.fire>0);if(rd&&!m.wasRd&&!TOUCH)say('BOOST READY',.7);m.wasRd=rd;
+ const cls=d=>'ei'+(d>70?' b':d>40?' w':'');$('eL').className=cls(m.dL);$('eR').className=cls(m.dR);{const hf=$('heatF');const ch=m.drift?Math.min(1,m.dT/2.2):m.autoB>0?1:0;hf.style.width=ch*100+'%';hf.style.background=m.autoB>0?'#4ff2ff':['#4ff2ff','#4ff2ff','#ffa040','#c77dff'][m.tier||0]}
+ const hot=m.fire>0;$('heatW').hidden=!hot;$('heatW').classList.toggle('on',hot);
+ $('repB').classList.toggle('has',m.dL>0.5||m.dR>0.5||m.fire>0);
  if(sayT>0){sayT-=dt;if(sayT<=0)$('msg').textContent=''}if(bigT>0){bigT-=dt;if(bigT<=0)$('big').textContent=''}
  const wrong=state==='race'&&!m.done&&m.s>20&&(Math.sin(m.md)*MAIN.T[m.midx].x+Math.cos(m.md)*MAIN.T[m.midx].z)<-.3;
  $('warn').textContent=wrong?'WRONG WAY!':m.off&&state==='race'&&m.fall<=0?'OFF TRACK!':'';
@@ -1101,7 +1129,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=state
  else clock+=dt;
  if(SAVE.opts.tilt&&TOUCH){if(state==='count')tiltBase=tiltAng;let d=tiltBase===null?0:adiff(tiltAng,tiltBase);if(SAVE.opts.flip)d=-d;tiltSteer=Math.abs(d)<.04?0:clamp(d/.42,-1,1)}else tiltSteer=0;
  const boosting=updMe(dt);for(const r of RACERS)if(r!==ME)updAI(r,dt);for(const r of RACERS)racerFx(r,dt,r===ME?boosting:false);
- updWorld(dt);FX.update(dt);DUST.update(dt);
+ updWorld(dt);updBolts(dt);FX.update(dt);DUST.update(dt);
  // rivals whooshing past
  for(const a of RACERS){if(a===ME||a.dead>0)continue;const sg=Math.sign(a.prog-ME.prog)||1;if(a.passSign&&sg!==a.passSign&&state==='race'){const q=a.mesh.position;if(Math.hypot(q.x-ME.x,q.z-ME.z)<45)sfx('whoosh',undefined,undefined,clamp((a.lane-ME.lat)/15,-1,1))}a.passSign=sg}
  // animated textures
