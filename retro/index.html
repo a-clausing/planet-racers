@@ -20,7 +20,8 @@
 input{-webkit-user-select:text;user-select:text}
 #touch *,#midB *{touch-action:none}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:var(--px);
- -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
+ -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas,#touch,#hud{touch-action:none}.scr{touch-action:pan-y}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
 canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
 .sh{text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
@@ -92,6 +93,12 @@ body.menu #midB{display:none}
 #boostT{font-size:8px}
 #btns2{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:min(19vw,120px);grid-template-rows:70px min(36vh,150px);gap:10px;pointer-events:auto}
 #btns2 #bFire{grid-column:1;grid-row:1;border-color:#7dff8a;height:auto}#btns2 #bBrake{grid-column:1;grid-row:2;height:auto}
+#tuneB{position:absolute;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 40px);pointer-events:auto;font-size:9px}
+#tuneList{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;width:min(96vw,760px);padding:8px 12px}
+#tune .btn{min-width:0;padding:9px 12px;font-size:10px}
+.trow{display:flex;flex-direction:column;gap:1px;font-size:8px}.trow .tn b{color:var(--gold);font-weight:normal}.trow .tt{color:#9f97bf;font-size:7px;line-height:1.4}
+.trow input{width:100%;height:24px;margin:0;accent-color:#4ff2ff;touch-action:pan-x}
+#tune{z-index:5;justify-content:flex-start;gap:6px}
 /* ---------- screens ---------- */
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto}
 .scr.dim{background:rgba(5,2,15,.72)}
@@ -156,6 +163,7 @@ tr.me td{color:var(--gold)}
   <div id="heatW" hidden>ENGINE FIRE!</div>
  </div>
  <div id="timer" class="sh">0:00.00</div>
+ <button id="tuneB" class="tg on" hidden>TUNE</button>
  <div id="msg" class="sh"></div>
  <div id="big" class="sh"></div>
  <div id="warn" class="sh"></div>
@@ -179,7 +187,7 @@ tr.me td{color:var(--gold)}
 <div class="scr" id="home">
  <h1>PLANET RACERS<small>★ TURBO POD CHAMPIONSHIP ★</small></h1>
  <input id="pname" maxlength="12" placeholder="YOUR NAME" autocomplete="off" spellcheck="false">
- <div class="row"><button class="btn" id="goRace">RACE</button><button class="btn alt" id="goHow">HOW TO PLAY</button></div>
+ <div class="row"><button class="btn" id="goRace">RACE</button><button class="btn alt" id="goHow">HOW TO PLAY</button><button class="btn dk" id="goPractice">PRACTICE</button></div>
  <div class="row"><button class="tg" id="tSnd">SOUND: ON</button><button class="tg" id="tMus">MUSIC: ON</button></div>
  <div class="note" id="homeNote"></div>
 </div>
@@ -238,6 +246,19 @@ tr.me td{color:var(--gold)}
  <div class="note">Bank: <span class="money" id="shMoney"></span></div>
  <div class="panel" id="shList" style="width:min(96vw,720px)"></div>
  <button class="btn" id="shGo">NEXT RACE</button>
+</div>
+<!-- PRACTICE -->
+<div class="scr dim" id="practice" hidden>
+ <h2>PRACTICE</h2>
+ <div class="note">Fly as many laps as you like and tune the handling. Tap TUNE during a run to change the sliders; they save and apply to real races too.</div>
+ <div class="cards" id="prTracks"></div>
+ <div class="row"><button class="tg" id="prRiv">RIVALS: OFF</button><button class="tg on" id="prTune">TUNE NOW</button></div>
+ <button class="btn dk" id="prBack">BACK</button>
+</div>
+<!-- TUNING SLIDERS -->
+<div class="scr dim" id="tune" hidden>
+ <div class="row" style="gap:8px"><h2 style="margin-right:8px">TUNE</h2><button class="btn" id="tDone">DONE</button><button class="btn alt" id="tReset">RESET</button><button class="btn dk" id="tExit">EXIT PRACTICE</button></div>
+ <div class="panel" id="tuneList"></div>
 </div>
 <div id="fade"></div>
 <div id="toast" hidden></div>
@@ -566,6 +587,12 @@ function buildScenery(deck){
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(gb.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(gb.uv,2));const bm=new THREE.Mesh(g,pm);bm.renderOrder=2;world.add(bm)}
  // the shortcut gets a hidden entrance sign only a sharp eye will spot
 }
+// TUNING: set from the Practice mode sliders and saved on the device
+const TUNE_DEF={steer:1,turn:1,speed:1,accel:1,grip:1,drift:1,assist:1,camD:15,camH:5,fov:1};let TUNE=Object.assign({},TUNE_DEF);
+const TUNE_UI=[['steer','STEERING SENSITIVITY',.4,2.5,.05,'How far you slide your thumb for a full turn'],['turn','TURN SPEED',.5,2,.05,'How fast the pod turns'],
+ ['speed','TOP SPEED',.5,1.5,.05,'Everyone\'s top speed (rivals too)'],['accel','ACCELERATION',.5,2,.05,'How fast you get up to speed'],['grip','GRIP',.3,2.5,.05,'Low = slidey, high = goes where you point'],
+ ['drift','POWER-SLIDE TURN',.5,2,.05,'Extra turning while braking into a slide'],['assist','STEERING ASSIST',0,3,.1,'Lines you up with the course when you let go'],
+ ['camD','CAMERA DISTANCE',7,26,.5,'How far behind the pod'],['camH','CAMERA HEIGHT',2,12,.25,'How high above the pod'],['fov','SPEED ZOOM',0,2,.1,'How much the view widens with speed']];
 const ITEMS_ON=false,PADS_ON=false,EDGE=()=>WD.mode==='deck'?12:WD.water?3:1.6; // no weapons or boost strips: pure racing
 // =====================================================================
 // PILOTS and PODS
@@ -682,20 +709,20 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  else if(m.drift){m.smooth=clamp(1-m.dRough/(.6+m.dT*1.2),.25,1);const t=[0,.7,1.3,2][m.tier||0]*(.45+.55*m.smooth);
   if(t>0&&racing&&!air){m.autoB=Math.max(m.autoB||0,t);sfx('turbo');shake=Math.max(shake,.45);say(['','BOOST','SUPER BOOST','ULTRA BOOST'][m.tier]+(m.smooth>.8?' · SMOOTH!':''),.9)}m.tier=0}
  m.drift=drift;m.autoB=(m.autoB||0)-dt;const boosting=m.autoB>0;m.boosting=boosting;m.ready=false;m.spool=0;m.heat=0;
- const top=S.top*(1-(m.dL+m.dR)/200*.3)*(m.fire>0?.6:1);
+ const top=S.top*TUNE.speed*(1-(m.dL+m.dR)/200*.3)*(m.fire>0?.6:1);
  if(m.fire>0){m.fire-=dt*(fixing?3:1);damage(m,0,5*dt);if(m.dead>0)return false}
  let max=thr>=0?top*thr:0;if(boosting)max=top+50;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
  if(m.spin>0)m.s-=m.s*Math.min(1,3*dt);
  else if(racing){if(drift)m.s-=(9-S.ab*.5)*dt;
   else if(thr<-.15&&m.s<6)m.s=Math.max(-24,m.s+thr*30*dt);
-  else if(m.s<max)m.s=Math.min(max,m.s+S.acc*(boosting?2.4:1)*dt);
+  else if(m.s<max)m.s=Math.min(max,m.s+S.acc*TUNE.accel*(boosting?2.4:1)*dt);
   else m.s=Math.max(max,m.s-(m.off?110:thr<0?S.brake:thr<.4?35:45)*dt)}
  else m.s-=Math.sign(m.s)*Math.min(Math.abs(m.s),40*dt);
- const turn=S.turn*(drift?1.35+S.ab*.03:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
+ const turn=S.turn*TUNE.turn*(drift?(1.35+S.ab*.03)*TUNE.drift:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
  m.h-=steer*turn*dt;
  // steering assist: with both engines even, the pod gently lines itself up with the course
- if(ctl&&!air&&Math.abs(diff)<.06&&!drift&&thr>0){const ap=m.path===1&&BR?BR:M,ai=m.path===1&&BR?Math.max(0,m.bi):m.midx;const th=hd(ap.T[ai]);if(Math.abs(adiff(th,m.h))<1.2)m.h+=adiff(th,m.h)*Math.min(1,1.1*dt)}
- const grip=S.grip*WD.grip*(drift?.35:1);m.md+=adiff(m.h,m.md)*Math.min(1,grip*dt);
+ if(ctl&&!air&&Math.abs(diff)<.06&&!drift&&thr>0){const ap=m.path===1&&BR?BR:M,ai=m.path===1&&BR?Math.max(0,m.bi):m.midx;const th=hd(ap.T[ai]);if(Math.abs(adiff(th,m.h))<1.2)m.h+=adiff(th,m.h)*Math.min(1,1.1*TUNE.assist*dt)}
+ const grip=S.grip*TUNE.grip*WD.grip*(drift?.35:1);m.md+=adiff(m.h,m.md)*Math.min(1,grip*dt);
  const slip=Math.abs(adiff(m.h,m.md));m.s-=m.s*Math.min(.5,slip*(m.drift?.12:.35))*dt;
  m.x+=(Math.sin(m.md)*m.s+m.pushX)*dt;m.z+=(Math.cos(m.md)*m.s+m.pushZ)*dt;const pd=Math.exp(-4*dt);m.pushX*=pd;m.pushZ*=pd;
  // ---- which path am I on? ----
@@ -762,7 +789,7 @@ function updAI(a,dt){const M=MAIN,racing=state==='race';a.shield-=dt;a.burst-=dt
  if(racing&&!a.done){
   let c=0;for(let k=0;k<70;k+=5)c=Math.max(c,M.CURV[wrap(i+k,M.N)]);
   const pers=a.pl.pers,cs=pers==='cautious'?1.15:pers==='ace'?.7:pers==='aggressive'?.85:.95;
-  let tgt=a.S.top*cfg.skill*(pers==='ace'?1.05:1)*(1-clamp((c-.12)*cs*1.1,0,.42))*(1-(a.dL+a.dR)/200*.3);
+  let tgt=a.S.top*TUNE.speed*cfg.skill*(pers==='ace'?1.05:1)*(1-clamp((c-.12)*cs*1.1,0,.42))*(1-(a.dL+a.dR)/200*.3);
   // mild rubber band so the race stays close
   const gap=a.prog-ME.prog;if(!ME.done){if(gap<-250)tgt*=1.07;else if(gap>400&&pers!=='ace')tgt*=.95}
   a.charge+=dt;if(a.charge>5+Math.random()*4&&c<.1){a.charge=0;a.burst=1.6+Math.random()}
@@ -913,8 +940,8 @@ function musicStop(){MU.playing=false}
 // =====================================================================
 const SAVE_KEY='pr64-save-v1';
 let SAVE={name:'',money:600,up:{thrust:[0,0],top:[0,0],corner:[0,0],cool:[0,0],repair:[0,0],traction:[0,0],abrake:[0,0]},unlocked:PILOTS.filter(p=>p.start).map(p=>p.id),pilot:'kip',open:1,cur:null,best:{},opts:{snd:1,mus:1,tilt:0,flip:0,prize:'fair'}};
-try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&typeof s==='object'){SAVE=Object.assign(SAVE,s);SAVE.up=Object.assign({thrust:[0,0],top:[0,0],corner:[0,0],cool:[0,0],repair:[0,0],traction:[0,0],abrake:[0,0]},s.up||{});SAVE.opts=Object.assign({snd:1,mus:1,tilt:0,flip:0},s.opts||{})}}catch(e){}
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s&&s.tune)TUNE=Object.assign({},TUNE_DEF,s.tune);if(s&&typeof s==='object'){SAVE=Object.assign(SAVE,s);SAVE.up=Object.assign({thrust:[0,0],top:[0,0],corner:[0,0],cool:[0,0],repair:[0,0],traction:[0,0],abrake:[0,0]},s.up||{});SAVE.opts=Object.assign({snd:1,mus:1,tilt:0,flip:0},s.opts||{})}}catch(e){}
+function save(){SAVE.tune=TUNE;try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 AU.on=!!SAVE.opts.snd;AU.music=!!SAVE.opts.mus;
 const upEff=k=>SAVE.up[k][0]-SAVE.up[k][1]*.4; // used parts count for less
 const myLevels=pl=>pl.st.map((v,j)=>v+upEff(STATS[j]));
@@ -931,7 +958,7 @@ const ordH=n=>{const s=ordS(n);return s.replace(/(\d)(\D+)/,'$1<sup>$2</sup>')};
 // =====================================================================
 // SCREENS
 // =====================================================================
-const SCR=['home','pilots','events','howto','pause','results','standings','shop'];
+const SCR=['home','pilots','events','howto','pause','results','standings','shop','practice'];
 function show(id){for(const k of SCR)$(k).hidden=k!==id;document.body.classList.toggle('menu',id&&id!=='pause');sfx('select')}
 function toast(t,ms=3000){const e=$('toast');e.innerHTML=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)}
 function sndUI(){$('tSnd').textContent='SOUND: '+(AU.on?'ON':'OFF');$('tSnd').classList.toggle('on',AU.on);$('tMus').textContent='MUSIC: '+(AU.music?'ON':'OFF');$('tMus').classList.toggle('on',AU.music);
@@ -1012,7 +1039,7 @@ for(const b of document.querySelectorAll('.pb[data-k]')){const k=b.dataset.k;
 // steering pad: anywhere on the left half
 let wId=null,wX=0;const wz=$('steerZone'),wh=$('wheel');
 wz.addEventListener('pointerdown',e=>{e.preventDefault();wId=e.pointerId;wz.setPointerCapture(e.pointerId);wX=e.clientX;wh.style.left=e.clientX+'px';wh.style.top=e.clientY+'px';wh.classList.add('on');$('hint').hidden=true;touchSteer=0});
-wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;const x=clamp((e.clientX-wX)/Math.min(80,innerWidth*.09),-1,1);touchSteer=Math.sign(x)*Math.pow(Math.abs(x),1.35);wh.style.transform=`rotate(${touchSteer*110}deg)`});
+wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;const x=clamp((e.clientX-wX)/(Math.min(80,innerWidth*.09)/TUNE.steer),-1,1);touchSteer=Math.sign(x)*Math.pow(Math.abs(x),1.35);wh.style.transform=`rotate(${touchSteer*110}deg)`});
 const wEnd=e=>{if(e.pointerId!==wId)return;wId=null;touchSteer=0;wh.classList.remove('on');wh.style.transform=''};
 for(const ev of['pointerup','pointercancel','lostpointercapture'])wz.addEventListener(ev,wEnd);
 addEventListener('pointerup',wEnd);addEventListener('pointercancel',wEnd);
@@ -1024,7 +1051,7 @@ function sweepTouches(list){const pts=Array.from(list||[]),inside=r=>pts.some(t=
  const rb=$('repB');if(rb.classList.contains('on')&&!inside(rb.getBoundingClientRect())){rb.classList.remove('on');inp.repair=0}}
 for(const ev of['touchend','touchcancel'])document.addEventListener(ev,e=>sweepTouches(e.touches),{passive:true});
 // no magnifier, text selection or double-tap zoom on the game controls
-for(const id of['touch','midB','hud'])$(id).addEventListener('touchstart',e=>{if(e.target.closest('#midB'))return;e.preventDefault()},{passive:false});
+for(const id of['touch','midB','hud'])$(id).addEventListener('touchstart',e=>{if(e.target.closest('#midB,#tuneB'))return;e.preventDefault()},{passive:false});
 document.addEventListener('selectstart',e=>{if(e.target.id!=='pname')e.preventDefault()});
 let lastTap=0;document.addEventListener('touchend',e=>{if(document.body.classList.contains('menu'))return;const n=performance.now();if(n-lastTap<320&&e.target.closest('#touch'))e.preventDefault();lastTap=n},{passive:false});
 {const b=$('repB');b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp.repair=1;b.classList.add('on')});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp.repair=0;b.classList.remove('on')})}
@@ -1053,15 +1080,15 @@ $('pauseB').onclick=()=>setPause(true);$('pResume').onclick=()=>setPause(false);
 $('pRestart').onclick=()=>{paused=false;$('pause').hidden=true;if(AU.ctx)AU.ctx.resume();startRace(raceCfg)};
 $('pMenu').onclick=()=>{paused=false;if(AU.ctx)AU.ctx.resume();toMenu()};
 function toMenu(){state='menu';paused=false;$('fade').classList.remove('on');releaseAll();musicStop();showPod(SAVE.pilot,false);show('home');homeNote();if(AU.music)musicStart('menu')}
-let resultsShown=false;
-function startRace(cfg){raceCfg=cfg;resultsShown=false;paused=false;
+let resultsShown=false,lapStart=0,lapBest=0,lastLap=0;
+function startRace(cfg){raceCfg=cfg;$('tuneB').hidden=!cfg.practice;lapStart=0;lapBest=0;lastLap=0;resultsShown=false;paused=false;
  buildTrack(cfg.track);
  for(const r of RACERS){scene.remove(r.mesh);r.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()})}MINES=[];
  const me=PIL[SAVE.pilot];ME=new Racer(me,myLevels(me),true);
- const ais=PILOTS.filter(p=>p.id!==me.id).map(p=>new Racer(p,p.st.map(v=>v+cfg.up),false));
+ const ais=cfg.practice&&!cfg.rivals?[]:PILOTS.filter(p=>p.id!==me.id).map(p=>new Racer(p,p.st.map(v=>v+cfg.up),false));
  // grid: the champion starts on pole, you start mid-pack
  ais.sort((a,b)=>(b.pl.pers==='ace')-(a.pl.pers==='ace')||b.S.top-a.S.top);RACERS=[ME,...ais];
- const slots=[ais[0],ais[1],ais[2],ais[3],ais[4],ME,ais[5],ais[6]];slots.forEach((r,k)=>reset(r,k));
+ const slots=ais.length?[ais[0],ais[1],ais[2],ais[3],ais[4],ME,ais[5],ais[6]]:[ME];slots.forEach((r,k)=>reset(r,k));
  camYaw=ME.h;camSnap=true;state='count';count=3.6;lastC=-1;clock=0;GATE.forEach(l=>l.material.color.setHex(0x330000));
  for(const k of SCR)$(k).hidden=true;document.body.classList.remove('menu');$('fade').classList.remove('on');
  updSlot();musicStop();calcMap();say(WD.name,2.4)}
@@ -1119,8 +1146,10 @@ function drawMini(){mini.clearRect(0,0,118,118);mini.lineWidth=5;mini.lineJoin='
  const q=ME.mesh.position,x=59-(q.x-mapX)*mapS,y=59-(q.z-mapZ)*mapS;mini.fillStyle='#000';mini.fillRect(x-4,y-4,8,8);mini.fillStyle='#ffd23f';mini.fillRect(x-3,y-3,6,6)}
 function updSlot(){}
 let hudT=0;
-function updHud(dt,boosting){const m=ME;const pl=rankOf(m);$('pos').innerHTML=ordH(pl);$('lap').textContent=`LAP ${clamp(m.lap,1,raceCfg.laps)}/${raceCfg.laps}`;
- $('timer').textContent=fmt(state==='race'?(m.done?m.ft:clock):0);
+function updHud(dt,boosting){const m=ME;const pl=rankOf(m);
+ if(raceCfg.practice){if(m.lap!==lastLap){if(lastLap>=1&&state==='race'){const t=clock-lapStart;if(!lapBest||t<lapBest){lapBest=t;if(lastLap>=1)say('BEST LAP '+fmt(t),1.6)}}lapStart=clock;lastLap=m.lap}
+  $('pos').innerHTML=Math.round(Math.max(0,m.s)*MPH)+'<sup>MPH</sup>';$('lap').textContent='PRACTICE · BEST '+(lapBest?fmt(lapBest):'--');$('timer').textContent=fmt(state==='race'&&m.lap>=1?clock-lapStart:0)}
+ else{$('pos').innerHTML=ordH(pl);$('lap').textContent=`LAP ${clamp(m.lap,1,raceCfg.laps)}/${raceCfg.laps}`;$('timer').textContent=fmt(state==='race'?(m.done?m.ft:clock):0)}
  const cls=d=>'ei'+(d>70?' b':d>40?' w':'');$('eL').className=cls(m.dL);$('eR').className=cls(m.dR);{const hf=$('heatF');const ch=m.drift?Math.min(1,m.dT/2.2):m.autoB>0?1:0;hf.style.width=ch*100+'%';hf.style.background=m.autoB>0?'#4ff2ff':['#4ff2ff','#4ff2ff','#ffa040','#c77dff'][m.tier||0]}
  const hot=m.fire>0;$('heatW').hidden=!hot;$('heatW').classList.toggle('on',hot);
  $('repB').classList.toggle('has',m.dL>0.5||m.dR>0.5||m.fire>0);
@@ -1154,7 +1183,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=state
  // chase camera: low, behind, lagging into turns
  // chase camera: higher and farther back, with smooth springs so nothing snaps or jitters
  const m=ME,sp=Math.max(0,m.s);camYaw+=adiff(m.md,camYaw)*Math.min(1,3*dt);
- const back=CAMF[SAVE.opts.cam|0][0]+sp*.022,hgt=CAMF[SAVE.opts.cam|0][1]+sp*.008,fx_=Math.sin(camYaw),fz=Math.cos(camYaw);
+ const cz=SAVE.opts.cam?.72:1,back=TUNE.camD*cz+sp*.022,hgt=TUNE.camH*cz+sp*.008,fx_=Math.sin(camYaw),fz=Math.cos(camYaw);
  camT.set(m.x-fx_*back,m.y+hgt,m.z-fz*back);
  if(m.path===0&&MAIN.TUN[m.midx])camT.y=Math.min(camT.y,MAIN.P[m.midx].y+tunH(MAIN,m.midx)-2.5);
  lookT.set(m.x+fx_*20,m.y+2.2,m.z+fz*20);
@@ -1162,7 +1191,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=state
  // impact shake is a short smooth wobble, not random noise
  shake=Math.max(0,shake-dt*2.5);shakeT+=dt*28;const sh=shake*.35;
  cam.position.x+=Math.sin(shakeT)*sh;cam.position.y+=Math.sin(shakeT*1.3+1)*sh*.7;cam.lookAt(look);
- const fov=clamp(64+sp*.1+(boosting?9:0),60,96);cam.fov+=(fov-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix();
+ const fov=clamp(64+(sp*.1+(boosting?9:0))*TUNE.fov,50,110);cam.fov+=(fov-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix();
  sky.position.copy(cam.position);
  R.render(scene,cam);speedLines(boosting,dt);updHud(dt,boosting);engineSound(boosting,dt);musicTick();
  if(m.done&&!resultsShown){finishT-=dt;if(finishT<=0)showResults()}
@@ -1182,6 +1211,26 @@ if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('
 const _hn=homeNote;homeNote=function(){_hn();if(stamped)$('homeNote').innerHTML+='<br>Version '+when(BUILT)};
 sndUI();homeNote();show('home');document.body.classList.add('menu');
 requestAnimationFrame(frame);
+
+// =====================================================================
+// PRACTICE MODE + TUNING SLIDERS
+// =====================================================================
+let practiceRivals=false;
+function openPractice(){const L=$('prTracks');L.textContent='';WKEYS.forEach(k=>{const w=WORLDS[k],b=document.createElement('button');b.className='card sw';b.style.setProperty('--sw',w.sw);b.innerHTML=`<b>${w.name}</b>${w.planet}`;
+  b.onclick=()=>{const tier=Math.min(SAVE.open,3)-1;startRace({track:k,laps:99,skill:CIRCUITS[tier].skill,up:CIRCUITS[tier].up,practice:true,rivals:practiceRivals})};L.append(b)});
+ $('prRiv').textContent='RIVALS: '+(practiceRivals?'ON':'OFF');$('prRiv').classList.toggle('on',practiceRivals);show('practice')}
+$('goPractice').onclick=()=>{SAVE.name=$('pname').value.trim().toUpperCase().slice(0,12);save();openPractice()};
+$('prRiv').onclick=()=>{practiceRivals=!practiceRivals;openPractice()};$('prBack').onclick=()=>{show('home');homeNote()};$('prTune').onclick=()=>openTune(false);
+function tuneRows(){const box=$('tuneList');box.textContent='';for(const [k,name,lo,hi,step,tip] of TUNE_UI){const row=document.createElement('label');row.className='trow';
+  const val=v=>k.startsWith('cam')?(+v).toFixed(1):Math.round(v*100)+'%';
+  row.innerHTML=`<span class="tn">${name} <b>${val(TUNE[k])}</b></span><input type="range" min="${lo}" max="${hi}" step="${step}" value="${TUNE[k]}"><span class="tt">${tip}</span>`;
+  const inp_=row.querySelector('input'),b=row.querySelector('b');inp_.addEventListener('input',()=>{TUNE[k]=+inp_.value;b.textContent=val(TUNE[k]);if(k.startsWith('cam'))camSnap=false});inp_.addEventListener('change',save);box.append(row)}}
+let tuneFromRace=false;
+function openTune(fromRace){tuneFromRace=fromRace;tuneRows();if(fromRace){paused=true;releaseAll()}$('tune').hidden=false;$('tExit').hidden=!fromRace}
+$('tuneB').onclick=()=>openTune(true);
+$('tDone').onclick=()=>{$('tune').hidden=true;save();if(tuneFromRace){paused=false;last=performance.now()}};
+$('tReset').onclick=()=>{TUNE=Object.assign({},TUNE_DEF);save();tuneRows();sfx('select')};
+$('tExit').onclick=()=>{$('tune').hidden=true;save();toMenu()};
 
 </script>
 </body>

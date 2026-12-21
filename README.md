@@ -42,6 +42,7 @@ A separate, retro take on the game lives in [`retro/index.html`](retro/index.htm
 - Wide open courses with no painted road, stripes or marker flags: canyon walls, sand and snow banks, sandbars through the sea and a rock ridge over lava show the way. Easy steering with a gentle assist that lines the pod up with the course when you let go.
 - Four worlds: **Sunscar Canyon** (Ozzara, desert), **Frostfang Run** (Glacis, ice), **Tidewalk Circuit** (Thalor, sandbars through the sea and a glass tunnel) and **Molten Mines** (Vulkor, lava and conveyor belts). Each has a hidden shortcut, a big jump and a hazard section.
 - Three circuits (Dust, Comet and Inferno Cups) with points and prize money, Grunko's Junkyard for 7 upgrades including Air Brake (new or cheaper used parts), fair-split or winner-takes-all prize money, and 8 pilots to unlock.
+- **Practice mode** (Home → Practice): free laps on any track with or without rivals, a lap timer with best lap, and a TUNE panel with sliders for steering sensitivity, turn speed, top speed, acceleration, grip, power-slide turn, steering assist, camera distance/height and speed zoom. Settings save and apply to real races.
 - Progress saves on the device (`localStorage`).
 
 ## How to play
