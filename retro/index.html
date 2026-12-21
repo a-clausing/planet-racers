@@ -297,42 +297,42 @@ function burst(x,y,z,col,n,sp,up,life=.6,add=true,g=12){const S=add?FX:DUST;for(
 // numbers (cp 4.5 = halfway between control points 4 and 5).
 // =====================================================================
 const WORLDS={
- desert:{key:'desert',planet:'OZZARA',name:'SUNSCAR CANYON',sw:'#e8833a',mode:'ground',sc:.8,W:21,grip:1,grav:42,
+ desert:{key:'desert',planet:'OZZARA',name:'SUNSCAR CANYON',sw:'#e8833a',mode:'ground',sc:.8,W:48,grip:1,grav:42,
   blurb:'Orange sand, stone arches and a narrow boulder canyon. Find the hidden cave.',
   cp:[[0,0],[500,0],[900,-100],[1250,50],[1400,400],[1300,750],[1450,1100],[1300,1450],[950,1550],[700,1800],[400,1950],[150,1800],[200,1500],[0,1250],[-300,1150],[-500,900],[-450,550],[-600,250],[-450,-50],[-200,-80]],
   fog:0xf2a65a,fogN:70,fogF:420,sky:[0x3a6fd6,0x8cb8f0,0xf6c48a],hemi:[0xfff2dc,0xb0623a,1],sun:[0xfff0d0,.75],
   ground:['#d9894a',['#b8662e','#f0b070','#c97a3e']],road:['#b8693a',['#8d4a24','#d78c55','#a35a2e']],
-  canyon:[[4,7.6],[15.6,17.8]],narrow:[[5.1,6.9,13]],boulders:[5.3,6.7],arches:[1.4,3.2,13.5,18.6],
+  canyon:[[4,7.6],[15.6,17.8]],narrow:[[5.1,6.9,28]],boulders:[5.3,6.7],arches:[1.4,3.2,13.5,18.6],
   rock:[0xb4552c,0xcc6a38,0xe39a5c,0x9c4426,0xf0c08a,0xc25e30],cliffH:[30,52],
-  jump:{at:14.55,gap:60},pads:[1,9.6,17,19.3],boxes:[2.4,10.4,16.3],
-  short:{a:8.1,b:11.9,kind:'cave',W:11},marker:'flag',deco:'desert',music:{key:0,bpm:140}},
- ice:{key:'ice',planet:'GLACIS',name:'FROSTFANG RUN',sw:'#bfe6ff',mode:'ground',sc:.8,W:21,grip:.42,grav:42,
-  blurb:'Slippery ice: drifts slide twice as long. Watch for icicles in the frozen tunnels.',
+  jump:{at:14.55,gap:70},pads:[1,9.6,17,19.3],boxes:[2.4,10.4,16.3],
+  short:{a:8.1,b:11.9,kind:'cave',W:20},marker:'flag',deco:'desert',music:{key:0,bpm:140}},
+ ice:{key:'ice',planet:'GLACIS',name:'FROSTFANG RUN',sw:'#bfe6ff',mode:'ground',sc:.8,W:48,grip:.7,grav:42,
+  blurb:'Slippery ice: the pod slides more. Watch for icicles in the frozen tunnels.',
   cp:[[0,0],[450,-50],[850,50],[1100,300],[1050,650],[800,850],[850,1150],[1150,1300],[1450,1150],[1600,850],[1900,700],[2150,900],[2100,1300],[1800,1600],[1300,1750],[800,1650],[450,1450],[200,1150],[-100,950],[-300,600],[-250,250],[-150,50]],
   fog:0xcfe6f5,fogN:60,fogF:400,sky:[0x6c8fd6,0xb9d4f0,0xeef6fc],hemi:[0xf4fbff,0x7aa0c8,1.05],sun:[0xffffff,.6],
   ground:['#e8f2fa',['#cfe0ef','#ffffff','#b8d0e6']],road:['#a9cfe8',['#8ab8dc','#d6ecfa','#7fb0d8']],
   canyon:[[2.5,4.1],[17,18.9]],tunnels:[[4.2,5.8],[14.3,15.7]],icicles:true,
   rock:[0xcfe6f6,0xa9cde8,0xeaf6ff,0x8fb8dc,0xbcdcf2],cliffH:[26,46],
-  jump:{at:19.55,gap:60},pads:[1,10.6,16.5,20.6],boxes:[2,7.5,18.1],
-  short:{a:8.1,b:12.9,kind:'icecave',W:11},marker:'light',deco:'ice',music:{key:2,bpm:144}},
- ocean:{key:'ocean',planet:'THALOR',name:'TIDEWALK CIRCUIT',sw:'#2a9df4',mode:'deck',deckY:7,sc:.8,W:21,grip:1,grav:42,
-  blurb:'Race on stilted platforms over the sea and dive through a glass tunnel under the waves.',
+  jump:{at:19.55,gap:70},pads:[1,10.6,16.5,20.6],boxes:[2,7.5,18.1],
+  short:{a:8.1,b:12.9,kind:'icecave',W:20},marker:'light',deco:'ice',music:{key:2,bpm:144}},
+ ocean:{key:'ocean',planet:'THALOR',name:'TIDEWALK CIRCUIT',sw:'#2a9df4',mode:'ground',water:true,deckY:1.5,sc:.8,W:48,grip:1,grav:42,
+  blurb:'Race along sandbars through the sea and dive through a glass tunnel under the waves.',
   cp:[[0,0],[500,0],[900,150],[1100,500],[950,850],[1100,1150],[1450,1250],[1750,1050],[1800,700],[2050,450],[2400,550],[2500,900],[2300,1250],[2350,1600],[2000,1850],[1500,1800],[1000,1700,-26],[600,1500,-26],[250,1250],[-50,950],[-250,550],[-200,200]],
   fog:0x8fd0e8,fogN:70,fogF:430,sky:[0x1f6fd0,0x6cc0f0,0xd8f2fa],hemi:[0xf0fbff,0x2a6a8a,1],sun:[0xfff8e8,.75],
   road:['#7a6a5a',['#5e5044','#9a8a76','#6b5c4e']],
-  open:[[3,5.2]],narrow:[[3.2,5,14]],movers:[3.5,4.6],
+  open:[[3,5.2]],narrow:[[3.2,5,30]],movers:[3.5,4.6],
   rock:[0x3a6a4a,0x5a8a5a,0xd8c48a],
   jump:{at:9.5,gap:62},pads:[1,6.5,13.5,19.5],boxes:[2.1,7,14.2,20.2],
-  short:{a:8.15,b:11.85,kind:'plank',W:8},marker:'buoy',deco:'ocean',music:{key:-2,bpm:138}},
- lava:{key:'lava',planet:'VULKOR',name:'MOLTEN MINES',sw:'#ff5a1f',mode:'deck',deckY:0,sc:.8,W:21,grip:1,grav:42,
-  blurb:'Dark rock over glowing magma. Ride the conveyor belts and jump the mine pit.',
+  short:{a:8.15,b:11.85,kind:'plank',W:16},marker:'buoy',deco:'ocean',music:{key:-2,bpm:138}},
+ lava:{key:'lava',planet:'VULKOR',name:'MOLTEN MINES',sw:'#ff5a1f',mode:'deck',deckY:0,sc:.8,W:48,grip:1,grav:42,
+  blurb:'A wide rock ridge over glowing magma. Ride the conveyor belts and jump the mine pit.',
   cp:[[0,0],[450,0],[800,-150],[1150,-100],[1350,200],[1250,550],[1450,850],[1350,1200],[1000,1350],[700,1200],[550,900],[300,800],[50,950],[-50,1300],[-350,1450],[-650,1300],[-700,950],[-500,700],[-650,400],[-500,100],[-250,-30]],
   fog:0x4a1a14,fogN:40,fogF:360,sky:[0x12060a,0x3a1010,0x9a3416],hemi:[0xffb08a,0x5a1a10,.85],sun:[0xff9a5a,.6],
   road:['#3a3034',['#2a2226','#4e4246','#5a3a30']],
   open:[[9.4,11.6]],belts:[[9.6,11.4]],tunnels:[[4.5,6]],
   rock:[0x2a2226,0x3a3034,0x4a2a24,0x1e181c,0x5a4a46],
   jump:{at:2.5,gap:70},pads:[1,7.5,13,18.5],boxes:[3.6,8.2,12.5,19.6],
-  short:{a:14,b:17,kind:'mine',W:11},marker:'lamp',deco:'lava',music:{key:-3,bpm:146}}};
+  short:{a:14,b:17,kind:'mine',W:20},marker:'lamp',deco:'lava',music:{key:-3,bpm:146}}};
 const WKEYS=['desert','ice','ocean','lava'];
 
 // =====================================================================
@@ -384,17 +384,17 @@ function buildTrack(key){
  MAIN.CPI=WD.cp.map(c=>nearestOn(MAIN,c[0]*WD.sc,c[1]*WD.sc,null));
  const M=MAIN;M.W.fill(WD.W);
  for(const [a,b,w] of WD.narrow||[])forRange(a,b,(i,k,c)=>{const e=Math.min(1,Math.min(k,c-k)/14);M.W[i]=lerp(WD.W,w,e)});
- if(deck){M.WL.fill(1);M.WR.fill(1);for(const [a,b] of WD.open||[])forRange(a,b,i=>{M.WL[i]=M.WR[i]=0;M.OPEN[i]=1})}
+ for(const [a,b] of WD.open||[])forRange(a,b,i=>{M.OPEN[i]=1});
  for(const [a,b] of WD.canyon||[])forRange(a,b,i=>{M.WL[i]=M.WR[i]=2});
  for(const [a,b] of WD.tunnels||[])forRange(a,b,i=>{M.TUN[i]=1;M.WL[i]=M.WR[i]=3});
- if(deck)for(let i=0;i<M.N;i++)if(M.P[i].y<baseY-4){M.TUN[i]=2;M.WL[i]=M.WR[i]=3} // underwater glass tunnel
+ if(WD.water)for(let i=0;i<M.N;i++)if(M.P[i].y<baseY-4){M.TUN[i]=2;M.WL[i]=M.WR[i]=3} // underwater glass tunnel
  for(const [a,b] of WD.belts||[])forRange(a,b,(i,k)=>{M.BELT[i]=(Math.floor(k*STEP/70)%2)?1:-1});
  // jump: ramp then a gap with nothing under you
  RAMP=-1;if(WD.jump){RAMP=cpIdx(WD.jump.at);const g=Math.round(WD.jump.gap/M.DS);for(let k=1;k<=g;k++){const i=wrap(RAMP+k,M.N);M.GAP[i]=1;M.WL[i]=M.WR[i]=0;M.TUN[i]=0}}
  // ---- hidden shortcut ----
  BR=null;if(WD.short){const S=WD.short,A=cpIdx(S.a),B=cpIdx(S.b),pa=M.P[A],pb=M.P[B],na=M.NM[A],nb=M.NM[B];
   const side=Math.sign((pb.x-pa.x)*na.x+(pb.z-pa.z)*na.z)||1,off=(i,d)=>new THREE.Vector3(M.P[i].x+M.NM[i].x*side*d,M.P[i].y,M.P[i].z+M.NM[i].z*side*d);
-  const s1=wrap(A+Math.round(60/M.DS),M.N),s2=wrap(B-Math.round(60/M.DS),M.N),q1=off(s1,M.W[s1]+30),q2=off(s2,M.W[s2]+30),pts=[off(A,M.W[A]*.35),q1];
+  const s1=wrap(A+Math.round(60/M.DS),M.N),s2=wrap(B-Math.round(60/M.DS),M.N),q1=off(s1,M.W[s1]+45),q2=off(s2,M.W[s2]+45),pts=[off(A,M.W[A]*.35),q1];
   for(let k=1;k<=3;k++)pts.push(new THREE.Vector3(lerp(q1.x,q2.x,k/4),lerp(q1.y,q2.y,k/4),lerp(q1.z,q2.z,k/4)));
   pts.push(q2,off(B,M.W[B]*.35));BR=makePath(pts,false);BR.A=A;BR.B=B;BR.side=side;BR.kind=S.kind;BR.W.fill(S.W);
   let span=B-A;if(span<0)span+=M.N;BR.span=span;
@@ -406,7 +406,7 @@ function buildTrack(key){
  // ---- ground, water, magma ----
  const bx=[1e9,-1e9,1e9,-1e9];M.P.forEach(p=>{bx[0]=Math.min(bx[0],p.x);bx[1]=Math.max(bx[1],p.x);bx[2]=Math.min(bx[2],p.z);bx[3]=Math.max(bx[3],p.z)});
  const cx=(bx[0]+bx[1])/2,cz=(bx[2]+bx[3])/2,span=Math.max(bx[1]-bx[0],bx[3]-bx[2])+1400;M.box=bx;
- if(!deck){const gt=noiseTex(WD.ground[0],WD.ground[1],1400);gt.repeat.set(span/24,span/24);worldTex.push(gt);
+ if(!deck&&!WD.water){const gt=noiseTex(WD.ground[0],WD.ground[1],1400);gt.repeat.set(span/24,span/24);worldTex.push(gt);
   const g=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshLambertMaterial({map:gt}));g.rotation.x=-Math.PI/2;g.position.set(cx,-.06,cz);world.add(g)}
  if(WD.key==='ocean'){const wt=tex(32,32,(g,w,h)=>{g.fillStyle='#1d7fc4';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle=Math.random()<.5?'#3aa6e6':'#145f9c';g.fillRect(Math.random()*w|0,Math.random()*h|0,3,1)}});
   wt.repeat.set(span/16,span/16);worldTex.push(wt);const w=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshLambertMaterial({map:wt,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}));
@@ -414,46 +414,38 @@ function buildTrack(key){
   const st=noiseTex('#c8b27a',['#a8925a','#e0cc96'],600);st.repeat.set(span/30,span/30);worldTex.push(st);const sb=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshLambertMaterial({map:st}));sb.rotation.x=-Math.PI/2;sb.position.set(cx,-46,cz);world.add(sb)}
  if(WD.key==='lava'){const lt=tex(32,32,(g,w,h)=>{g.fillStyle='#ff5a10';g.fillRect(0,0,w,h);for(let i=0;i<70;i++){g.fillStyle=['#ffd23f','#ff2a00','#b81e00','#ff9a20'][i%4];g.fillRect(Math.random()*w|0,Math.random()*h|0,2+Math.random()*4|0,1+Math.random()*2|0)}});
   lt.repeat.set(span/20,span/20);worldTex.push(lt);const l=new THREE.Mesh(new THREE.PlaneGeometry(span,span),new THREE.MeshBasicMaterial({map:lt,fog:false}));l.rotation.x=-Math.PI/2;l.position.set(cx,-9,cz);l.name='magma';world.add(l)}
- // ---- road surfaces ----
- const rt=noiseTex(WD.road[0],WD.road[1],1100);worldTex.push(rt);
- const road=(p,yo)=>{const pos=[],uv=[],ix=[];let v=0,run=-1;
-  for(let i=0;i<=(p.closed?p.N:p.N-1);i++){const k=p.closed?i%p.N:i,P=p.P[k],n=p.NM[k],w=p.W[k]+1.5;if(i>0)v+=p.DS/18;
-   if(p.GAP[k]){run=-1;continue}const base=pos.length/3;pos.push(P.x-n.x*w,P.y+yo,P.z-n.z*w,P.x+n.x*w,P.y+yo,P.z+n.z*w);uv.push(0,v,w/9,v);
-   if(run>=0)ix.push(base-2,base,base-1,base-1,base,base+1);run=base}
+ // ---- no painted road: the land itself shows the way ----
+ // sandbars (ocean) and the rock ridge (lava) are wide strips of land with ragged edges sloping into the sea or the magma;
+ // in the desert and on the ice, banks of sand and snow line the course and cliffs close in through the canyons
+ const landTex=noiseTex(WD.road[0],WD.road[1],1100);worldTex.push(landTex);
+ const strip=(p,top,edge,bot)=>{const pos=[],uv=[],ix=[];let v=0,prev=-1;const cols=[-1,-.7,0,.7,1];
+  for(let i=0;i<=(p.closed?p.N:p.N-1);i++){const k=p.closed?i%p.N:i;if(i>0)v+=p.DS/24;if(p.GAP[k]||p.TUN[k]===2){prev=-1;continue}
+   const P=p.P[k],n=p.NM[k],base=pos.length/3;
+   for(const c of cols){const sd=Math.sign(c)||1,w=Math.abs(c)===1?p.W[k]+edge+(hash(k>>2,sd,7)*8)-bot*.4:Math.abs(c)*(p.W[k]+edge*.6+hash(k>>2,sd,9)*4),y=Math.abs(c)===1?P.y+bot:P.y+top;pos.push(P.x+n.x*sd*w*(c===0?0:1),y,P.z+n.z*sd*w*(c===0?0:1));uv.push(c*w/24,v)}
+   if(prev>=0)for(let r=0;r<4;r++)ix.push(prev+r,base+r,prev+r+1,prev+r+1,base+r,base+r+1);prev=base}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
-  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:rt,side:THREE.DoubleSide}));world.add(m)};
- road(M,.04);if(BR)road(BR,.09);
- // edge stripes on the road so the speed reads
- {const gb=new GB(),cols=WD.key==='lava'?[0xff7a1a,0x222222]:WD.key==='ice'?[0x2a7fff,0xffffff]:WD.key==='ocean'?[0xffffff,0xff3b3b]:[0xffffff,0xd23a1a];
-  for(const p of BR?[M,BR]:[M])sweep(gb,p,pathIdxs(p),i=>p.GAP[i]?null:[[-p.W[i]-1.5,.12],[-p.W[i]-.2,.12]],(i,k)=>cols[(k>>1)&1]),
-   sweep(gb,p,pathIdxs(p),i=>p.GAP[i]?null:[[p.W[i]+.2,.12],[p.W[i]+1.5,.12]],(i,k)=>cols[(k>>1)&1]);
-  const m=gb.mesh(VC());if(m)world.add(m)}
- // ---- decks, stilts and rails (ocean and lava) ----
- if(deck){const gb=new GB(),dc=WD.key==='lava'?[0x2a2226,0x1a1416]:[0x6b5a48,0x4a3e32];
-  for(const p of BR?[M,BR]:[M])for(const s of[-1,1])sweep(gb,p,pathIdxs(p),i=>p.GAP[i]?null:[[s*(p.W[i]+1.5),.02],[s*(p.W[i]+1.5),-2.6],[s*(p.W[i]-1),-3.2]],(i,k,r)=>dc[r&1]);
-  world.add(gb.mesh(VC()));
-  const pil=[],pg=WD.key==='lava'?new THREE.CylinderGeometry(2.4,3.4,1,6):new THREE.CylinderGeometry(.8,.8,1,6),pm=new THREE.MeshLambertMaterial({color:WD.key==='lava'?0x2a1e1e:0x5a4636,flatShading:true});
-  for(const p of BR?[M,BR]:[M])for(let i=0;i<p.N;i+=Math.round(36/p.DS)){if(p.GAP[i]||p.TUN[i]===2)continue;for(const s of[-1,1]){const P=p.P[i],n=p.NM[i],bot=WD.key==='lava'?-9:-46;pil.push([P.x+n.x*s*(p.W[i]-2),P.z+n.z*s*(p.W[i]-2),bot,P.y-2.5])}}
-  const im=new THREE.InstancedMesh(pg,pm,pil.length),o=new THREE.Object3D();pil.forEach(([x,z,b,t],k)=>{o.position.set(x,(b+t)/2,z);o.scale.set(1,t-b,1);o.updateMatrix();im.setMatrixAt(k,o.matrix)});world.add(im)}
+  world.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:landTex,side:THREE.DoubleSide,flatShading:true})))};
+ if(WD.water){strip(M,0,14,-3.5);if(BR)strip(BR,.05,10,-3.5)}
+ if(deck){strip(M,0,14,-12);if(BR)strip(BR,.05,10,-12)}
+ if(!deck&&!WD.water)buildBanks();
  // ---- walls: canyon cliffs, guard rails, tunnels ----
  buildWalls(M);if(BR)buildWalls(BR);
  // ---- jump ramp ----
  if(RAMP>=0){const g=new THREE.Group(),P=M.P[RAMP];g.position.set(P.x,P.y,P.z);g.rotation.y=hd(M.T[RAMP]);
   const rtx=tex(16,16,(c,w,h)=>{c.fillStyle='#222';c.fillRect(0,0,w,h);c.fillStyle='#ffd23f';for(let x=-16;x<16;x+=8){c.beginPath();c.moveTo(x,16);c.lineTo(x+4,16);c.lineTo(x+12,0);c.lineTo(x+8,0);c.fill()}},{nearest:true});rtx.repeat.set(Math.round(M.W[RAMP]/3),2);worldTex.push(rtx);
-  const w=M.W[RAMP]*2+3,geo=new THREE.BufferGeometry(),L=14,H=3.2;
+  const w=M.W[RAMP]*2+3,geo=new THREE.BufferGeometry(),L=22,H=4;
   geo.setAttribute('position',new THREE.Float32BufferAttribute([-w/2,0,-L,w/2,0,-L,-w/2,H,0,w/2,H,0, -w/2,0,0,w/2,0,0],3));geo.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,0,1,1,1,0,0,1,0],2));geo.setIndex([0,2,1,1,2,3,2,4,3,3,4,5]);geo.computeVertexNormals();
-  g.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:rtx,side:THREE.DoubleSide})));world.add(g);
-  if(!deck){// a deep dark chasm across the gap
+  g.add(new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:WD.rock?WD.rock[WD.key==='lava'?2:1]:0x9a8a76,side:THREE.DoubleSide,flatShading:true})));world.add(g);
+  if(!deck&&!WD.water){// a deep dark chasm across the gap
    const g2=Math.round(WD.jump.gap/M.DS),gb=new GB();
-   sweep(gb,M,pathIdxs(M,wrap(RAMP+1,M.N),wrap(RAMP+g2,M.N),1),()=>[[-90,.03],[90,.03]],()=>0x0a0608);
+   sweep(gb,M,pathIdxs(M,wrap(RAMP+1,M.N),wrap(RAMP+g2,M.N),1),()=>[[-(WD.W+70),.03],[WD.W+70,.03]],()=>0x0a0608);
 const m=gb.mesh(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));if(m){m.renderOrder=1;world.add(m)}}}
  // ---- start gantry with countdown lights ----
  {const g=new THREE.Group(),P=M.P[0],w=M.W[0]+4;g.position.set(P.x,P.y,P.z);g.rotation.y=hd(M.T[0]);world.add(g);
   const cm=tex(16,4,(c)=>{for(let x=0;x<8;x++)for(let y=0;y<2;y++){c.fillStyle=(x+y)%2?'#111':'#fff';c.fillRect(x*2,y*2,2,2)}},{nearest:true});cm.repeat.set(w/3,1);worldTex.push(cm);
-  const line=new THREE.Mesh(new THREE.PlaneGeometry(w*2,3),new THREE.MeshLambertMaterial({map:cm}));line.rotation.x=-Math.PI/2;line.position.y=.15;g.add(line);
-  const pm=new THREE.MeshLambertMaterial({color:0x2a2440,flatShading:true});for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(2,18,2),pm);p.position.set(s*w,9,0);g.add(p)}
-  const beam=new THREE.Mesh(new THREE.BoxGeometry(w*2+2,3,1.6),new THREE.MeshLambertMaterial({map:cm}));beam.position.y=17;g.add(beam);
-  GATE=[];for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,.6),new THREE.MeshBasicMaterial({color:0x330000}));l.position.set((k-1)*3.4,13.5,0);g.add(l);GATE.push(l)}}
+  const pm=new THREE.MeshLambertMaterial({color:0x2a2440,flatShading:true});for(const s of[-1,1]){const p=new THREE.Mesh(new THREE.BoxGeometry(3,30,3),pm);p.position.set(s*w,15,0);g.add(p)}
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(w*2+3,4,2),new THREE.MeshLambertMaterial({map:cm}));beam.position.y=28;g.add(beam);
+  GATE=[];for(let k=0;k<3;k++){const l=new THREE.Mesh(new THREE.BoxGeometry(2.4,2.4,.6),new THREE.MeshBasicMaterial({color:0x330000}));l.position.set((k-1)*3.4,24.5,0);l.scale.setScalar(1.4);g.add(l);GATE.push(l)}}
  // ---- boost pads and item boxes ----
  const padT=tex(16,32,(c,w,h)=>{c.fillStyle='#0a3a4a';c.fillRect(0,0,w,h);c.fillStyle='#4ff2ff';for(let y=2;y<h;y+=11){c.beginPath();c.moveTo(1,y+7);c.lineTo(w/2,y);c.lineTo(w-1,y+7);c.lineTo(w-4,y+9);c.lineTo(w/2,y+4);c.lineTo(4,y+9);c.fill()}},{nearest:true});worldTex.push(padT);world.userData.padT=padT;
  if(PADS_ON)for(const f of WD.pads){const i=cpIdx(f);for(const o of[-.45,.45]){const P=M.P[i],n=M.NM[i],lat=o*M.W[i];const m=new THREE.Mesh(new THREE.PlaneGeometry(6,10),new THREE.MeshBasicMaterial({map:padT,side:THREE.DoubleSide}));m.rotation.x=Math.PI/2;
@@ -472,7 +464,14 @@ const m=gb.mesh(new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.Double
  // ---- scenery ----
  buildScenery(deck);
 }
-const tunH=(p,i)=>p.W[i]*.85+8;
+const tunH=(p,i)=>Math.min(34,p.W[i]*.6+10);
+function buildBanks(){const gb=new GB(),gc=WD.ground[1].concat([WD.ground[0]]).map(c=>parseInt(c.slice(1),16)),ph=rnd()*9;
+ for(const p of BR?[MAIN,BR]:[MAIN])for(const s of[-1,1]){const W=s>0?p.WR:p.WL,idx=[];for(let i=0;i<p.N;i+=2)idx.push(!W[i]&&!p.TUN[i]&&!p.GAP[i]&&p.CLR[i]?i:null);
+  sweep(gb,p,idx,(i)=>{const t2=p.T[wrap(i+12,p.N)],turn=Math.sign(p.NM[i].x*t2.x+p.NM[i].z*t2.z),rad=12*p.DS/Math.max(p.CURV[i],1e-4);let reach=46;if(turn===s)reach=Math.min(reach,rad-p.W[i]-14);if(reach<10)return null;
+    const h=7+9*(.5+.5*Math.sin(i*p.DS*.013+ph+s)),w=p.W[i]+3,J=r=>(hash(i>>1,r,s)-.5)*2;
+    return[[w,-.5],[w+reach*.2+J(1),h*.45+J(2)],[w+reach*.45+J(3),h+J(4)],[w+reach*.75,h*.7+J(5)],[w+reach,-.5]].map(([l,y])=>[s*l,y])},
+   (i,k,r)=>gc[(hash(i>>3,r,s)*gc.length)|0])}
+ const m=gb.mesh(VC());if(m)world.add(m)}
 function buildWalls(p){
  const gbC=new GB(),gbR=new GB(),gbT=new GB(),deck=WD.mode==='deck',ph=[rnd()*9,rnd()*9];
  const rc=WD.rock,band=(y,x)=>rc[wrap(Math.floor((y+40+3*Math.sin(x*.05))/6),rc.length)];
@@ -513,35 +512,31 @@ function trackDist(x,z){let md=1e18;for(const p of BR?[MAIN,BR]:[MAIN])for(let i
 function scatter(n,minD,maxD,fn){const bx=MAIN.box,out=[];for(let t=0;out.length<n&&t<n*12;t++){const x=bx[0]-300+rnd()*(bx[1]-bx[0]+600),z=bx[2]-300+rnd()*(bx[3]-bx[2]+600),d=trackDist(x,z);if(d<minD||d>maxD)continue;out.push(fn(x,z,d))}return out}
 function buildScenery(deck){
  const M=MAIN,k=WD.key,L=(c)=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
- // trackside markers every few car lengths so speed reads
- const mk=[];for(let i=0;i<M.N;i+=Math.round(30/M.DS))for(const s of[-1,1]){if((s>0?M.WR:M.WL)[i]||M.GAP[i]||!M.CLR[i])continue;const P=M.P[i],n=M.NM[i],l=s*(M.W[i]+4);mk.push([P.x+n.x*l,P.y,P.z+n.z*l])}
- if(mk.length&&!deck){const pole=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.3,5,5),L(0x2a2230),mk.length),top=new THREE.InstancedMesh(k==='desert'?new THREE.BoxGeometry(.2,1.4,2.2):new THREE.OctahedronGeometry(.8,0),new THREE.MeshBasicMaterial({color:k==='desert'?0xff4a1a:0x4ff2ff}),mk.length),o=new THREE.Object3D();
-  mk.forEach(([x,y,z],j)=>{o.position.set(x,y+2.5,z);o.rotation.set(0,0,0);o.updateMatrix();pole.setMatrixAt(j,o.matrix);o.position.y=y+(k==='desert'?4.2:5.4);o.position.x+=k==='desert'?.0:0;o.updateMatrix();top.setMatrixAt(j,o.matrix)});world.add(pole,top)}
  // crowds in grandstands by the start
  const crowd=sprite(64,24,(g,w,h)=>{g.fillStyle='#2a2440';g.fillRect(0,0,w,h);for(let y=2;y<h;y+=5)for(let x=1;x<w;x+=3){g.fillStyle=['#ffd23f','#ff5a5a','#4ff2ff','#7dff8a','#ffffff','#f15bb5','#ff9a3a'][(Math.random()*7)|0];g.fillRect(x,y+(Math.random()*2|0),2,3)}});
- for(const s of[-1,1])for(const off of[-90,-40,40]){const i=wrap(Math.round(off/M.DS),M.N),P=M.P[i],n=M.NM[i],l=s*(M.W[i]+16),g=new THREE.Group();g.position.set(P.x+n.x*l,P.y,P.z+n.z*l);g.rotation.y=hd(M.T[i])+(s>0?-Math.PI/2:Math.PI/2);
+ for(const s of[-1,1])for(const off of[-90,-40,40]){const i=wrap(Math.round(off/M.DS),M.N),P=M.P[i],n=M.NM[i],l=s*(M.W[i]+34),g=new THREE.Group();g.position.set(P.x+n.x*l,P.y,P.z+n.z*l);g.rotation.y=hd(M.T[i])+(s>0?-Math.PI/2:Math.PI/2);
   const st=new THREE.Mesh(new THREE.BoxGeometry(34,8,10),L(0x3a3450));st.position.set(0,4,0);g.add(st);const c=new THREE.Mesh(new THREE.PlaneGeometry(34,12),crowd);c.position.set(0,12,-1);c.rotation.x=-.25;g.add(c);
   const roof=new THREE.Mesh(new THREE.BoxGeometry(36,1,12),L(s>0?0xd23a1a:0x2a6fd6));roof.position.set(0,20,-2);g.add(roof);world.add(g)}
  if(k==='desert'){
   const cact=sprite(16,32,(g)=>{g.fillStyle='#3e8a3a';g.fillRect(6,4,4,28);g.fillRect(2,12,3,8);g.fillRect(2,18,6,3);g.fillRect(11,9,3,9);g.fillRect(9,15,5,3);g.fillStyle='#5fb04f';g.fillRect(7,4,1,28)});
-  crossQuads(cact,scatter(260,M.W[0]+10,420,(x,z)=>[x,0,z,.8+rnd()*.8,rnd()*3]),4,8);
+  crossQuads(cact,scatter(260,M.W[0]+60,460,(x,z)=>[x,0,z,.8+rnd()*.8,rnd()*3]),4,8);
   const rk=sprite(32,16,(g)=>{g.fillStyle='#9c4426';g.beginPath();g.moveTo(2,16);g.lineTo(6,5);g.lineTo(14,1);g.lineTo(24,4);g.lineTo(30,16);g.fill();g.fillStyle='#cc6a38';g.fillRect(8,5,10,4)});
-  crossQuads(rk,scatter(160,M.W[0]+8,400,(x,z)=>[x,0,z,1+rnd()*1.8,rnd()*3]),8,4);
-  const mm=WD.rock.slice(0,4).map(L),mg=new THREE.CylinderGeometry(.75,1,1,7);scatter(70,90,700,(x,z)=>{const r=15+rnd()*40,h=30+rnd()*rnd()*130,m=new THREE.Mesh(mg,mm[(rnd()*4)|0]);m.scale.set(r,h,r*(.6+rnd()*.6));m.position.set(x,h/2-1,z);m.rotation.y=rnd()*6;world.add(m)});
+  crossQuads(rk,scatter(160,M.W[0]+20,420,(x,z)=>[x,0,z,1+rnd()*1.8,rnd()*3]),8,4);
+  const mm=WD.rock.slice(0,4).map(L),mg=new THREE.CylinderGeometry(.75,1,1,7);scatter(70,140,720,(x,z)=>{const r=15+rnd()*40,h=30+rnd()*rnd()*130,m=new THREE.Mesh(mg,mm[(rnd()*4)|0]);m.scale.set(r,h,r*(.6+rnd()*.6));m.position.set(x,h/2-1,z);m.rotation.y=rnd()*6;world.add(m)});
   // stone arches over the track
-  const am=L(WD.rock[1]);for(const f of WD.arches){const i=cpIdx(f),P=M.P[i],R=M.W[i]+9,geo=new THREE.TorusGeometry(R,4,6,18,Math.PI),pa=geo.attributes.position;
+  const am=L(WD.rock[1]);for(const f of WD.arches){const i=cpIdx(f),P=M.P[i],R=M.W[i]+10,geo=new THREE.TorusGeometry(R,6,6,22,Math.PI),pa=geo.attributes.position;
    for(let v=0;v<pa.count;v++){const x=pa.getX(v),y=pa.getY(v),z=pa.getZ(v),h=Math.round(x*3)+Math.round(y*3)*1000+Math.round(z*3)*7;pa.setXYZ(v,x+(hash(h,1,0)-.5)*2.4,y+(hash(h,2,0)-.5)*2.4,z+(hash(h,3,0)-.5)*2.8)}
-   geo.computeVertexNormals();const m=new THREE.Mesh(geo,am);m.position.set(P.x,P.y,P.z);m.rotation.y=hd(M.T[i]);m.scale.set(1,1.45,1.5);world.add(m);
+   geo.computeVertexNormals();const m=new THREE.Mesh(geo,am);m.position.set(P.x,P.y,P.z);m.rotation.y=hd(M.T[i]);m.scale.set(1,.85,1.4);world.add(m);
    for(const s of[-1,1]){const n=M.NM[i];OBST.push({x:P.x+n.x*s*R,z:P.z+n.z*s*R,r:5,i})}}}
  if(k==='ice'){
   const tree=sprite(16,32,(g)=>{g.fillStyle='#5a7a8a';g.fillRect(7,26,2,6);g.fillStyle='#2f5a6a';for(let y=0;y<4;y++){g.beginPath();g.moveTo(8,y*6);g.lineTo(1+y,10+y*6);g.lineTo(15-y,10+y*6);g.fill()}g.fillStyle='#ffffff';for(let y=0;y<4;y++)g.fillRect(5,y*6+3,6,2)});
-  crossQuads(tree,scatter(300,M.W[0]+10,430,(x,z)=>[x,0,z,.9+rnd()*.9,rnd()*3]),5,10);
+  crossQuads(tree,scatter(300,M.W[0]+60,470,(x,z)=>[x,0,z,.9+rnd()*.9,rnd()*3]),5,10);
   const cr=sprite(16,24,(g)=>{g.fillStyle='#bfe6ff';g.beginPath();g.moveTo(8,0);g.lineTo(14,10);g.lineTo(10,24);g.lineTo(5,24);g.lineTo(2,10);g.fill();g.fillStyle='#ffffff';g.fillRect(6,4,2,16)});
-  crossQuads(cr,scatter(120,M.W[0]+8,380,(x,z)=>[x,0,z,1+rnd()*2,rnd()*3]),4,6);
-  const mm=[L(0xeaf4fb),L(0xc4dcef),L(0xa9c6e2)],sm=L(0xffffff);scatter(60,140,760,(x,z)=>{const r=60+rnd()*110,h=90+rnd()*180,m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6+(rnd()*3|0)),mm[(rnd()*3)|0]);m.position.set(x,h/2-2,z);m.rotation.y=rnd()*6;world.add(m)})}
+  crossQuads(cr,scatter(120,M.W[0]+20,400,(x,z)=>[x,0,z,1+rnd()*2,rnd()*3]),4,6);
+  const mm=[L(0xeaf4fb),L(0xc4dcef),L(0xa9c6e2)],sm=L(0xffffff);scatter(60,180,780,(x,z)=>{const r=60+rnd()*110,h=90+rnd()*180,m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6+(rnd()*3|0)),mm[(rnd()*3)|0]);m.position.set(x,h/2-2,z);m.rotation.y=rnd()*6;world.add(m)})}
  if(k==='ocean'){
   const im=[L(0x3a7a4a),L(0xd8c48a),L(0x5a6a6a)];scatter(40,90,700,(x,z)=>{const r=30+rnd()*70,h=20+rnd()*70,m=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),im[(rnd()*3)|0]);m.position.set(x,h/2-6,z);m.rotation.y=rnd()*6;world.add(m)});
-  const buoy=L(0xff5a1a),bw=L(0xffffff);scatter(70,30,260,(x,z)=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,3,6),(rnd()<.5?buoy:bw));b.position.y=1.2;g.add(b);const l=new THREE.Mesh(new THREE.SphereGeometry(.5,4,3),new THREE.MeshBasicMaterial({color:0xffd23f}));l.position.y=3.3;g.add(l);g.position.set(x,0,z);world.add(g)});
+  const buoy=L(0xff5a1a),bw=L(0xffffff);scatter(70,80,300,(x,z)=>{const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.6,3,6),(rnd()<.5?buoy:bw));b.position.y=1.2;g.add(b);const l=new THREE.Mesh(new THREE.SphereGeometry(.5,4,3),new THREE.MeshBasicMaterial({color:0xffd23f}));l.position.y=3.3;g.add(l);g.position.set(x,0,z);world.add(g)});
   // a lighthouse and some swaying kelp under the glass tunnel
   {const P=M.P[cpIdx(12.5)],n=M.NM[cpIdx(12.5)],g=new THREE.Group();g.position.set(P.x-n.x*120,0,P.z-n.z*120);for(let y=0;y<5;y++){const m=new THREE.Mesh(new THREE.CylinderGeometry(5-y*.5,5.5-y*.5,9,8),L(y%2?0xd23a1a:0xffffff));m.position.y=4.5+y*9;g.add(m)}
    const lamp=new THREE.Mesh(new THREE.SphereGeometry(3,6,4),new THREE.MeshBasicMaterial({color:0xfff2a0}));lamp.position.y=50;g.add(lamp);world.add(g)}
@@ -555,13 +550,13 @@ function buildScenery(deck){
   const rk=[];for(let i=0;i<M.N;i+=4)for(const s of[-1,1]){if(rnd()<.6)continue;const P=M.P[i],n=M.NM[i],l=s*(M.W[i]+8+rnd()*60);rk.push([P.x+n.x*l,-9,P.z+n.z*l,1+rnd()*1.5,rnd()*3])}crossQuads(cry,rk.slice(0,260),4,7);
   // conveyor belt stripes that scroll
   const bt=tex(16,16,(g,w,h)=>{g.fillStyle='#2a2a2a';g.fillRect(0,0,w,h);g.fillStyle='#ffd23f';for(let x=0;x<w;x+=8){g.fillRect(x,0,3,h)}},{nearest:true});worldTex.push(bt);world.userData.belt=bt;
-  const gb={pos:[],uv:[]};const pm=new THREE.MeshBasicMaterial({map:bt,transparent:true,opacity:.55,depthWrite:false});
+  const gb={pos:[],uv:[]};const pm=new THREE.MeshBasicMaterial({map:bt,transparent:true,opacity:.28,depthWrite:false});
   for(let i=0;i<M.N;i+=2)if(M.BELT[i]){const P=M.P[i],n=M.NM[i],w=M.W[i],j=wrap(i+2,M.N),Q=M.P[j],m=M.NM[j],d=M.BELT[i];const u=w/6*d;
    gb.pos.push(P.x-n.x*w,P.y+.2,P.z-n.z*w,P.x+n.x*w,P.y+.2,P.z+n.z*w,Q.x-m.x*w,Q.y+.2,Q.z-m.z*w,P.x+n.x*w,P.y+.2,P.z+n.z*w,Q.x+m.x*w,Q.y+.2,Q.z+m.z*w,Q.x-m.x*w,Q.y+.2,Q.z-m.z*w);gb.uv.push(0,0,u,0,0,1,u,0,u,1,0,1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(gb.pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(gb.uv,2));const bm=new THREE.Mesh(g,pm);bm.renderOrder=2;world.add(bm)}
  // the shortcut gets a hidden entrance sign only a sharp eye will spot
 }
-const ITEMS_ON=false,PADS_ON=false; // no weapons or boost strips: pure racing
+const ITEMS_ON=false,PADS_ON=false,EDGE=()=>WD.mode==='deck'?12:WD.water?3:1.6; // no weapons or boost strips: pure racing
 // =====================================================================
 // PILOTS and PODS
 // =====================================================================
@@ -578,7 +573,7 @@ const PILOTS=[
  {id:'dax',req:2,name:'DAX VOLKAR',home:'Vulkor',bio:'Three-time champion. Always out front. Beat him for the crown.',st:[8,9,7,7,6,7,7],pers:'ace',col:0x1a1a1a,col2:0xffd23f,eng:'needle'}];
 const PIL=Object.fromEntries(PILOTS.map(p=>[p.id,p]));
 // stat levels -> handling numbers
-function statsOf(lv){const [th,tp,co,cl,re,tr,ab]=lv;return{top:100+tp*4.6,acc:24+th*4.2,turn:1.08+co*.056,grip:4+tr*.62,cool:cl,rep:re,ab:ab||5,brake:60+(ab||5)*8,dmul:1.32-re*.045}}
+function statsOf(lv){const [th,tp,co,cl,re,tr,ab]=lv;return{top:100+tp*4.6,acc:24+th*4.2,turn:1.45+co*.06,grip:6+tr*.7,cool:cl,rep:re,ab:ab||5,brake:60+(ab||5)*8,dmul:1.32-re*.045}}
 
 const PM=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c,flatShading:true},o));
 const ADD=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
@@ -664,7 +659,7 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  const rr=fixing?8+S.rep*1.6:S.rep*.3;m.dL=Math.max(0,m.dL-rr*dt);m.dR=Math.max(0,m.dR-rr*dt);
  const ctl=racing&&m.spin<=0,air=m.air;
  let si=clamp((inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer,-1,1);
- const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steerT=ctl?clamp(si*(air?.3:1)+bias,-1.2,1.2):0;m.stS=(m.stS||0)+(steerT-(m.stS||0))*Math.min(1,9*dt);let steer=m.stS;
+ const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steerT=ctl?clamp(si*(air?.3:1)+bias,-1.2,1.2):0;m.stS=(m.stS||0)+(steerT-(m.stS||0))*Math.min(1,14*dt);let steer=m.stS;
  // POWER-SLIDE: brake while turning at speed to swing the pod round tight corners
  const drift=ctl&&!air&&inp.brake&&m.s>(m.drift?26:40)&&(m.drift||Math.abs(si)>.2);m.drift=drift;
  // BOOST: hold full speed until BOOST READY lights up, then hold BOOST. The engines spool up, then you surge.
@@ -680,21 +675,23 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  if(boosting)m.heat+=(34-S.cool*1.5)*dt;else m.heat=Math.max(0,m.heat-(9+S.cool*2.2)*dt*(m.fire>0?.3:1));
  if(m.heat>=100&&m.fire<=0){m.heat=100;m.fire=3.2;m.boosting=false;m.readyT=0;damage(m,0,20);say('ENGINE FIRE! HOLD REPAIR',1.8);sfx('overheat');if(m.dead>0)return false}
  if(m.fire>0){m.fire-=dt*(fixing?3:1);damage(m,0,5*dt);if(m.dead>0)return false;if(m.fire<=0)m.heat=Math.min(m.heat,55)}
- let max=top;if(boosting)max+=52;if(m.padT>0)max+=30;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*.42);
+ let max=top;if(boosting)max+=52;if(m.padT>0)max+=30;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
  if(m.spin>0)m.s-=m.s*Math.min(1,3*dt);
  else if(racing&&inp.brake&&!drift){if(m.s>4)m.s-=S.brake*dt;else m.s=Math.max(-22,m.s-30*dt)}
  else if(racing){const a=S.acc*(boosting?2.6:m.padT>0?2:1);if(m.s<max)m.s=Math.min(max,m.s+a*dt);else m.s=Math.max(max,m.s-(m.off?110:fixing?70:45)*dt);if(drift)m.s-=(10-S.ab*.5)*dt}
  else m.s-=Math.sign(m.s)*Math.min(Math.abs(m.s),40*dt);
  const turn=S.turn*(drift?1.3+S.ab*.03:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
  m.h-=steer*turn*dt;
+ // steering assist: with your thumb off the pad the pod gently lines itself up with the course
+ if(ctl&&!air&&Math.abs(si)<.08&&!drift){const ap=m.path===1&&BR?BR:M,ai=m.path===1&&BR?Math.max(0,m.bi):m.midx;const th=hd(ap.T[ai]);if(Math.abs(adiff(th,m.h))<1.2)m.h+=adiff(th,m.h)*Math.min(1,1.1*dt)}
  const grip=S.grip*WD.grip*(drift?.35:1);m.md+=adiff(m.h,m.md)*Math.min(1,grip*dt);
  const slip=Math.abs(adiff(m.h,m.md));m.s-=m.s*Math.min(.5,slip*.35)*dt;
  m.x+=(Math.sin(m.md)*m.s+m.pushX)*dt;m.z+=(Math.cos(m.md)*m.s+m.pushZ)*dt;const pd=Math.exp(-4*dt);m.pushX*=pd;m.pushZ*=pd;
  // ---- which path am I on? ----
  m.midx=nearestOn(M,m.x,m.z,m.path===1?wrap(BR.A+Math.round(BR.span*m.bi/(BR.N-1)),M.N):m.midx,m.path===1?60:28);
- const dm=latOn(M,m.midx,m.x,m.z),onMain=Math.abs(dm)<=M.W[m.midx]+1.6;let onBr=false,db=0;
+ const dm=latOn(M,m.midx,m.x,m.z),onMain=Math.abs(dm)<=M.W[m.midx]+EDGE();let onBr=false,db=0;
  if(BR){const nearJ=m.path===1||Math.min(Math.abs(wrap(m.midx-BR.A+M.N/2,M.N)-M.N/2),Math.abs(wrap(m.midx-BR.B+M.N/2,M.N)-M.N/2))<Math.round(110/M.DS);
-  if(nearJ){m.bi=nearestOn(BR,m.x,m.z,m.bi>=0?m.bi:null,30);db=latOn(BR,m.bi,m.x,m.z);onBr=Math.abs(db)<=BR.W[m.bi]+1.6&&m.bi>0&&m.bi<BR.N-1}else m.bi=-1}
+  if(nearJ){m.bi=nearestOn(BR,m.x,m.z,m.bi>=0?m.bi:null,30);db=latOn(BR,m.bi,m.x,m.z);onBr=Math.abs(db)<=BR.W[m.bi]+EDGE()&&m.bi>0&&m.bi<BR.N-1}else m.bi=-1}
  if(m.path===1){if(!onBr&&(onMain||m.bi<=0||m.bi>=BR.N-1))m.path=0}else if(!onMain&&onBr)m.path=1;
  if(m.path===1&&!m.foundSC){m.foundSC=true;if(racing)say('SHORTCUT!',1.2)}
  const p=m.path===1?BR:M,i=m.path===1?m.bi:m.midx,d=m.path===1?db:dm,onAny=m.path===1?onBr:onMain;m.lat=d;m.idx=i;
@@ -709,6 +706,9 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  const roadY=p.P[i].y;let gY;
  if(onAny&&!p.GAP[i])gY=roadY;else if(WD.mode==='ground'&&!(onAny&&p.GAP[i]))gY=0;else gY=-200;
  m.off=!onAny&&WD.mode==='ground';
+ // off the course: the banks (or the sea) ease you back toward the racing line, no damage
+ if(m.off&&racing&&m.fall<=0){const n=M.NM[m.midx],sd=Math.sign(dm)||1,ex=Math.abs(dm)-M.W[m.midx];m.x-=n.x*sd*Math.min(ex+4,26)*1.4*dt;m.z-=n.z*sd*Math.min(ex+4,26)*1.4*dt;
+  if(WD.water&&Math.random()<.8)DUST.emit(m.x+(Math.random()-.5)*6,.5,m.z+(Math.random()-.5)*6,(Math.random()-.5)*14,8+Math.random()*8,(Math.random()-.5)*14,0xdff6ff,.6,22)}
  if(m.air||m.y>gY+.6||m.vy>0){m.air=true;m.vy-=WD.grav*dt;m.y+=m.vy*dt;if(p.TUN[i]&&onAny)m.y=Math.min(m.y,roadY+tunH(p,i)-4);
   if(m.y<=gY){if(m.vy<-22){shake=Math.max(shake,.7);burst(m.x,m.y,m.z,WD.key==='lava'?0x55463e:0xd8b080,12,10,6,.6,false,10);sfx('land')}m.y=gY;m.vy=0;m.air=false}}
  else{m.y=gY;m.air=false}
@@ -717,12 +717,12 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  // ramp
  if(racing&&!m.air&&m.path===0&&RAMP>=0&&onMain){const k=wrap(m.midx-RAMP+M.N/2,M.N)-M.N/2;if(k>=-3&&k<=0&&m.s>20){m.vy=11+m.s*.11;m.air=true;m.y+=.2;sfx('jump');if(m.s>130)say('BIG AIR!',.9)}}
  // out of bounds (ground worlds)
- if(racing&&WD.mode==='ground'&&!onAny&&Math.abs(dm)>M.W[m.midx]+95&&m.fall<=0){m.fall=.6;say('OUT OF BOUNDS',1.2);$('fade').classList.add('on')}
+ if(racing&&WD.mode==='ground'&&!onAny&&Math.abs(dm)>M.W[m.midx]+110&&m.fall<=0){m.fall=.6;say('OUT OF BOUNDS',1.2);$('fade').classList.add('on')}
  // ---- walls ----
  if(onAny&&(!m.air||m.y<roadY+4)){const sd=d<0?-1:1,wf=(sd>0?p.WR:p.WL)[i];if(wf||p.TUN[i]){const lim=p.W[i]-2.6;if(Math.abs(d)>lim){const n=p.NM[i],pen=Math.abs(d)-lim;m.x-=n.x*sd*pen;m.z-=n.z*sd*pen;m.lat=sd*lim;
    let vx=Math.sin(m.md)*m.s,vz=Math.cos(m.md)*m.s;const vn=(vx*n.x+vz*n.z)*sd;
    if(vn>0){vx-=n.x*sd*vn*1.15;vz-=n.z*sd*vn*1.15;const ns=Math.hypot(vx,vz);if(ns>1){m.md=Math.atan2(vx,vz);m.h+=adiff(m.md,m.h)*.5}m.s=Math.sign(m.s)*ns*(1-.9*dt);
-    if(racing&&m.wallCd<=0&&vn>6){m.wallCd=.3;const big=vn>40;if(vn>78){damage(m,sd,100);return false}damage(m,sd,big?34:3+vn*.35);if(big){m.s*=.45;shake=1.2;say('CRASH!',.9);sfx('crunch')}else{sfx('scrape');shake=Math.max(shake,.45)}}
+    if(racing&&m.wallCd<=0&&vn>6){m.wallCd=.3;const big=vn>60;if(vn>115){damage(m,sd,100);return false}damage(m,sd,big?18:1+vn*.15);if(big){m.s*=.45;shake=1.2;say('CRASH!',.9);sfx('crunch')}else{sfx('scrape');shake=Math.max(shake,.45)}}
     if(Math.abs(m.s)>15)for(let k=0;k<3;k++)FX.emit(m.x+n.x*sd*3,m.y+1,m.z+n.z*sd*3,(Math.random()-.5)*20,Math.random()*12,(Math.random()-.5)*20,0xffd27a,.35,20)}}}}
  // ---- obstacles, movers, belts, pads, boxes ----
  if(racing&&!m.air||m.y<roadY+3)for(const o of OBST.concat(MOVERS)){const dx=m.x-o.x,dz=m.z-o.z,dd=Math.hypot(dx,dz)||.01,rr=o.r+2.8;if(dd<rr&&Math.abs((o.y||roadY)-m.y)<8){m.x+=dx/dd*(rr-dd);m.z+=dz/dd*(rr-dd);
@@ -979,7 +979,7 @@ for(const b of document.querySelectorAll('.pb[data-k]')){const k=b.dataset.k;
 // steering pad: anywhere on the left half
 let wId=null,wX=0;const wz=$('steerZone'),wh=$('wheel');
 wz.addEventListener('pointerdown',e=>{e.preventDefault();if(wId!==null)return;wId=e.pointerId;wz.setPointerCapture(e.pointerId);wX=e.clientX;wh.style.left=e.clientX+'px';wh.style.top=e.clientY+'px';wh.classList.add('on');$('hint').hidden=true;touchSteer=0});
-wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;touchSteer=clamp((e.clientX-wX)/Math.min(90,innerWidth*.1),-1,1);wh.style.transform=`rotate(${touchSteer*110}deg)`});
+wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;{const x=clamp((e.clientX-wX)/Math.min(80,innerWidth*.09),-1,1);touchSteer=Math.sign(x)*Math.pow(Math.abs(x),1.35)}wh.style.transform=`rotate(${touchSteer*110}deg)`});
 const wEnd=e=>{if(e.pointerId!==wId)return;wId=null;touchSteer=0;wh.classList.remove('on');wh.style.transform=''};
 for(const ev of['pointerup','pointercancel','lostpointercapture'])wz.addEventListener(ev,wEnd);
 function releaseAll(){for(const k in inp)inp[k]=0;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));wId=null;touchSteer=0;wh.classList.remove('on')}
