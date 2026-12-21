@@ -88,6 +88,8 @@ body.menu #midB{display:none}
 .zh{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));font-size:8px;line-height:1.8;opacity:.6}#hintL{left:max(18px,env(safe-area-inset-left))}#hintR{right:max(18px,env(safe-area-inset-right));text-align:right}
 #repB.has{border-color:#7dff8a;box-shadow:0 0 10px rgba(125,255,138,.6)}#repB.on{background:var(--or)}
 #boostT{font-size:8px}
+#btns2{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:min(19vw,120px);grid-template-rows:70px min(36vh,150px);gap:10px;pointer-events:auto}
+#btns2 #bFire{grid-column:1;grid-row:1;border-color:#7dff8a;height:auto}#btns2 #bBrake{grid-column:1;grid-row:2;height:auto}
 /* ---------- screens ---------- */
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto}
 .scr.dim{background:rgba(5,2,15,.72)}
@@ -158,8 +160,12 @@ tr.me td{color:var(--gold)}
  <canvas id="mini" width="118" height="118"></canvas>
 </div>
 <div id="touch">
- <div class="zone" id="zoneL"><div class="stick" id="stL"><i></i></div><div class="zh sh" id="hintL">LEFT ENGINE<br>slide up for thrust<br>tap to fire</div></div>
- <div class="zone" id="zoneR"><div class="stick" id="stR"><i></i></div><div class="zh sh" id="hintR">RIGHT ENGINE<br>slide up for thrust<br>tap to fire</div></div>
+ <div id="steerZone"><svg id="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="9" fill="#fff"/><path d="M50 50 L10 46 M50 50 L90 46 M50 50 L50 92" stroke="#fff" stroke-width="9"/><rect x="45" y="2" width="10" height="12" fill="#ff8a1f"/></svg>
+  <div id="hint" class="sh">Touch and slide here to steer</div></div>
+ <div id="btns2">
+  <button class="pb" id="bFire" data-k="fire"><span class="l">BLASTER</span></button>
+  <button class="pb" id="bBrake" data-k="brake"><span class="l">BRAKE</span></button>
+ </div>
 </div>
 <div id="midB">
  <button class="rb" id="repB" aria-label="Repair (hold)"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-3-3 5-5-3.3-3.3a4 4 0 0 1-5-5L10 7l2-2z"/></svg></button>
@@ -611,7 +617,7 @@ function setSilhouette(g,on){g.traverse(o=>{if(o.material&&o.material.color&&o.m
 // RACERS
 // =====================================================================
 let RACERS=[],ME=null,state='menu',clock=0,count=0,lastC=-1,paused=false,shake=0,raceCfg=null,finishT=0;
-const inp={l:0,r:0,brake:0,boost:0,repair:0,lu:0,ld:0,ru:0,rd:0};let touchSteer=0,tiltSteer=0,stickL=.2,stickR=.2;const IDLE=.2;
+const inp={l:0,r:0,brake:0,boost:0,repair:0,fire:0};let touchSteer=0,tiltSteer=0,stickL=.2,stickR=.2;const IDLE=.2;
 const ITEMS={
  burst:{name:'TURBO',svg:'<path d="M13 2 4 14h6l-2 8 10-13h-6z" fill="#ffd23f" stroke="#000" stroke-width="1.2"/>'},
  mine:{name:'MINE',svg:'<circle cx="12" cy="13" r="7" fill="#333" stroke="#000"/><path d="M12 3v4M4 13H2m20 0h-2M6 7 4.5 5.5M18 7l1.5-1.5" stroke="#ccc" stroke-width="2"/><circle cx="12" cy="13" r="2.5" fill="#ff3b3b"/>'},
@@ -660,17 +666,14 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  const fixing=racing&&inp.repair&&(m.dL>0||m.dR>0||m.fire>0);if(fixing&&!m.fixing)sfx('fix');m.fixing=fixing;
  const rr=fixing?8+S.rep*1.6:S.rep*.3;m.dL=Math.max(0,m.dL-rr*dt);m.dR=Math.max(0,m.dR-rr*dt);
  const ctl=racing&&m.spin<=0,air=m.air;
- // TWIN-STICK ENGINES: each stick sets one engine's thrust. Untouched, the engines idle at 20% forward.
- // Push a stick up for more thrust, pull it down to slow that engine (all the way = reverse); the pod swings toward the weaker engine.
- let eL=stickL,eR=stickR;
- if(inp.lu)eL=1;if(inp.ld)eL=-1;if(inp.ru)eR=1;if(inp.rd)eR=-1;
- const ks=(inp.r?1:0)-(inp.l?1:0);if(ks>0){eL=Math.max(eL,1);eR=Math.min(eR,-.1)}if(ks<0){eR=Math.max(eR,1);eL=Math.min(eL,-.1)}
- if(inp.brake){eL=Math.min(eL,-.6);eR=Math.min(eR,-.6)}
- m.eLs=(m.eLs==null?IDLE:m.eLs)+(eL-(m.eLs==null?IDLE:m.eLs))*Math.min(1,12*dt);m.eRs=(m.eRs==null?IDLE:m.eRs)+(eR-(m.eRs==null?IDLE:m.eRs))*Math.min(1,12*dt);
- const thr=(m.eLs+m.eRs)/2,diff=(m.eLs-m.eRs)/2; // diff>0: left engine pushing harder, so the pod turns right
- const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steer=ctl?clamp(diff*(air?.3:1.15)+bias,-1.2,1.2):0;
- // DRIFT: one stick up and the other pulled down, at speed
- const split=Math.abs(m.eLs-m.eRs),drift=ctl&&!air&&m.s>(m.drift?28:42)&&split>(m.drift?.85:1.15);
+ // STEERING: slide on the left half (or arrow keys). The gas is always on; BRAKE slows you down.
+ let si=clamp((inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer,-1,1);
+ const thr=racing&&inp.brake?-1:1,diff=si;
+ const bias=racing&&m.s>20?(m.dR-m.dL)/100*.32:0;let steerT=ctl?clamp(si*(air?.3:1)+bias,-1.2,1.2):0;m.stS=(m.stS||0)+(steerT-(m.stS||0))*Math.min(1,14*dt);let steer=m.stS;
+ // POWER-SLIDE: hold BRAKE while steering at speed
+ const drift=ctl&&!air&&inp.brake&&m.s>(m.drift?28:42)&&(m.drift||Math.abs(si)>.22);
+ // blaster button: fires left and right blasters in turn while held
+ if(inp.fire&&racing&&fire(m,m.fs||1))m.fs=-(m.fs||1);
  // AUTO BOOST: the longer and smoother the drift, the bigger the boost when you come out of it
  if(drift){if(!m.drift){m.dT=0;m.dRough=0;m.dDir=Math.sign(diff);m.dPrev=diff;m.tier=0}m.dT+=dt;m.dRough+=Math.abs(diff-m.dPrev);if(Math.sign(diff)!==m.dDir&&Math.abs(diff)>.2)m.dRough+=.6;m.dPrev=diff;
   const tier=m.dT>2.2?3:m.dT>1.3?2:m.dT>.55?1:0;if(tier>m.tier){m.tier=tier;sfx('charge')}}
@@ -686,7 +689,7 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
   else if(m.s<max)m.s=Math.min(max,m.s+S.acc*(boosting?2.4:1)*dt);
   else m.s=Math.max(max,m.s-(m.off?110:thr<0?S.brake:thr<.4?35:45)*dt)}
  else m.s-=Math.sign(m.s)*Math.min(Math.abs(m.s),40*dt);
- const turn=S.turn*(drift?.8+S.ab*.03:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
+ const turn=S.turn*(drift?1.35+S.ab*.03:1)*Math.min(1,Math.abs(m.s)/25)*(m.s<0?-1:1)*(1-clamp((m.s-120)/260,0,.2));
  m.h-=steer*turn*dt;
  // steering assist: with both engines even, the pod gently lines itself up with the course
  if(ctl&&!air&&Math.abs(diff)<.06&&!drift&&thr>0){const ap=m.path===1&&BR?BR:M,ai=m.path===1&&BR?Math.max(0,m.bi):m.midx;const th=hd(ap.T[ai]);if(Math.abs(adiff(th,m.h))<1.2)m.h+=adiff(th,m.h)*Math.min(1,1.1*dt)}
@@ -817,7 +820,7 @@ function order(){return RACERS.slice().sort((a,b)=>(a.done&&b.done)?a.ft-b.ft:a.
 
 // ---------- blasters: small bolts that chip engine health and give a little nudge ----------
 let BOLTS=[];const boltGeo=new THREE.BoxGeometry(.4,.4,6);
-function fire(r,side){if(r.dead>0||state!=='race'||r.done)return;const k=side<0?'cdL':'cdR';if(r[k]>0)return;r[k]=r===ME?.42-r.lv[3]*.022:1.1;
+function fire(r,side){if(r.dead>0||state!=='race'||r.done)return false;const k=side<0?'cdL':'cdR';if(r[k]>0||(r===ME&&r.cdA>0))return false;r[k]=r===ME?.42-r.lv[3]*.022:1.1;if(r===ME)r.cdA=.18;
  const q=r.mesh.position,h=r===ME?r.h:r.mesh.rotation.y,fx=Math.sin(h),fz=Math.cos(h),rx=-fz,rz=fx;let aim=h,best=170;
  for(const o of RACERS){if(o===r||o.dead>0)continue;const p=o.mesh.position,dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d<best&&d>4){const a=Math.atan2(dx,dz);if(Math.abs(adiff(a,h))<.2){best=d;aim=a}}}
  const x=q.x+rx*side*EX+fx*11,z=q.z+rz*side*EX+fz*11,sp=Math.max(0,r===ME?r.s:r.sp)+260,m=new THREE.Mesh(boltGeo,ADD(r===ME?0x7dff8a:0xff4a3a));
@@ -831,7 +834,7 @@ function updBolts(dt){for(let k=BOLTS.length-1;k>=0;k--){const b=BOLTS[k];b.t-=d
    if(hit===ME){hit.pushX+=b.vx/bl*push*.6;hit.pushZ+=b.vz/bl*push*.6;shake=Math.max(shake,.35);say('HIT!',.4);sfx('zap')}else{hit.lane-=side*push*.12;sfx('zap',b.x,b.z)}
    burst(b.x,b.y,b.z,b.own===ME?0x7dff8a:0xff6a3a,10,14,8,.35)}
   if(hit||b.t<=0){world.remove(b.m);b.m.material.dispose();BOLTS.splice(k,1)}}
- if(ME){ME.cdL-=dt;ME.cdR-=dt}}
+ if(ME){ME.cdL-=dt;ME.cdR-=dt;ME.cdA=(ME.cdA||0)-dt}}
 function aiFire(a,dt){a.cdL-=dt;a.cdR-=dt;a.fireCd-=dt;const pers=a.pl.pers;if(pers==='cautious'||a.fireCd>0||ME.dead>0)return;
  const ahead=ME.prog-a.prog;if(ahead>25&&ahead<150&&Math.abs(ME.lat-a.lane)<10){fire(a,Math.random()<.5?-1:1);a.fireCd=pers==='aggressive'?1.6+Math.random()*1.5:3.5+Math.random()*3}}
 // =====================================================================
@@ -980,11 +983,12 @@ $('eBack').onclick=()=>openPilots();
 
 // ---------- how to play ----------
 function howUI(){const T=TOUCH;$('howList').innerHTML=[
- ['ENGINES',T?'Two thumbsticks: your left thumb runs the LEFT engine, your right thumb the RIGHT engine. Put a thumb down anywhere on its side. Push up for thrust. Untouched, the engines idle at 20%.':'W / S: left engine up and down. ↑ / ↓: right engine. Hold W and ↑ to go flat out. A D or ← → also steer. SPACE brakes.'],
- ['STEER','Push both sticks up to fly flat out. Ease one stick back and the pod swings toward that side. Pull both down to brake; keep holding when stopped to reverse.'],
- ['DRIFT','One stick up and the other all the way down at speed. To drift left: right stick up, left stick down.'],
+ ['GAS','Always on. You never have to hold it.'],
+ ['STEER',T?'Put your thumb anywhere on the left half and slide. The farther you slide, the harder you turn.':'← → or A D'],
+ ['BRAKE',(T?'BRAKE button':'↓ or S')+' slows you down. Hold it when stopped to reverse.'],
+ ['DRIFT','Hold '+(T?'BRAKE':'↓')+' while steering at speed to power-slide through corners.'],
  ['BOOST','Boost is automatic. Come out of a drift and you surge forward. The longer and smoother the drift, the bigger the boost: watch the bar under your engines turn cyan, then orange, then purple.'],
- ['BLASTERS',(T?'Tap quickly on the left or right side':'Q and E')+' to fire that side\'s blaster. Hits chip your rivals\' engine health and nudge them a little. Watch out: some rivals shoot back.'],
+ ['BLASTERS',(T?'Tap or hold the BLASTER button':'Tap or hold SPACE')+' to fire your left and right blasters in turn. Hits chip your rivals\' engine health and nudge them a little. Watch out: some rivals shoot back.'],
  ['REPAIR','Hold the wrench button'+(T?'':' (or R)')+' at the bottom to fix engines and put out fires. You slow down while repairing.'],
  ['DAMAGE','Walls, rocks and rivals hurt your left or right engine. A hurt engine pulls you sideways and slows you. Hit a wall head-on at full speed and you blow up.'],
  ['TRACK','Leaving the track slows you down. Stray too far, or fall off a platform, and you get put back.'],
@@ -997,21 +1001,20 @@ function howUI(){const T=TOUCH;$('howList').innerHTML=[
 // =====================================================================
 // INPUT
 // =====================================================================
-const keymap={KeyW:'lu',KeyS:'ld',ArrowUp:'ru',ArrowDown:'rd',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',Space:'brake',KeyR:'repair'};
-addEventListener('keydown',e=>{if(document.activeElement===$('pname'))return;if(keymap[e.code]){inp[keymap[e.code]]=1;e.preventDefault()}if(e.code==='KeyQ'&&ME)fire(ME,-1);if(e.code==='KeyE'&&ME)fire(ME,1);if((e.code==='Escape'||e.code==='KeyP')&&(state==='race'||state==='count'))setPause(!paused)});
+const keymap={KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ArrowDown:'brake',KeyS:'brake',Space:'fire',KeyR:'repair'};
+addEventListener('keydown',e=>{if(document.activeElement===$('pname'))return;if(keymap[e.code]){inp[keymap[e.code]]=1;e.preventDefault()}if((e.code==='Escape'||e.code==='KeyP')&&(state==='race'||state==='count'))setPause(!paused)});
 addEventListener('keyup',e=>{if(keymap[e.code])inp[keymap[e.code]]=0});
-// twin sticks: put a thumb down anywhere on a side, slide down to throttle that engine back; a quick tap fires that side's blaster
-const STK={};
-for(const [side,zid,sid] of[[-1,'zoneL','stL'],[1,'zoneR','stR']]){const z=$(zid),st=$(sid),S={id:null,y0:0,x0:0,t0:0,moved:0};STK[side]=S;
- const set=v=>{if(side<0)stickL=v;else stickR=v};
- z.addEventListener('pointerdown',e=>{e.preventDefault();if(S.id!==null)return;S.id=e.pointerId;z.setPointerCapture(e.pointerId);S.x0=e.clientX;S.y0=e.clientY;S.t0=performance.now();S.moved=0;
-  st.style.left=e.clientX+'px';st.style.top=e.clientY+'px';st.querySelector('i').style.transform='';st.classList.add('on');$(side<0?'hintL':'hintR').hidden=true;set(IDLE)});
- z.addEventListener('pointermove',e=>{if(e.pointerId!==S.id)return;const dy=e.clientY-S.y0,dx=e.clientX-S.x0;S.moved=Math.max(S.moved,Math.hypot(dx,dy));const R=Math.min(80,innerHeight*.2),k=clamp(dy/R,-1,1);
-  set(k<0?IDLE+(1-IDLE)*Math.pow(-k,1.1):IDLE-(1+IDLE)*Math.pow(k,1.1));st.querySelector('i').style.transform=`translateY(${clamp(dy,-R,R)}px)`;st.classList.toggle('low',k>.1);st.classList.toggle('up',k<-.1)});
- const end=e=>{if(e.pointerId!==S.id)return;S.id=null;set(IDLE);st.classList.remove('on','low','up');if(performance.now()-S.t0<230&&S.moved<14&&state==='race'&&ME&&!paused)fire(ME,side)};
- for(const ev of['pointerup','pointercancel','lostpointercapture'])z.addEventListener(ev,end)}
+for(const b of document.querySelectorAll('.pb[data-k]')){const k=b.dataset.k;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp[k]=1;b.classList.add('on')});
+ for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp[k]=0;b.classList.remove('on')})}
+// steering pad: anywhere on the left half
+let wId=null,wX=0;const wz=$('steerZone'),wh=$('wheel');
+wz.addEventListener('pointerdown',e=>{e.preventDefault();if(wId!==null)return;wId=e.pointerId;wz.setPointerCapture(e.pointerId);wX=e.clientX;wh.style.left=e.clientX+'px';wh.style.top=e.clientY+'px';wh.classList.add('on');$('hint').hidden=true;touchSteer=0});
+wz.addEventListener('pointermove',e=>{if(e.pointerId!==wId)return;const x=clamp((e.clientX-wX)/Math.min(80,innerWidth*.09),-1,1);touchSteer=Math.sign(x)*Math.pow(Math.abs(x),1.35);wh.style.transform=`rotate(${touchSteer*110}deg)`});
+const wEnd=e=>{if(e.pointerId!==wId)return;wId=null;touchSteer=0;wh.classList.remove('on');wh.style.transform=''};
+for(const ev of['pointerup','pointercancel','lostpointercapture'])wz.addEventListener(ev,wEnd);
 {const b=$('repB');b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp.repair=1;b.classList.add('on')});for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{inp.repair=0;b.classList.remove('on')})}
-function releaseAll(){for(const k in inp)inp[k]=0;stickL=stickR=IDLE;for(const k in STK)STK[k].id=null;document.querySelectorAll('.stick').forEach(s=>s.classList.remove('on','low','up'))}
+function releaseAll(){for(const k in inp)inp[k]=0;document.querySelectorAll('.pb.on').forEach(b=>b.classList.remove('on'));wId=null;touchSteer=0;wh.classList.remove('on')}
 addEventListener('blur',releaseAll);document.addEventListener('visibilitychange',()=>{if(document.hidden){releaseAll();if(state==='race'||state==='count')setPause(true)}});
 for(const ev of['gesturestart','dblclick','contextmenu'])document.addEventListener(ev,e=>{if(e.target.id!=='pname')e.preventDefault()});
 // tilt steering (optional)
