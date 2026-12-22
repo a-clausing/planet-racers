@@ -36,6 +36,8 @@ body.menu #hud{display:none}
 #pos{font-size:34px;line-height:1;color:var(--gold)}
 #pos sup{font-size:14px;vertical-align:top;margin-left:2px}
 #lap{font-size:11px}
+#gap{font-size:8px;line-height:1.7}#gap b{color:var(--gold);font-weight:normal}#gap i{color:#ff8a8a;font-style:normal}
+#pos.pop{transform:scale(1.25);transform-origin:left top;transition:transform .1s}
 #slot{width:54px;height:54px;border:3px solid rgba(255,255,255,.35);background:var(--glass);display:grid;place-items:center;image-rendering:pixelated}
 #slot.has{border-color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.6)}
 #slot svg{width:34px;height:34px}
@@ -159,6 +161,7 @@ tr.me td{color:var(--gold)}
  <div id="tl" class="sh">
   <div id="pos">1<sup>ST</sup></div>
   <div id="lap">LAP 1/3</div>
+  <div id="gap"></div>
   <div id="eng"><div class="ei" id="eL">L</div><div class="ei" id="eR">R</div><div id="heatBar"><i id="heatF"></i></div></div>
   <div id="heatW" hidden>ENGINE FIRE!</div>
  </div>
@@ -588,7 +591,8 @@ function buildScenery(deck){
  // the shortcut gets a hidden entrance sign only a sharp eye will spot
 }
 // TUNING: set from the Practice mode sliders and saved on the device
-const TUNE_DEF={steer:1.75,turn:1,speed:.95,accel:1.05,grip:1,drift:1,assist:1,camD:12.5,camH:12,fov:1.3}; // tuned by the player on a phonelet TUNE=Object.assign({},TUNE_DEF);
+const TUNE_DEF={steer:1.75,turn:1,speed:.95,accel:1.05,grip:1,drift:1,assist:1,camD:12.5,camH:12,fov:1.3}; // tuned by the player on a phone
+let TUNE=Object.assign({},TUNE_DEF);
 const TUNE_UI=[['steer','STEERING SENSITIVITY',.4,2.5,.05,'How far you slide your thumb for a full turn'],['turn','TURN SPEED',.5,2,.05,'How fast the pod turns'],
  ['speed','TOP SPEED',.5,1.5,.05,'Everyone\'s top speed (rivals too)'],['accel','ACCELERATION',.5,2,.05,'How fast you get up to speed'],['grip','GRIP',.3,2.5,.05,'Low = slidey, high = goes where you point'],
  ['drift','POWER-SLIDE TURN',.5,2,.05,'Extra turning while braking into a slide'],['assist','STEERING ASSIST',0,3,.1,'Lines you up with the course when you let go'],
@@ -711,7 +715,11 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  m.drift=drift;m.autoB=(m.autoB||0)-dt;const boosting=m.autoB>0;m.boosting=boosting;m.ready=false;m.spool=0;m.heat=0;
  const top=S.top*TUNE.speed*(1-(m.dL+m.dR)/200*.3)*(m.fire>0?.6:1);
  if(m.fire>0){m.fire-=dt*(fixing?3:1);damage(m,0,5*dt);if(m.dead>0)return false}
- let max=thr>=0?top*thr:0;if(boosting)max=top+50;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
+ // DRAFTING: stay right behind a rival to build a slipstream, then slingshot past
+ const behind=racing&&!air&&RACERS.some(o=>o!==m&&o.dead<=0&&o.prog-m.prog>6&&o.prog-m.prog<48&&Math.abs(o.lane-m.lat)<9);
+ m.draftT=behind?Math.min(2,(m.draftT||0)+dt):Math.max(0,(m.draftT||0)-dt*2);const drafting=m.draftT>.5;
+ if(drafting&&!m.wasDraft){say('DRAFTING',.8);sfx('pad')}m.wasDraft=drafting;
+ let max=thr>=0?top*thr*(drafting?1.09:1):0;if(boosting)max=top+50;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
  if(m.spin>0)m.s-=m.s*Math.min(1,3*dt);
  else if(racing){if(drift)m.s-=(9-S.ab*.5)*dt;
   else if(thr<-.15&&m.s<6)m.s=Math.max(-24,m.s+thr*30*dt);
@@ -736,7 +744,7 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  if(m.path===1)m.midx=wrap(BR.A+Math.round(BR.span*m.bi/(BR.N-1)),M.N);
  // laps (the start line is on the main loop)
  const prevM=m.prevM==null?m.midx:m.prevM;m.prevM=m.midx;
- if(prevM>M.N*.8&&m.midx<M.N*.2){m.lap++;if(racing){if(m.lap===raceCfg.laps)bigSay('FINAL LAP',1.2),sfx('lap');else if(m.lap>1&&m.lap<=raceCfg.laps)say('LAP '+m.lap,1),sfx('lap')}}
+ if(prevM>M.N*.8&&m.midx<M.N*.2){m.lap++;if(racing){if(m.lap===raceCfg.laps){bigSay('FINAL LAP',1.2);sfx('lap');if(MU.playing)MU.bpm=WD.music.bpm*1.05}else if(m.lap>1&&m.lap<=raceCfg.laps)say('LAP '+m.lap,1),sfx('lap')}}
  if(prevM<M.N*.2&&m.midx>M.N*.8)m.lap--;
  m.prog=(m.lap-1)*M.L+m.midx*M.DS;
  if(racing&&m.lap>raceCfg.laps){m.done=true;m.ft=clock;onFinish()}
@@ -791,7 +799,13 @@ function updAI(a,dt){const M=MAIN,racing=state==='race';a.shield-=dt;a.burst-=dt
   const pers=a.pl.pers,cs=pers==='cautious'?1.15:pers==='ace'?.7:pers==='aggressive'?.85:.95;
   let tgt=a.S.top*TUNE.speed*cfg.skill*(pers==='ace'?1.05:1)*(1-clamp((c-.12)*cs*1.1,0,.42))*(1-(a.dL+a.dR)/200*.3);
   // mild rubber band so the race stays close
-  const gap=a.prog-ME.prog;if(!ME.done){if(gap<-250)tgt*=1.07;else if(gap>400&&pers!=='ace')tgt*=.95}
+  const gap=a.prog-ME.prog;
+  if(!ME.done&&!cfg.practice){tgt*=1+(gap<0?clamp(-gap/650,0,1)*.15:-clamp((gap-50)/650,0,1)*(pers==='ace'?.06:.13))}
+  tgt*=1+.035*Math.sin(clock*.21+a.pl.id.charCodeAt(0));
+  // drafting: tuck in behind anyone just ahead for a little extra speed
+  a.draft=RACERS.some(o=>o!==a&&o.dead<=0&&o.prog-a.prog>6&&o.prog-a.prog<45&&Math.abs((o===ME?o.lat:o.lane)-a.lane)<9);if(a.draft)tgt*=1.06;
+  // final lap: everyone pushes harder
+  if(Math.floor(a.d/M.N)+1>=cfg.laps)tgt*=1.03;
   a.charge+=dt;if(a.charge>5+Math.random()*4&&c<.1){a.charge=0;a.burst=1.6+Math.random()}
   if(a.burst>0)tgt+=34;if(a.padT>0)tgt+=26;if(a.spin>0)tgt=0;
   for(const pd of PADS){const k=Math.abs(wrap(i-pd.i+M.N/2,M.N)-M.N/2);if(k<=3&&Math.abs(a.lane-pd.lat)<4)a.padT=1}
@@ -799,6 +813,7 @@ function updAI(a,dt){const M=MAIN,racing=state==='race';a.shield-=dt;a.burst-=dt
   // lines: aggressive pilots go for you, cautious ones stay central, the ace takes the inside
   const W=M.W[i]-4;
   if(pers==='aggressive'&&Math.abs(a.prog-ME.prog)<40&&ME.path===0&&a.ramCd<=0)a.lt=clamp(ME.lat,-W,W);
+  else if(pers!=='cautious'&&ME.prog<a.prog&&a.prog-ME.prog<38&&ME.path===0&&!cfg.practice)a.lt=clamp(ME.lat,-W,W);
   else if(Math.random()<dt*.4)a.lt=pers==='cautious'?(Math.random()-.5)*W*.5:pers==='ace'?clamp(-Math.sign(adiff(hd(M.T[wrap(i+40,M.N)]),hd(M.T[i])))*W*.6,-W,W):(Math.random()-.5)*W*1.4;
   a.lane+=(clamp(a.lt,-W,W)-a.lane)*Math.min(1,1.2*dt);a.lane=clamp(a.lane,-W-1,W+1);
   a.d+=a.sp*dt/M.DS;a.prog=a.d*M.DS;
@@ -1081,7 +1096,7 @@ $('pRestart').onclick=()=>{paused=false;$('pause').hidden=true;if(AU.ctx)AU.ctx.
 $('pMenu').onclick=()=>{paused=false;if(AU.ctx)AU.ctx.resume();toMenu()};
 function toMenu(){state='menu';paused=false;$('fade').classList.remove('on');releaseAll();musicStop();showPod(SAVE.pilot,false);show('home');homeNote();if(AU.music)musicStart('menu')}
 let resultsShown=false,lapStart=0,lapBest=0,lastLap=0;
-function startRace(cfg){raceCfg=cfg;$('tuneB').hidden=!cfg.practice;lapStart=0;lapBest=0;lastLap=0;resultsShown=false;paused=false;
+function startRace(cfg){raceCfg=cfg;lastRank=-1;$('tuneB').hidden=!cfg.practice;lapStart=0;lapBest=0;lastLap=0;resultsShown=false;paused=false;
  buildTrack(cfg.track);
  for(const r of RACERS){scene.remove(r.mesh);r.mesh.traverse(o=>{if(o.geometry)o.geometry.dispose()})}MINES=[];
  const me=PIL[SAVE.pilot];ME=new Racer(me,myLevels(me),true);
@@ -1156,9 +1171,17 @@ function updHud(dt,boosting){const m=ME;const pl=rankOf(m);
  if(sayT>0){sayT-=dt;if(sayT<=0)$('msg').textContent=''}if(bigT>0){bigT-=dt;if(bigT<=0)$('big').textContent=''}
  const wrong=state==='race'&&!m.done&&m.s>20&&(Math.sin(m.md)*MAIN.T[m.midx].x+Math.cos(m.md)*MAIN.T[m.midx].z)<-.3;
  $('warn').textContent=wrong?'WRONG WAY!':m.off&&state==='race'&&m.fall<=0?'OFF TRACK!':'';
+ // who's around you: passes, getting passed, and the gap to the racer ahead
+ if(!raceCfg.practice&&state==='race'&&!m.done&&RACERS.length>1){const ord=order(),me=ord.indexOf(m);passT-=dt;
+  if(lastRank>=0&&me!==lastRank&&passT<=0){passT=.9;if(me<lastRank){const who=ord[me+1];say('PASSED '+(who?who.name:'')+'! '+ordS(me),1.1);sfx('select');$('pos').classList.add('pop');setTimeout(()=>$('pos').classList.remove('pop'),300)}
+   else{const who=ord[me-1];say((who?who.name:'')+' PASSED YOU',1)}}lastRank=me;
+  gapT-=dt;if(gapT<=0){gapT=.25;const a=ord[me-1],b=ord[me+1],sp=Math.max(60,m.s);
+   $('gap').innerHTML=(a?`▲ ${a.name} <b>+${((a.prog-m.prog)/sp).toFixed(1)}s</b>`:'<b>LEADING!</b>')+(b&&(m.prog-b.prog)/sp<1.5?`<br>▼ ${b.name} <i>-${((m.prog-b.prog)/sp).toFixed(1)}s</i>`:'')}}
+ else $('gap').textContent='';
  hudT-=dt;if(hudT<=0){hudT=.1;drawMini()}}
+let lastRank=-1,passT=0,gapT=0;
 const STREAKS=Array.from({length:22},()=>({a:Math.random()*6.283,r:Math.random(),v:.6+Math.random()*.8}));
-function speedLines(boosting,dt){fx.clearRect(0,0,RW,RH);const m=ME;const k=clamp((m.s-130)/45,0,1)*.35+(boosting?.75:m.padT>0?.5:0);if(k<.05||state!=='race')return;
+function speedLines(boosting,dt){fx.clearRect(0,0,RW,RH);const m=ME;const k=clamp((m.s-130)/45,0,1)*.35+(boosting?.75:m.padT>0?.5:m.draftT>.5?.45:0);if(k<.05||state!=='race')return;
  const cx=RW/2,cy=RH*.45,D=Math.hypot(RW,RH)/2;fx.strokeStyle=boosting?'#bff6ff':'#ffffff';fx.lineWidth=Math.max(1,RH/240);
  for(const s of STREAKS){s.r+=s.v*dt*(1.5+k*2);if(s.r>1){s.r=0;s.a=Math.random()*6.283;s.v=.6+Math.random()*.8}const r1=(.35+s.r*.65)*D,len=(.05+.18*k)*D*s.r,ca=Math.cos(s.a),sa=Math.sin(s.a);
   fx.globalAlpha=Math.min(.6,k*.6)*Math.sin(s.r*Math.PI);fx.beginPath();fx.moveTo(cx+ca*r1,cy+sa*r1);fx.lineTo(cx+ca*(r1+len),cy+sa*(r1+len));fx.stroke()}fx.globalAlpha=1}
