@@ -588,11 +588,11 @@ function buildScenery(deck){
  // the shortcut gets a hidden entrance sign only a sharp eye will spot
 }
 // TUNING: set from the Practice mode sliders and saved on the device
-const TUNE_DEF={steer:1,turn:1,speed:1,accel:1,grip:1,drift:1,assist:1,camD:15,camH:5,fov:1};let TUNE=Object.assign({},TUNE_DEF);
+const TUNE_DEF={steer:1.75,turn:1,speed:.95,accel:1.05,grip:1,drift:1,assist:1,camD:12.5,camH:12,fov:1.3}; // tuned by the player on a phonelet TUNE=Object.assign({},TUNE_DEF);
 const TUNE_UI=[['steer','STEERING SENSITIVITY',.4,2.5,.05,'How far you slide your thumb for a full turn'],['turn','TURN SPEED',.5,2,.05,'How fast the pod turns'],
  ['speed','TOP SPEED',.5,1.5,.05,'Everyone\'s top speed (rivals too)'],['accel','ACCELERATION',.5,2,.05,'How fast you get up to speed'],['grip','GRIP',.3,2.5,.05,'Low = slidey, high = goes where you point'],
  ['drift','POWER-SLIDE TURN',.5,2,.05,'Extra turning while braking into a slide'],['assist','STEERING ASSIST',0,3,.1,'Lines you up with the course when you let go'],
- ['camD','CAMERA DISTANCE',7,26,.5,'How far behind the pod'],['camH','CAMERA HEIGHT',2,12,.25,'How high above the pod'],['fov','SPEED ZOOM',0,2,.1,'How much the view widens with speed']];
+ ['camD','CAMERA DISTANCE',7,26,.5,'How far behind the pod'],['camH','CAMERA HEIGHT',2,18,.25,'How high above the pod'],['fov','SPEED ZOOM',0,2,.1,'How much the view widens with speed']];
 const ITEMS_ON=false,PADS_ON=false,EDGE=()=>WD.mode==='deck'?12:WD.water?3:1.6; // no weapons or boost strips: pure racing
 // =====================================================================
 // PILOTS and PODS
