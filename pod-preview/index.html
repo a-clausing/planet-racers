@@ -92,9 +92,20 @@ function roughTex(){return canvasTex(512,256,(g,w,h)=>{g.fillStyle='#8a8a8a';g.f
   const s=g.createLinearGradient(0,h,0,h*.6);s.addColorStop(0,'#ffffff');s.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=s;g.fillRect(0,h*.6,w,h*.4)},false)}
 function grilleTex(){return canvasTex(64,64,(g,w,h)=>{g.fillStyle='#16120f';g.fillRect(0,0,w,h);g.fillStyle='#5a5048';for(let y=2;y<h;y+=6)g.fillRect(2,y,w-4,3)})}
 
+function flameMat(core){return new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0},core:{value:core}},
+ vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+ fragmentShader:`uniform float t;uniform float core;varying vec2 vUv;varying vec3 vN;varying vec3 vV;
+  float h(float n){return fract(sin(n)*43758.5453);}float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=h(i.x+i.y*57.),b=h(i.x+1.+i.y*57.),c=h(i.x+(i.y+1.)*57.),d=h(i.x+1.+(i.y+1.)*57.);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+  void main(){float v=1.-vUv.y;float edge=pow(abs(dot(vN,vV)),1.3);
+   float n=ns(vec2(vUv.x*9.,v*7.-t*11.))*.6+ns(vec2(vUv.x*19.,v*15.-t*19.))*.4;
+   float fall=core>.5?pow(1.-v,1.6):pow(1.-v,1.1)*smoothstep(0.,.08,v+.02);
+   float bands=core>.5?1.+1.3*pow(max(0.,sin(v*22.-t*4.)),8.)*(1.-v):1.;
+   float a=fall*edge*(.45+.75*n)*bands;
+   vec3 c=core>.5?mix(vec3(.8,.92,1.),vec3(1.,.9,.65),v):mix(vec3(1.,.7,.3),vec3(.95,.22,.04),v);
+   gl_FragColor=vec4(c*a*2.4,min(1.,a*1.3));}`})}
 function buildHiPod(o={}){
  const base=o.base||'#e8731f',stripe=o.stripe||'#ffc93c',num=o.num||'7';
- const pod=new THREE.Group(),anim={fans:[],flames:[],lights:[],beam:null,bob:pod};
+ const pod=new THREE.Group(),anim={fans:[],flames:[],lights:[],beam:null,bob:pod,nozzles:[]};
  const env=o.env;
  const M=(p)=>new THREE.MeshStandardMaterial(Object.assign({envMap:env,envMapIntensity:1},p));
  const hull=M({map:hullTex(base,stripe,num),roughnessMap:roughTex(),metalness:.35,roughness:.42});
@@ -125,8 +136,10 @@ function buildHiPod(o={}){
   // exhaust: ring of nozzle petals, a gunmetal collar and a layered afterburner
   add(new THREE.CylinderGeometry(.92,.92,.5,48,1,true).rotateX(Math.PI/2),gun,eng,0,0,-.15);
   for(let k=0;k<14;k++){const a=k/14*TAU,p=new THREE.Mesh(new THREE.BoxGeometry(.36,.05,.9),gun);const piv=new THREE.Group();piv.rotation.z=a;piv.position.z=-.35;eng.add(piv);p.position.set(0,.74,-.38);p.rotation.x=-.22;piv.add(p);p.castShadow=true}
-  add(new THREE.CircleGeometry(.72,32),glow(0xffb070),eng,0,0,-.2,Math.PI);
-  for(const [r,l,c] of[[.6,1.6,0xff5a10],[.4,2.3,0xff8a30],[.2,2.8,0xffc070]]){const gm=glow(c);gm.opacity=.65;const f=new THREE.Mesh(new THREE.ConeGeometry(r,l,24,1,true),gm);f.geometry.translate(0,-l/2,0);f.rotation.x=-Math.PI/2*-1;f.rotation.x=Math.PI/2;f.position.z=-.5;f.scale.set(1,1,1);eng.add(f);anim.flames.push(f)}
+  add(new THREE.CircleGeometry(.72,32),glow(0xffd9a0),eng,0,0,-.2,Math.PI);
+  for(const [r1,r2,L,core] of[[.8,.32,6,0],[.55,.06,3.4,1]]){const g=new THREE.CylinderGeometry(r1,r2,L,40,24,true);g.translate(0,-L/2,0);g.rotateX(Math.PI/2);
+   const f=new THREE.Mesh(g,flameMat(core));f.position.z=-.45;f.renderOrder=5;eng.add(f);anim.flames.push(f)}
+  anim.nozzles.push([s*EXo,0,-.6]);
   const pl=new THREE.PointLight(0xff8a3a,2.2,14,2);pl.position.set(0,0,-1.6);eng.add(pl);anim.lights.push(pl);
   // vents and grilles on the outer flank
   add(new THREE.BoxGeometry(.06,.5,1.9),grille,eng,s*1.37,.15,4.6,0,0,0);
@@ -146,19 +159,42 @@ function buildHiPod(o={}){
   // cable anchor at the back
   add(new THREE.BoxGeometry(.5,.4,.6),gun,eng,-s*.5,-1.05,1.1);
  }
- // ---------- energy binder: crackling beam between the engines ----------
- const bm=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,uniforms:{t:{value:0}},
+ // ---------- energy binder: a live arc of lightning between the engines ----------
+ const ex=EXo-1.72,BZ=5.6;
+ const coreM=glow(0xbfeaff);coreM.opacity=.85;const core=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,ex*2,12).rotateZ(Math.PI/2),coreM);core.position.set(0,0,BZ);pod.add(core);
+ const haloM=glow(0x3a8cff);haloM.opacity=.25;const halo=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,ex*2,16,1,true).rotateZ(Math.PI/2),haloM);halo.position.copy(core.position);pod.add(halo);
+ const bm=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float t;varying vec2 vUv;void main(){float x=vUv.x;float y=vUv.y-.5;
-   float w1=.5+.18*sin(x*18.+t*14.)*sin(x*7.-t*9.);float w2=.5+.12*sin(x*29.-t*18.+1.7);
-   float a=exp(-pow((vUv.y-w1)*16.,2.))*.9+exp(-pow((vUv.y-w2)*22.,2.))*.6+exp(-pow(y*5.,2.))*.25;
-   gl_FragColor=vec4(vec3(.55,.9,1.)*a+vec3(1.)*a*a*.6,a);}`});
- const beam=new THREE.Mesh(new THREE.PlaneGeometry((EXo-1.66)*2,1.2),bm);beam.position.set(0,0,5.6);pod.add(beam);
- const beam2=beam.clone();beam2.rotation.x=Math.PI/2;pod.add(beam2);anim.beam=bm;
- // ---------- tow cables sagging back to the cockpit ----------
- for(const s of[-1,1])for(const dy of[0,.5]){const a=new THREE.Vector3(s*(EXo-.5),-1.05+dy*.6,1.0),b=new THREE.Vector3(s*.75,.15+dy*.5,-4.7);
-  const mid=a.clone().lerp(b,.5);mid.y-=.9;const c=new THREE.CatmullRomCurve3([a,a.clone().lerp(mid,.5).setY(a.y-.5),mid,mid.clone().lerp(b,.5).setY(b.y-.45),b]);
-  add(new THREE.TubeGeometry(c,40,.06,8),rubber)}
+  fragmentShader:'uniform float t;varying vec2 vUv;void main(){float y=vUv.y-.5;float a=exp(-pow(y*4.,2.))*(.18+.08*sin(vUv.x*40.-t*30.));gl_FragColor=vec4(vec3(.4,.75,1.)*a,a);}'});
+ for(const rx of[0,Math.PI/2]){const p=new THREE.Mesh(new THREE.PlaneGeometry(ex*2,1.6),bm);p.position.set(0,0,BZ);p.rotation.x=rx;pod.add(p)}anim.beam=bm;
+ const boltCore=glow(0xffffff),boltGlow=glow(0x6fc4ff);boltGlow.opacity=.5;const bolts=[];
+ for(let k=0;k<6;k++){const m1=new THREE.Mesh(new THREE.BufferGeometry(),k<3?boltCore:boltGlow);m1.renderOrder=6;pod.add(m1);bolts.push({m:m1,t:0,glow:k>=3})}
+ const strike=b=>{const pts=[],N=18,amp=.32+Math.random()*.25,ph=Math.random()*6;for(let i=0;i<=N;i++){const u=i/N,env_=Math.sin(u*Math.PI);
+   pts.push(new THREE.Vector3(-ex+u*ex*2,(Math.random()-.5)*amp*2*env_+Math.sin(u*6+ph)*.12*env_,BZ+(Math.random()-.5)*amp*2*env_))}
+  b.m.geometry.dispose();b.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.05),N*3,b.glow?.15:.045,6);b.t=.04+Math.random()*.07};
+ bolts.forEach(strike);
+ const sTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+ const halos=[];for(const s of[-1,1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sTex,color:0x7fd0ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set(s*ex,0,BZ);sp.scale.setScalar(1.6);pod.add(sp);halos.push(sp)}
+ const zap=new THREE.PointLight(0x6fc4ff,2,10,2);zap.position.set(0,0,BZ);pod.add(zap);
+ // particles: embers from the exhausts and sparks off the emitters
+ const PN=420,pp=new Float32Array(PN*3),pc=new Float32Array(PN*3),pv=new Float32Array(PN*3),pl_=new Float32Array(PN),pm_=new Float32Array(PN),c0=new Float32Array(PN*3);let pi=0;
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));pg.setAttribute('color',new THREE.BufferAttribute(pc,3));
+ const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.28,map:sTex,vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));pts.frustumCulled=false;pod.add(pts);
+ const emit=(x,y,z,vx,vy,vz,col,life)=>{const k=pi++%PN,j=k*3;pp[j]=x;pp[j+1]=y;pp[j+2]=z;pv[j]=vx;pv[j+1]=vy;pv[j+2]=vz;const c=new THREE.Color(col);c0[j]=c.r;c0[j+1]=c.g;c0[j+2]=c.b;pl_[k]=pm_[k]=life};
+ for(let k=0;k<PN;k++)pp[k*3+1]=-999;
+ anim.update=(dt,t)=>{anim.fans.forEach(f=>f.rotation.z+=dt*22);
+  anim.flames.forEach(f=>{f.material.uniforms.t.value=t;const s=.92+Math.random()*.16;f.scale.set(1+(Math.random()-.5)*.05,1+(Math.random()-.5)*.05,s)});
+  anim.lights.forEach(l=>l.intensity=1.6+Math.random()*1.2);bm.uniforms.t.value=t;
+  for(const b of bolts){b.t-=dt;if(b.t<=0)strike(b)}
+  coreM.opacity=.6+Math.random()*.4;haloM.opacity=.15+Math.random()*.2;zap.intensity=1.2+Math.random()*2.2;halos.forEach(h=>h.scale.setScalar(1.3+Math.random()*.7));
+  for(const [x,y,z] of anim.nozzles){for(let k=0;k<3;k++)emit(x+(Math.random()-.5)*.8,y+(Math.random()-.5)*.8,z,(Math.random()-.5)*1.5,(Math.random()-.2)*1.5,-8-Math.random()*8,Math.random()<.7?0xff8a30:0xffd070,.35+Math.random()*.35)}
+  if(Math.random()<.5)for(const s of[-1,1])emit(s*ex,0,BZ,(Math.random()-.5)*4,(Math.random()-.3)*4,(Math.random()-.5)*4,0xbfe8ff,.25+Math.random()*.2);
+  for(let k=0;k<PN;k++){if(pl_[k]<=0)continue;const j=k*3;pl_[k]-=dt;if(pl_[k]<=0){pp[j+1]=-999;continue}pv[j+1]+=dt*1.2;pp[j]+=pv[j]*dt;pp[j+1]+=pv[j+1]*dt;pp[j+2]+=pv[j+2]*dt;const f=pl_[k]/pm_[k];pc[j]=c0[j]*f;pc[j+1]=c0[j+1]*f;pc[j+2]=c0[j+2]*f}
+  pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true};
+ // ---------- tow cables, pulled tight to the cockpit ----------
+ for(const s of[-1,1])for(const dy of[0,.5]){const A=new THREE.Vector3(s*(EXo-.5),-1.05+dy*.6,1.0),B=new THREE.Vector3(s*.75,.15+dy*.5,-4.7),d=B.clone().sub(A);
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,d.length(),8),rubber);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());c.castShadow=true;pod.add(c);
+  for(const p of[A,B]){const k=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),gun);k.position.copy(p);pod.add(k)}}
  // ---------- cockpit: a sleek tub with a windscreen and the pilot ----------
  const side=new THREE.Shape();side.moveTo(-4.0,-.45);side.bezierCurveTo(-4.6,.1,-5.6,.9,-6.6,1.0);side.lineTo(-8.5,1.0);side.bezierCurveTo(-9.1,.9,-9.2,.2,-9.0,-.4);side.bezierCurveTo(-8.0,-.8,-5.0,-.85,-4.0,-.45);
  const tub=new THREE.ExtrudeGeometry(side,{depth:2.2,bevelEnabled:true,bevelThickness:.22,bevelSize:.18,bevelSegments:5,curveSegments:24});tub.translate(0,0,-1.1);tub.rotateY(-Math.PI/2);
@@ -205,7 +241,7 @@ build();
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;if(spin)yaw+=dt*.35;
  const wide=innerWidth/innerHeight<1.2?1.5:1;cam.position.set(Math.sin(yaw)*Math.cos(pitch)*dist*wide,Math.sin(pitch)*dist*wide+2,Math.cos(yaw)*Math.cos(pitch)*dist*wide);cam.lookAt(0,.6,0);
- const a=hi.anim;a.fans.forEach(f=>f.rotation.z+=dt*22);a.flames.forEach((f,k)=>{const s=.85+Math.random()*.3;f.scale.set(1,s,1)});a.lights.forEach(l=>l.intensity=1.8+Math.random()*.8);a.beam.uniforms.t.value=t;
+ hi.anim.update(dt,t);
  hi.pod.position.y=Math.sin(t*2)*.18;lo.position.y=Math.sin(t*2+1)*.18;
  const u=lo.userData;u.flames.forEach(f=>f.scale.set(1,.7+Math.random()*.3,1));u.beam.scale.set(1,.7+Math.random()*.6,.7+Math.random()*.6);
  R.render(scene,cam);requestAnimationFrame(frame)}
