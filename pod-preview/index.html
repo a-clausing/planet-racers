@@ -150,28 +150,26 @@ function buildHiPod(o={}){
   const fg=new THREE.ExtrudeGeometry(fin,{depth:.12,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:2});fg.translate(0,0,-.06);
   add(fg,paint1,eng,s*.25,1.25,1.0,0,-Math.PI/2,s*-.12);
   const tip=add(new THREE.BoxGeometry(.16,.12,1.3),paint2,eng,s*(.25+s*0)+s*.2,2.9,1.9,0,0,0);tip.position.x=s*.04;
-  const can=new THREE.Shape();can.moveTo(0,0);can.lineTo(1.8,0);can.lineTo(1.2,.9);can.lineTo(.2,.9);can.lineTo(0,0);
-  const cg=new THREE.ExtrudeGeometry(can,{depth:.09,bevelEnabled:true,bevelThickness:.02,bevelSize:.02,bevelSegments:2});
-  add(cg,paint2,eng,s*1.25,0,6.6,Math.PI/2,0,s>0?-Math.PI/2:Math.PI/2).rotation.set(0,s>0?-Math.PI/2:Math.PI/2,s*-1.4);
   // energy emitter on the inner face
   add(new THREE.CylinderGeometry(.32,.38,.5,24).rotateZ(Math.PI/2),gun,eng,-s*1.38,0,5.6);
   add(new THREE.CylinderGeometry(.2,.2,.12,24).rotateZ(Math.PI/2),glow(0x9ff4ff),eng,-s*1.66,0,5.6);
   // cable anchor at the back
   add(new THREE.BoxGeometry(.5,.4,.6),gun,eng,-s*.5,-1.05,1.1);
  }
+ const CABZ=-7.2; // where the cockpit's nose sits (farther back = longer cables)
  // ---------- energy binder: a live arc of lightning between the engines ----------
  const ex=EXo-1.72,BZ=5.6;
- const coreM=glow(0xbfeaff);coreM.opacity=.85;const core=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,ex*2,12).rotateZ(Math.PI/2),coreM);core.position.set(0,0,BZ);pod.add(core);
- const haloM=glow(0x3a8cff);haloM.opacity=.25;const halo=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,ex*2,16,1,true).rotateZ(Math.PI/2),haloM);halo.position.copy(core.position);pod.add(halo);
+ const coreM=glow(0xbfeaff);coreM.opacity=.85;const core=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,ex*2,8).rotateZ(Math.PI/2),coreM);core.position.set(0,0,BZ);pod.add(core);
+ const haloM=glow(0x3a8cff);haloM.opacity=.15;const halo=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,ex*2,12,1,true).rotateZ(Math.PI/2),haloM);halo.position.copy(core.position);pod.add(halo);
  const bm=new THREE.ShaderMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,uniforms:{t:{value:0}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:'uniform float t;varying vec2 vUv;void main(){float y=vUv.y-.5;float a=exp(-pow(y*4.,2.))*(.18+.08*sin(vUv.x*40.-t*30.));gl_FragColor=vec4(vec3(.4,.75,1.)*a,a);}'});
- for(const rx of[0,Math.PI/2]){const p=new THREE.Mesh(new THREE.PlaneGeometry(ex*2,1.6),bm);p.position.set(0,0,BZ);p.rotation.x=rx;pod.add(p)}anim.beam=bm;
- const boltCore=glow(0xffffff),boltGlow=glow(0x6fc4ff);boltGlow.opacity=.5;const bolts=[];
+  fragmentShader:'uniform float t;varying vec2 vUv;void main(){float y=vUv.y-.5;float a=exp(-pow(y*6.,2.))*(.10+.05*sin(vUv.x*40.-t*30.));gl_FragColor=vec4(vec3(.4,.75,1.)*a,a);}'});
+ for(const rx of[0,Math.PI/2]){const p=new THREE.Mesh(new THREE.PlaneGeometry(ex*2,.45),bm);p.position.set(0,0,BZ);p.rotation.x=rx;pod.add(p)}anim.beam=bm;
+ const boltCore=glow(0xffffff),boltGlow=glow(0x6fc4ff);boltGlow.opacity=.45;const bolts=[];
  for(let k=0;k<6;k++){const m1=new THREE.Mesh(new THREE.BufferGeometry(),k<3?boltCore:boltGlow);m1.renderOrder=6;pod.add(m1);bolts.push({m:m1,t:0,glow:k>=3})}
  const strike=b=>{const pts=[],N=18,amp=.32+Math.random()*.25,ph=Math.random()*6;for(let i=0;i<=N;i++){const u=i/N,env_=Math.sin(u*Math.PI);
    pts.push(new THREE.Vector3(-ex+u*ex*2,(Math.random()-.5)*amp*2*env_+Math.sin(u*6+ph)*.12*env_,BZ+(Math.random()-.5)*amp*2*env_))}
-  b.m.geometry.dispose();b.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.05),N*3,b.glow?.15:.045,6);b.t=.04+Math.random()*.07};
+  b.m.geometry.dispose();b.m.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,false,'catmullrom',.05),N*3,b.glow?.05:.016,5);b.t=.04+Math.random()*.07};
  bolts.forEach(strike);
  const sTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
  const halos=[];for(const s of[-1,1]){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:sTex,color:0x7fd0ff,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.set(s*ex,0,BZ);sp.scale.setScalar(1.6);pod.add(sp);halos.push(sp)}
@@ -186,45 +184,68 @@ function buildHiPod(o={}){
   anim.flames.forEach(f=>{f.material.uniforms.t.value=t;const s=.92+Math.random()*.16;f.scale.set(1+(Math.random()-.5)*.05,1+(Math.random()-.5)*.05,s)});
   anim.lights.forEach(l=>l.intensity=1.6+Math.random()*1.2);bm.uniforms.t.value=t;
   for(const b of bolts){b.t-=dt;if(b.t<=0)strike(b)}
-  coreM.opacity=.6+Math.random()*.4;haloM.opacity=.15+Math.random()*.2;zap.intensity=1.2+Math.random()*2.2;halos.forEach(h=>h.scale.setScalar(1.3+Math.random()*.7));
+  coreM.opacity=.55+Math.random()*.45;haloM.opacity=.08+Math.random()*.12;zap.intensity=1.2+Math.random()*2.2;halos.forEach(h=>h.scale.setScalar(.8+Math.random()*.5));
   for(const [x,y,z] of anim.nozzles){for(let k=0;k<3;k++)emit(x+(Math.random()-.5)*.8,y+(Math.random()-.5)*.8,z,(Math.random()-.5)*1.5,(Math.random()-.2)*1.5,-8-Math.random()*8,Math.random()<.7?0xff8a30:0xffd070,.35+Math.random()*.35)}
   if(Math.random()<.5)for(const s of[-1,1])emit(s*ex,0,BZ,(Math.random()-.5)*4,(Math.random()-.3)*4,(Math.random()-.5)*4,0xbfe8ff,.25+Math.random()*.2);
   for(let k=0;k<PN;k++){if(pl_[k]<=0)continue;const j=k*3;pl_[k]-=dt;if(pl_[k]<=0){pp[j+1]=-999;continue}pv[j+1]+=dt*1.2;pp[j]+=pv[j]*dt;pp[j+1]+=pv[j+1]*dt;pp[j+2]+=pv[j+2]*dt;const f=pl_[k]/pm_[k];pc[j]=c0[j]*f;pc[j+1]=c0[j+1]*f;pc[j+2]=c0[j+2]*f}
   pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true};
  // ---------- tow cables, pulled tight to the cockpit ----------
- for(const s of[-1,1])for(const dy of[0,.5]){const A=new THREE.Vector3(s*(EXo-.5),-1.05+dy*.6,1.0),B=new THREE.Vector3(s*.75,.15+dy*.5,-4.7),d=B.clone().sub(A);
+ for(const s of[-1,1])for(const dy of[0,.5]){const A=new THREE.Vector3(s*(EXo-.5),-1.05+dy*.6,1.0),B=new THREE.Vector3(s*1.25,.25+dy*.45,CABZ-.35),d=B.clone().sub(A);
   const c=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,d.length(),8),rubber);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());c.castShadow=true;pod.add(c);
   for(const p of[A,B]){const k=new THREE.Mesh(new THREE.SphereGeometry(.11,10,8),gun);k.position.copy(p);pod.add(k)}}
- // ---------- cockpit: a sleek tub with a windscreen and the pilot ----------
- const side=new THREE.Shape();side.moveTo(-4.0,-.45);side.bezierCurveTo(-4.6,.1,-5.6,.9,-6.6,1.0);side.lineTo(-8.5,1.0);side.bezierCurveTo(-9.1,.9,-9.2,.2,-9.0,-.4);side.bezierCurveTo(-8.0,-.8,-5.0,-.85,-4.0,-.45);
- const tub=new THREE.ExtrudeGeometry(side,{depth:2.2,bevelEnabled:true,bevelThickness:.22,bevelSize:.18,bevelSegments:5,curveSegments:24});tub.translate(0,0,-1.1);tub.rotateY(-Math.PI/2);
- add(tub,paint1);add(new THREE.BoxGeometry(2.66,.16,4.4),paint2,null,0,.55,-6.6);add(new THREE.BoxGeometry(2.7,.05,4.5),dark,null,0,.66,-6.6);
- add(new THREE.BoxGeometry(1.9,.1,2.6),dark,null,0,.98,-7.4);
- add(new THREE.BoxGeometry(2.62,.14,.16),chrome,null,0,1.12,-6.15);
- const ws=new THREE.SphereGeometry(1.25,32,16,0,Math.PI,0,Math.PI/2);ws.rotateY(-Math.PI/2);ws.scale(1,.7,1.2);add(ws,glass,null,0,1.02,-6.1);
- // nose details: intake scoops and headlights
- for(const s of[-1,1]){add(new THREE.BoxGeometry(.5,.32,1.2),gun,null,s*1.0,.1,-4.6,0,s*.25,0);add(new THREE.CircleGeometry(.13,16),glow(0xfff4c8),null,s*.6,.15,-4.02,0,Math.PI,0)}
- add(new THREE.BoxGeometry(2.4,.25,.25),paint2,null,0,-.25,-4.1);
- // tail: lights, antenna and a little stabiliser
- for(const s of[-1,1])add(new THREE.BoxGeometry(.4,.14,.06),glow(0xff2a2a),null,s*.8,.5,-9.33);
- add(new THREE.CylinderGeometry(.02,.03,1.6,6),chrome,null,.8,1.9,-8.6,-.25);add(new THREE.SphereGeometry(.06,8,6),glow(0xff4a4a),null,.8,2.65,-8.8);
- // pilot: suit, shoulders, helmet with a visor, arms on the control levers
+ // ---------- cockpit: a wide bobsled with a rounded nose cowl and an open seat well ----------
+ const cab=new THREE.Group();cab.position.z=CABZ;pod.add(cab);
+ const CL=6.4,CW=1.75,BOT=.55,RIM=.62; // length, half-width, depth below the waist, rim height above it
+ const cabTex=canvasTex(1024,256,(g,w,hh)=>{g.fillStyle=base;g.fillRect(0,0,w,hh);
+   g.fillStyle=stripe;g.fillRect(0,hh*.44,w,hh*.12);g.fillStyle='rgba(20,14,10,.85)';g.fillRect(0,hh*.435,w,3);g.fillRect(0,hh*.56,w,3);
+   g.fillStyle='rgba(20,14,10,.8)';g.fillRect(0,hh*.08,w,4);g.fillRect(0,hh*.9,w,4);
+   for(const u of[.2,.62]){g.fillStyle='#f4efe6';g.beginPath();g.arc(w*u,hh*.25,28,0,TAU);g.fill();g.strokeStyle='#141010';g.lineWidth=4;g.stroke();g.fillStyle='#141010';g.font='bold 34px Arial Black,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(num,w*u,hh*.26)}
+   for(let i=0;i<300;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.15)':'rgba(30,18,10,.22)';g.fillRect(Math.random()*w,Math.random()*hh,1+Math.random()*4,1)}});
+ cabTex.wrapS=cabTex.wrapT=THREE.ClampToEdgeWrapping;
+ const cabPaint=M({map:cabTex,metalness:.35,roughness:.38}),liner=M({color:0x1c1820,metalness:.2,roughness:.8});
+ // width along the length: round at the nose, widest in the middle, a little narrower at the tail
+ const wAt=u=>CW*(u<.28?Math.sqrt(1-Math.pow(1-u/.28,2)):1-.12*Math.pow((u-.28)/.72,2)),bAt=u=>BOT*(u<.2?.4+.6*Math.sqrt(u/.2):1);
+ const shell=(section,NU,NV,mat,side)=>{const pos=[],uv=[],ix=[];for(let i=0;i<=NU;i++){const u=i/NU;for(let j=0;j<=NV;j++){const v=j/NV,[x,y]=section(u,v);pos.push(x,y,-u*CL);uv.push(u,v)}}
+   for(let i=0;i<NU;i++)for(let j=0;j<NV;j++){const a=i*(NV+1)+j,b=a+NV+1;ix.push(a,b,a+1,a+1,b,b+1)}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+   const m=new THREE.Mesh(g,mat);m.material.side=side;m.castShadow=true;m.receiveShadow=true;cab.add(m);return m};
+ // the tub: up the left side to the rim, round under the belly, up to the right rim
+ const tubSec=(u,v)=>{const w=wAt(u)+.001,b=bAt(u),rim=RIM*(u<.05?u/.05:1);const s=v*2-1,a=Math.PI+v*Math.PI;
+   if(v<.12)return[-w,rim*(1-v/.12)];if(v>.88)return[w,rim*((v-.88)/.12)];const t=(v-.12)/.76,aa=Math.PI+t*Math.PI;return[Math.cos(aa)*w*-1*-1,Math.sin(aa)*b]};
+ shell((u,v)=>{const p=tubSec(u,v);return[p[0],p[1]]},48,40,cabPaint,THREE.FrontSide);
+ shell((u,v)=>{const p=tubSec(u,v);return[p[0]*.93,p[1]*.9+.04]},48,40,liner,THREE.BackSide);
+ // nose cowl: a rounded dome over the front that sweeps down into the open seat well
+ const CU=.42;shell((u,v)=>{const uu=u*CU,w=wAt(uu)+.001,hc=RIM+.75*Math.sin(Math.PI*Math.min(1,uu/CU*.9+.05))*(1-Math.pow(uu/CU,6)*.6),a=v*Math.PI;return[Math.cos(a)*w,RIM+Math.sin(a)*(hc-RIM)*(uu<.02?uu/.02:1)]},28,32,cabPaint,THREE.DoubleSide).geometry.scale(1,1,CU);
+ // padded rim along both sides and around the back, a chrome edge where the cowl ends
+ for(const s of[-1,1]){const pts=[];for(let i=0;i<=24;i++){const u=CU+(1-CU)*i/24;pts.push(new THREE.Vector3(s*wAt(u),RIM,-u*CL))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.12,10),rubber,cab)}
+ {const pts=[];for(let i=0;i<=20;i++){const a=i/20*Math.PI;pts.push(new THREE.Vector3(Math.cos(a)*(wAt(1)),RIM,-CL))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.12,10),rubber,cab)}
+ {const cu=CU*CL,w=wAt(CU),pts=[];for(let i=0;i<=24;i++){const a=i/24*Math.PI;pts.push(new THREE.Vector3(Math.cos(a)*w,RIM+Math.sin(a)*.2,-cu))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.07,8),chrome,cab)}
+ // windscreen above the cowl's back edge
+ const wsG=new THREE.SphereGeometry(1,40,16,0,Math.PI,0,Math.PI/2);wsG.rotateY(-Math.PI/2);wsG.scale(wAt(CU)*.82,.55,.9);const wsm=add(wsG,glass,cab,0,RIM+.12,-CU*CL+.2);
+ // side air scoops, a rear bumper with tail lights, and glowing hover pads underneath
+ for(const s of[-1,1]){add(new THREE.BoxGeometry(.25,.35,1.4),gun,cab,s*(wAt(.6)+.05),.15,-.6*CL,0,0,0);add(new THREE.BoxGeometry(.06,.24,1.2),grille,cab,s*(wAt(.6)+.18),.15,-.6*CL);
+  add(new THREE.BoxGeometry(.5,.14,.08),glow(0xff2a2a),cab,s*1.05,.32,-CL-.02);add(new THREE.CircleGeometry(.13,16),glow(0xfff4c8),cab,s*.75,.38,-.05,0,0,0).rotation.y=Math.PI;
+  for(const z of[.3,.75]){const pad=add(new THREE.CylinderGeometry(.42,.48,.12,24),gun,cab,s*1.0,-BOT-.02,-z*CL);add(new THREE.CircleGeometry(.36,24),glow(0x6fd8ff),cab,s*1.0,-BOT-.09,-z*CL,Math.PI/2)}}
+ add(new THREE.BoxGeometry(2.9,.22,.32),gun,cab,0,.05,-CL-.05);
+ add(new THREE.CylinderGeometry(.02,.03,1.5,6),chrome,cab,1.2,1.3,-CL+.4,-.25);add(new THREE.SphereGeometry(.06,8,6),glow(0xff4a4a),cab,1.2,2.0,-CL+.2);
+ // seat and control levers
+ add(new THREE.BoxGeometry(1.5,.18,1.3),liner,cab,0,-.05,-4.3);add(new THREE.BoxGeometry(1.5,1.1,.22),liner,cab,0,.45,-4.95,-.15);
+ for(const s of[-1,1]){add(new THREE.CylinderGeometry(.05,.05,.8,8),chrome,cab,s*.55,.45,-3.25,.35);add(new THREE.SphereGeometry(.09,10,8),M({color:0x111111,roughness:.6}),cab,s*.55,.83,-3.1)}
+ // pilot sitting low in the well: suit, helmet with a visor, arms on the levers
  const suit=M({color:0x2a3550,metalness:.1,roughness:.7}),helm=M({color:0xf2f0ea,metalness:.2,roughness:.25}),visor=M({color:0x111522,metalness:.9,roughness:.05});
- add(new THREE.CylinderGeometry(.42,.5,1.0,20),suit,null,0,1.35,-7.1);
- add(new THREE.SphereGeometry(.5,20,12,0,TAU,0,Math.PI/2),suit,null,0,1.8,-7.1);
- add(new THREE.SphereGeometry(.42,32,24),helm,null,0,2.3,-7.05);
- const vz=new THREE.SphereGeometry(.43,32,16,-Math.PI*.42,Math.PI*.84,Math.PI*.32,Math.PI*.3);add(vz,visor,null,0,2.3,-7.05);
- add(new THREE.TorusGeometry(.42,.05,8,32,Math.PI),paint2,null,0,2.3,-7.05,0,Math.PI/2,0);
- for(const s of[-1,1]){const arm=new THREE.CatmullRomCurve3([new THREE.Vector3(s*.45,1.75,-7.0),new THREE.Vector3(s*.62,1.35,-6.6),new THREE.Vector3(s*.5,1.25,-6.05)]);add(new THREE.TubeGeometry(arm,16,.13,10),suit);
-  add(new THREE.SphereGeometry(.14,12,8),M({color:0x3a2a22,roughness:.8}),null,s*.5,1.25,-6.0);
-  add(new THREE.CylinderGeometry(.05,.05,.7,8),chrome,null,s*.5,1.05,-5.95,.3);add(new THREE.BoxGeometry(.3,.12,.5),gun,null,s*.5,.72,-5.85)}
+ add(new THREE.CylinderGeometry(.42,.5,.95,20),suit,cab,0,.5,-4.25);add(new THREE.SphereGeometry(.5,20,12,0,TAU,0,Math.PI/2),suit,cab,0,.95,-4.25);
+ add(new THREE.SphereGeometry(.42,32,24),helm,cab,0,1.45,-4.15);
+ add(new THREE.SphereGeometry(.43,32,16,-Math.PI*.42,Math.PI*.84,Math.PI*.32,Math.PI*.3),visor,cab,0,1.45,-4.15);
+ add(new THREE.TorusGeometry(.42,.05,8,32,Math.PI),paint2,cab,0,1.45,-4.15,0,Math.PI/2,0);
+ for(const s of[-1,1]){const arm=new THREE.CatmullRomCurve3([new THREE.Vector3(s*.45,.95,-4.15),new THREE.Vector3(s*.62,.7,-3.7),new THREE.Vector3(s*.55,.82,-3.15)]);add(new THREE.TubeGeometry(arm,16,.13,10),suit,cab);
+  add(new THREE.SphereGeometry(.14,12,8),M({color:0x3a2a22,roughness:.8}),cab,s*.55,.84,-3.1)}
  return {pod,anim}}
 
 // ---------- showroom ----------
 let colors=['#e8731f','#ffc93c'],hi=null,lo=null,mode='new',spin=true,yaw=.8,pitch=.28,dist=34,t=0;
 function build(){if(hi)scene.remove(hi.pod);hi=buildHiPod({env,base:colors[0],stripe:colors[1],num:'7'});scene.add(hi.pod);
  if(!lo){lo=buildPod({col:0xff8a1f,col2:0xffd23f,eng:'round'});lo.scale.setScalar(1);scene.add(lo)}layout()}
-function layout(){hi.pod.visible=mode!=='old';lo.visible=mode!=='new';hi.pod.position.set(mode==='both'?-7.5:0,0,1.5);lo.position.set(mode==='both'?7.5:0,0,0);dist=mode==='both'?52:34;
+function layout(){hi.pod.visible=mode!=='old';lo.visible=mode!=='new';hi.pod.position.set(mode==='both'?-7.5:0,0,3.2);lo.position.set(mode==='both'?7.5:0,0,0);dist=mode==='both'?52:34;
  for(const [id,m] of[['bNew','new'],['bOld','old'],['bBoth','both']])document.getElementById(id).classList.toggle('on',mode===m)}
 for(const [id,m] of[['bNew','new'],['bOld','old'],['bBoth','both']])document.getElementById(id).onclick=()=>{mode=m;layout()};
 document.getElementById('bSpin').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin)};
