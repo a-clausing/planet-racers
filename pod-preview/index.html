@@ -276,30 +276,29 @@ function buildJet(o={}){
  const gloss=(map,col)=>new THREE.MeshPhysicalMaterial({map,color:col==null?0xffffff:col,metalness:.05,roughness:.38,clearcoat:.8,clearcoatRoughness:.1,envMap:env,envMapIntensity:.55,side:THREE.DoubleSide});
  const M=p=>new THREE.MeshStandardMaterial(Object.assign({envMap:env},p));
  const lin=c=>new THREE.Color(c).convertSRGBToLinear();
- const graphite=new THREE.MeshPhysicalMaterial({color:0x2b2c31,metalness:.35,roughness:.5,clearcoat:.5,clearcoatRoughness:.25,envMap:env,envMapIntensity:.6,side:THREE.DoubleSide});
- const graphite2=new THREE.MeshPhysicalMaterial({color:0x1c1d21,metalness:.2,roughness:.55,clearcoat:.5,envMap:env,envMapIntensity:.6,side:THREE.DoubleSide});
+ const graphite=new THREE.MeshPhysicalMaterial({color:0x141518,metalness:.1,roughness:.6,clearcoat:.25,clearcoatRoughness:.35,envMap:env,envMapIntensity:.15,side:THREE.DoubleSide});
+ const graphite2=new THREE.MeshPhysicalMaterial({color:0x1b1c20,metalness:.1,roughness:.55,clearcoat:.25,envMap:env,envMapIntensity:.15,side:THREE.DoubleSide});
  const brushed=M({color:0x8c9098,metalness:1,roughness:.32}),chrome=M({color:0xdfe3ea,metalness:1,roughness:.12}),dark=M({color:0x0b0a0e,metalness:.3,roughness:.7,side:THREE.DoubleSide}),gun=M({color:0x2f3137,metalness:.85,roughness:.38});
  const paint=gloss(null,lin(base));
  const glass=new THREE.MeshPhysicalMaterial({color:0x050608,metalness:.3,roughness:.05,clearcoat:1,clearcoatRoughness:.02,envMap:env,envMapIntensity:.8}); // dark tint: you can't see in
  const glow=(c,op=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
  const add=(g,m,parent,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const me=new THREE.Mesh(g,m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);me.castShadow=true;me.receiveShadow=true;(parent||jet).add(me);return me};
  // ---------- shape of the wedge ----------
- const NOSE=7.2,TAIL=-6.6,L=NOSE-TAIL;
- const W=z=>2.25*Math.pow(Math.min(1,(NOSE-z)/(L*.93)),.92);           // half-width
- const TOP=z=>Math.min(1.2,.05+1.15*Math.pow(Math.max(0,(NOSE-z)/7.8),1.0)); // deck height on the centre line
- const BOT=z=>-.42+.34*Math.max(0,1-(NOSE-z)/2.6);                      // flat belly that lifts into the nose
+ const NOSE=7.6,TAIL=-6.4,L=NOSE-TAIL;
+ const W=z=>{const f=(NOSE-z)/L;return f<.72?2.3*Math.pow(f/.72,.95):2.3-.45*Math.pow((f-.72)/.28,1.4)}; // arrowhead: widest about 2/3 back
+ const TOP=z=>{const f=Math.max(0,(NOSE-z)/8.4);let t=.08+.95*Math.min(1,f);if(z<-2.4)t+=.45*Math.min(1,(-2.4-z)/2.2);return t}; // rises to the canopy, then up to the engines // deck height on the centre line
+ const BOT=z=>-.5+.38*Math.max(0,1-(NOSE-z)/2.2);                      // flat belly that lifts into the nose
  // right-half section, from belly centre round to deck centre
- const sec=z=>{const w=W(z),t=TOP(z),b=BOT(z),hip=.38*Math.min(1,Math.max(0,(-2.2-z)/2.2));const lh=Math.min(.62,.1+.52*Math.min(1,(NOSE-z)/5));return[[0,b],[w*.93,b],[w,b+lh],[w*.88,b+lh+.12],[w*.78,t*.9+hip*.7],[0,t]]};
+ const sec=z=>{const w=W(z),t=TOP(z),b=BOT(z),lh=Math.min(.8,.1+.7*Math.min(1,(NOSE-z)/5));return[[0,b],[w,b],[w*.93,b+lh],[w*.7,b+lh+.22],[w*.46,t*.84],[0,t]]};
  // ---------- paint ----------
  const deckTex=canvasTex(512,1024,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
    // u: 0 = centre line, 1 = shoulder; v: 0 = tail, 1 = nose (canvas top = nose)
-   g.fillStyle=stripe;for(const [u0,u1] of[[0,.14],[.36,.56]]){g.fillRect(w*u0,0,w*(u1-u0),h*.55)} // three wide stripes: one down the middle, one either side
+   g.fillStyle=stripe;for(const [u0,u1] of[[0,.1],[.32,.46]]){g.beginPath();g.moveTo(w*u0,0);g.lineTo(w*u1,0);g.lineTo(w*u1,h*.5);g.lineTo(w*u0,h*.5);g.fill()} // three stripes that converge on the nose
    g.strokeStyle='rgba(30,14,6,.35)';g.lineWidth=2;for(const v of[.58,.8]){g.beginPath();g.moveTo(0,h*v);g.lineTo(w,h*v);g.stroke()}
    for(let i=0;i<300;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.1)':'rgba(40,16,6,.15)';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1)}});
  const upTex=canvasTex(256,1024,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
    // u: 0 = chine (bottom of the panel), 1 = shoulder; dark angled strake along the front
-   g.fillStyle='#2b2c31';g.beginPath();g.moveTo(0,0);g.lineTo(w*.8,0);g.lineTo(w*.25,h*.42);g.lineTo(0,h*.5);g.fill();
-   g.fillStyle='#3a3b41';g.beginPath();g.moveTo(0,h*.62);g.lineTo(w*.18,h*.62);g.lineTo(w*.1,h);g.lineTo(0,h);g.fill();
+   
    g.strokeStyle='rgba(30,14,6,.35)';g.lineWidth=2;g.beginPath();g.moveTo(0,h*.58);g.lineTo(w,h*.58);g.stroke();
    for(let i=0;i<200;i++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.1)':'rgba(40,16,6,.15)';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1)}});
  for(const t of[deckTex,upTex])t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;
@@ -315,7 +314,7 @@ function buildJet(o={}){
  // point on the hull: facet k, fraction t across it, at length z, pushed out a little
  const onHull=(k,t,z,sx,out=0)=>{const S=sec(z),a=S[k],b=S[k+1],x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,nx=(b[1]-a[1]),ny=-(b[0]-a[0]),nl=Math.hypot(nx,ny)||1;return new THREE.Vector3((x+nx/nl*out)*sx,y+ny/nl*out,z)};
  // ---------- the long six-sided intake on each lower side ----------
- for(const sx of[1,-1]){const outline=[[2.4,.5],[1.6,.88],[-3.5,.88],[-4.3,.5],[-3.5,.14],[1.6,.14]];
+ for(const sx of[1,-1]){const outline=[[1.4,.5],[.7,.84],[-3.2,.84],[-3.9,.5],[-3.2,.18],[.7,.18]];
   const pts2=outline.map(([z,t])=>new THREE.Vector2(z,t)),tris=THREE.ShapeUtils.triangulateShape(pts2,[]);
   const pos=[];for(const tr of tris)for(const k of(sx>0?tr:[tr[0],tr[2],tr[1]])){const p=onHull(1,outline[k][1],outline[k][0],sx,-.12);pos.push(p.x,p.y,p.z)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.computeVertexNormals();add(g,dark);
@@ -331,36 +330,38 @@ function buildJet(o={}){
   const m=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),140,.035,6),glow(0xff7a14),null);m.castShadow=false;anim.glows.push(m);
   const m2=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),140,.12,6),glow(0xff6a10,.3),null);m2.castShadow=false;anim.glows2=(anim.glows2||[]).concat(m2)}
  const gTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,140,40,.9)');gr.addColorStop(1,'rgba(255,90,10,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
- const pool=new THREE.Mesh(new THREE.PlaneGeometry(6.5,15),new THREE.MeshBasicMaterial({map:gTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5}));pool.rotation.x=-Math.PI/2;pool.position.set(0,-2.05,-.8);jet.add(pool);anim.pool=pool;
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(6.5,15),new THREE.MeshBasicMaterial({map:gTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.5}));pool.rotation.x=-Math.PI/2;pool.position.set(0,-2.05,-.3);jet.add(pool);anim.pool=pool;
  for(const z of[2.5,-3.5]){const l=new THREE.PointLight(0xff7a20,1.3,6,2);l.position.set(0,-1.1,z);jet.add(l);anim.lights.push(l)}
  // ---------- canopy: a big bubble with a black surround that sweeps back ----------
- const cz=-.9,cy=TOP(cz)-.04,CW=.9,CLn=2.0;
+ const cz=-.6,cy=TOP(cz)-.04,CW=.92,CLn=1.95;
  add(new THREE.CylinderGeometry(1,1,.1,48),dark,null,0,cy-.01,cz).scale.set(CW+.18,1,CLn+.22);
  {const s=new THREE.Shape();s.moveTo(-1.05,0);s.bezierCurveTo(-1.0,-.9,-.5,-2.6,0,-3.3);s.bezierCurveTo(.5,-2.6,1.0,-.9,1.05,0);s.lineTo(-1.05,0);
-  const g=new THREE.ExtrudeGeometry(s,{depth:.08,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:3});g.rotateX(Math.PI/2);add(g,dark,null,0,TOP(cz-2)+.06,cz-1.6)}
- const cg=new THREE.SphereGeometry(1,48,24,0,TAU,0,Math.PI/2);cg.scale(CW,.88,CLn);const cm=add(cg,glass,null,0,cy+.03,cz);
+  const g=new THREE.ExtrudeGeometry(s,{depth:.08,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:3});g.rotateX(Math.PI/2);g.scale(.8,1,.7);add(g,dark,null,0,TOP(cz-2)+.05,cz-1.7)}
+ const cg=new THREE.SphereGeometry(1,48,24,0,TAU,0,Math.PI/2);cg.scale(CW,.82,CLn);const cm=add(cg,glass,null,0,cy+.03,cz);
  {const pts=[];for(let i=0;i<=64;i++){const a=i/64*TAU;pts.push(new THREE.Vector3(Math.sin(a)*(CW+.02),cy+.04,cz+Math.cos(a)*(CLn+.02)))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),96,.06,8,true),dark)}
  add(new THREE.TorusGeometry(1,.035,6,48,Math.PI),dark,null,0,cy+.04,cz+.7,0,Math.PI/2,0).scale.set(1,.85,CW*.98);
  // ---------- twin jets at the rear corners ----------
- for(const sx of[1,-1]){const ex=sx*1.55,ey=1.02,eng=new THREE.Group();eng.position.set(ex,ey,0);jet.add(eng);
-  const prof=[[.48,-7.35],[.7,-7.2],[.76,-6.8],[.78,-5.6],[.74,-4.6],[.55,-3.9],[.25,-3.6]].map(([r,z])=>new THREE.Vector2(r,-z));
+ for(const sx of[1,-1]){const ex=sx*.7,ey=.7,eng=new THREE.Group();eng.position.set(ex,ey,0);jet.add(eng);
+  const prof=[[.46,-8.1],[.6,-7.98],[.66,-7.6],[.66,-5.2],[.5,-4.7]].map(([r,z])=>new THREE.Vector2(r,-z));
   const ng=new THREE.LatheGeometry(prof,48);ng.rotateX(Math.PI/2);ng.scale(1,1,1);const nm=add(ng,graphite2,eng);nm.scale.z=-1;
-  add(new THREE.CylinderGeometry(.79,.79,.4,48,1,true).rotateX(Math.PI/2),paint,eng,0,0,-6.35);
-  for(const z of[-5.2,-5.75,-6.95])add(new THREE.TorusGeometry(.775,.03,8,48),dark,eng,0,0,z);
+  add(new THREE.CylinderGeometry(.67,.67,.3,48,1,true).rotateX(Math.PI/2),paint,eng,0,0,-7.15);
+  for(const z of[-6.75,-7.5])add(new THREE.TorusGeometry(.665,.03,8,48),dark,eng,0,0,z);
   // glowing rim and a spinning turbine inside
-  const rg=add(new THREE.TorusGeometry(.62,.08,12,48),glow(0xffa040),eng,0,0,-7.33);rg.castShadow=false;anim.glows.push(rg);
-  add(new THREE.CylinderGeometry(.6,.6,.6,40,1,true).rotateX(Math.PI/2),M({color:0x0a090c,metalness:.5,roughness:.7,side:THREE.BackSide}),eng,0,0,-7.05);
-  const fan=new THREE.Group();fan.position.z=-6.9;eng.add(fan);anim.fans.push(fan);
-  for(let k=0;k<16;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.22),brushed);b.position.set(Math.sin(k/16*TAU)*.32,Math.cos(k/16*TAU)*.32,0);b.rotation.set(0,.55,-k/16*TAU);fan.add(b)}
+  const rg=add(new THREE.TorusGeometry(.54,.07,12,48),glow(0xffa040),eng,0,0,-8.08);rg.castShadow=false;anim.glows.push(rg);
+  add(new THREE.CylinderGeometry(.5,.5,.6,40,1,true).rotateX(Math.PI/2),M({color:0x0a090c,metalness:.5,roughness:.7,side:THREE.BackSide}),eng,0,0,-7.8);
+  const fan=new THREE.Group();fan.position.z=-7.65;eng.add(fan);anim.fans.push(fan);
+  for(let k=0;k<16;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(.05,.5,.22),brushed);b.position.set(Math.sin(k/16*TAU)*.27,Math.cos(k/16*TAU)*.27,0);b.rotation.set(0,.55,-k/16*TAU);fan.add(b)}
   add(new THREE.ConeGeometry(.18,.4,24).rotateX(-Math.PI/2),chrome,fan,0,0,-.15);
-  add(new THREE.CircleGeometry(.55,32),glow(0xff9a40,.8),eng,0,0,-6.8,0,Math.PI,0);
-  for(const [r1,r2,L_,core] of[[.55,.2,3.4,0],[.36,.04,2.1,1]]){const g=new THREE.CylinderGeometry(r1,r2,L_,32,20,true);g.translate(0,-L_/2,0);g.rotateX(Math.PI/2);const f=new THREE.Mesh(g,flameMat(core));f.position.z=-7.4;f.renderOrder=5;eng.add(f);anim.flames.push(f)}
-  anim.nozzles.push([ex,ey,-7.5]);
-  const pl=new THREE.PointLight(0xff8a3a,1.6,9,2);pl.position.set(0,0,-8.3);eng.add(pl);anim.lights.push(pl);
+  add(new THREE.CircleGeometry(.46,32),glow(0xff9a40,.8),eng,0,0,-7.55,0,Math.PI,0);
+  for(const [r1,r2,L_,core] of[[.48,.18,3.2,0],[.3,.04,2,1]]){const g=new THREE.CylinderGeometry(r1,r2,L_,32,20,true);g.translate(0,-L_/2,0);g.rotateX(Math.PI/2);const f=new THREE.Mesh(g,flameMat(core));f.position.z=-8.15;f.renderOrder=5;eng.add(f);anim.flames.push(f)}
+  anim.nozzles.push([ex,ey,-8.2]);
+  const pl=new THREE.PointLight(0xff8a3a,1.6,9,2);pl.position.set(0,0,-9);eng.add(pl);anim.lights.push(pl);
   // swept blade fin on top, leaning back and a little outward
-  const fin=new THREE.Shape();fin.moveTo(0,0);fin.lineTo(-1.0,0);fin.lineTo(-2.5,1.75);fin.lineTo(-1.75,1.85);fin.lineTo(0,0);
+  const fin=new THREE.Shape();fin.moveTo(0,0);fin.lineTo(-1.5,0);fin.lineTo(-2.7,1.3);fin.lineTo(-1.85,1.35);fin.lineTo(0,0);
   const fg=new THREE.ExtrudeGeometry(fin,{depth:.08,bevelEnabled:true,bevelThickness:.035,bevelSize:.035,bevelSegments:3});fg.translate(0,0,-.04);fg.rotateY(-Math.PI/2);
-  add(fg,paint,eng,sx*.12,.68,-4.9,0,0,sx*-.25)}
+  add(fg,paint,null,sx*.98,TOP(-4.1)-.15,-4.1,0,0,sx*-.12)}
+ for(const sx of[1,-1])for(let k=0;k<4;k++){const z=2.0-k*.32,p=onHull(3,.75,z,sx,.01);add(new THREE.BoxGeometry(.5,.025,.14),dark,null,p.x-sx*.15,p.y+.02,z,-.2,0,sx*-.55)}
+ {const S=sec(TAIL+.02),a=new THREE.Vector3(S[1][0]+.03,S[1][1],TAIL+.02),b=new THREE.Vector3(-S[1][0]-.03,S[1][1],TAIL+.02);const m=add(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),20,.035,6),glow(0xff7a14),null);m.castShadow=false;anim.glows.push(m)}
  // nose tip
  add(new THREE.ConeGeometry(.05,.5,12).rotateX(Math.PI/2),graphite,null,0,TOP(NOSE)-.02,NOSE+.2);
  anim.update=(dt,t)=>{anim.fans.forEach(f=>f.rotation.z+=dt*26);
