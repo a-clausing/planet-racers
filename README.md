@@ -36,7 +36,7 @@ Phones connect directly to each other using [PeerJS](https://peerjs.com/) (its f
 A separate, retro take on the game lives in [`retro/index.html`](retro/index.html) and plays at **https://a-clausing.github.io/planet-racers/retro/**. It's a single self-contained file in the style of a 1999 console racer:
 
 - Drawn at about 240 lines tall and scaled up with chunky pixels, low-poly worlds, heavy fog and a pixel font.
-- Twin-engine pods linked by a glowing energy beam, top speeds around 600 mph, 3 laps against 7 rivals.
+- Jet racers with twin rear jets and a glowing hover edge, top speeds around 600 mph, 3 laps against 7 rivals.
 - Controls: slide anywhere on the left half to steer (gas is always on). On the right, BRAKE (hold while steering to power-slide) and BLASTER (tap or hold to fire left and right blasters in turn). Coming out of a power-slide fires an automatic boost: longer, smoother slides give bigger boosts.
 - Blaster hits chip engine health and nudge rivals a little; some rivals shoot back. Hold the wrench button to repair.
 - Wide open courses with no painted road, stripes or marker flags: canyon walls, sand and snow banks, sandbars through the sea and a rock ridge over lava show the way. Easy steering with a gentle assist that lines the pod up with the course when you let go.
