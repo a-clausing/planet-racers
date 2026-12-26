@@ -31,7 +31,7 @@ input{font-family:var(--px)}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;inset:0;pointer-events:none}
-body.menu #hud{display:none}
+body.menu #hud,body.menu #bfx{display:none}
 #tl{position:absolute;left:max(10px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 #pos{font-size:34px;line-height:1;color:var(--gold)}
 #pos sup{font-size:14px;vertical-align:top;margin-left:2px}
@@ -219,6 +219,24 @@ td:first-child{font-family:var(--disp);font-weight:700;font-style:italic}
 td,th{padding:5px 14px}table{font-size:15px}
 #pilots .btn{padding:11px 24px;min-width:140px;font-size:13px}
 .pb{background:rgba(6,10,22,.42);text-shadow:0 0 8px rgba(255,255,255,.35)}
+#msg{top:calc(max(10px,env(safe-area-inset-top)) + 90px)}
+/* garage: colours live in a glass column on the right so the racer stays in clear view */
+#pColors{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 8px);flex-direction:column;gap:8px;padding:10px 12px;margin:0;
+ background:linear-gradient(180deg,rgba(18,26,46,.78),rgba(6,9,20,.82));border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+#pColors .crow{flex-direction:column;align-items:flex-start;gap:4px}#pColors .crow span{width:auto;text-align:left;font-size:9px;color:var(--cy)}
+#pColors .sws{display:grid;grid-template-columns:repeat(6,22px);gap:4px}#pColors .sws .sw{width:22px;height:22px}
+#pilots .top{max-width:calc(100% - 200px);margin-right:190px}
+#dragHint{font-family:var(--disp);font-size:10px;letter-spacing:.3em;color:rgba(56,232,255,.75);margin-top:6px}
+#pTint .sw{background-image:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%)!important}
+#pilots{touch-action:none}
+/* speed readout + boost glow */
+#spd{position:absolute;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 44px);transform:translateX(-50%);text-align:center;pointer-events:none}
+#spdN{font-family:var(--disp);font-weight:900;font-style:italic;font-size:24px;line-height:1;color:#fff;text-shadow:0 0 14px rgba(255,122,26,.55),0 2px 4px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+#spdN small{font-size:11px;letter-spacing:.2em;margin-left:4px;color:var(--cy);font-style:normal}
+#spdB{width:120px;height:4px;margin:5px auto 0;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}#spdB i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a2e,#ff5a12);border-radius:2px}
+#spd.b #spdB i{background:linear-gradient(90deg,#38e8ff,#bff6ff)}#spd.b #spdN{text-shadow:0 0 18px rgba(56,232,255,.9),0 2px 4px rgba(0,0,0,.6)}
+#bfx{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 48%,transparent 52%,rgba(56,232,255,.10) 70%,rgba(130,240,255,.38) 100%);mix-blend-mode:screen}
 /* tune panel */
 .trow{font-size:13px}.trow .tt{font-size:11px;color:#9fb0cc}
 /* ---------- HUD ---------- */
@@ -259,7 +277,9 @@ td,th{padding:5px 14px}table{font-size:15px}
  <div id="big" class="sh"></div>
  <div id="warn" class="sh"></div>
  <canvas id="mini" width="118" height="118"></canvas>
+ <div id="spd"><div id="spdN">0<small>MPH</small></div><div id="spdB"><i></i></div></div>
 </div>
+<div id="bfx"></div>
 <div id="touch">
  <div id="steerZone"><svg id="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="9" fill="#fff"/><path d="M50 50 L10 46 M50 50 L90 46 M50 50 L50 92" stroke="#fff" stroke-width="9"/><rect x="45" y="2" width="10" height="12" fill="#ff8a1f"/></svg>
   <div id="hint" class="sh">Touch and slide here to steer</div></div>
@@ -285,7 +305,7 @@ td,th{padding:5px 14px}table{font-size:15px}
 <!-- PILOT SELECT -->
 <div class="scr" id="pilots" hidden>
  <div class="top"><h2>YOUR RACER</h2><div id="pName" class="sh"></div><div id="pBio" class="sh"></div>
-  <div id="pColors"><div class="crow"><span>MAIN</span><div id="pMain" class="sws"></div></div><div class="crow"><span>STRIPE</span><div id="pStripe" class="sws"></div></div></div></div>
+  <div id="pColors"><div class="crow"><span>MAIN</span><div id="pMain" class="sws"></div></div><div class="crow"><span>STRIPE</span><div id="pStripe" class="sws"></div></div><div class="crow"><span>CANOPY</span><div id="pTint" class="sws"></div></div></div><div id="dragHint">DRAG TO ROTATE</div></div>
  <div class="bottom">
   <div class="row"><button class="arrow" id="pPrev">◀</button><button class="arrow" id="pNext">▶</button></div>
   <div class="panel statg" id="pStats"></div>
@@ -415,6 +435,31 @@ class PS{constructor(n,add,size){Object.assign(this,{n,i:0,add,pos:new Float32Ar
   this.pts.geometry.attributes.position.needsUpdate=true;if(this.add||this.dirty)this.pts.geometry.attributes.color.needsUpdate=true;this.dirty=false}
  clear(){this.life.fill(0);for(let k=0;k<this.n;k++)this.pos[k*3+1]=-9999;this.pts.geometry.attributes.position.needsUpdate=true}}
 const FX=new PS(900,true,.55),DUST=new PS(700,false,.8);
+// soft, growing, fading puffs (dust trails, snow spray, boost wash) drawn as round sprites
+const PUFF_VS='attribute float aSize;attribute float aAlpha;attribute vec3 color;varying vec3 vC;varying float vA;varying float vD;uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vC=color;vA=aAlpha;vD=-mv.z;gl_PointSize=aSize*uScale/max(1.,-mv.z);gl_Position=projectionMatrix*mv;}';
+const PUFF_FS='uniform vec3 fogC;uniform float fogN;uniform float fogF;varying vec3 vC;varying float vA;varying float vD;void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,.12,d)*vA;if(a<.004)discard;float f=smoothstep(fogN,fogF,vD);gl_FragColor=vec4(mix(vC,fogC,f),a*(1.-f*.8));}';
+class Puffs{constructor(n){this.n=n;this.i=0;const A=k=>new Float32Array(n*k);Object.assign(this,{pos:A(3),vel:A(3),col:A(3),size:A(1),alpha:A(1),s0:A(1),a0:A(1),life:A(1),max:A(1),grow:A(1),rise:A(1)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(this.pos,3));g.setAttribute('color',new THREE.BufferAttribute(this.col,3));g.setAttribute('aSize',new THREE.BufferAttribute(this.size,1));g.setAttribute('aAlpha',new THREE.BufferAttribute(this.alpha,1));
+  this.mat=new THREE.ShaderMaterial({vertexShader:PUFF_VS,fragmentShader:PUFF_FS,transparent:true,depthWrite:false,uniforms:{uScale:{value:300},fogC:{value:new THREE.Color()},fogN:{value:100},fogF:{value:500}}});
+  this.pts=new THREE.Points(g,this.mat);this.pts.frustumCulled=false;this.pts.renderOrder=2;scene.add(this.pts)}
+ emit(x,y,z,vx,vy,vz,col,size,alpha,life,grow=3,rise=1.5){const k=this.i++%this.n,j=k*3;this.pos[j]=x;this.pos[j+1]=y;this.pos[j+2]=z;this.vel[j]=vx;this.vel[j+1]=vy;this.vel[j+2]=vz;tc.setHex(col);this.col[j]=tc.r;this.col[j+1]=tc.g;this.col[j+2]=tc.b;
+  this.s0[k]=size;this.a0[k]=alpha;this.life[k]=this.max[k]=life;this.grow[k]=grow;this.rise[k]=rise}
+ update(dt,cam){const p=this.pos,v=this.vel,dr=Math.exp(-dt*2.2);let any=false;for(let k=0;k<this.n;k++){if(this.life[k]<=0){if(this.alpha[k]){this.alpha[k]=0;any=true}continue}any=true;const j=k*3;this.life[k]-=dt;const t=1-Math.max(0,this.life[k])/this.max[k];
+   v[j]*=dr;v[j+2]*=dr;v[j+1]=v[j+1]*dr+this.rise[k]*dt;p[j]+=v[j]*dt;p[j+1]+=v[j+1]*dt;p[j+2]+=v[j+2]*dt;this.size[k]=this.s0[k]*(1+t*this.grow[k]);this.alpha[k]=this.a0[k]*Math.min(1,t*8)*Math.pow(1-t,1.6)}
+  if(any){const g=this.pts.geometry;g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=g.attributes.aSize.needsUpdate=g.attributes.aAlpha.needsUpdate=true}
+  const u=this.mat.uniforms;u.uScale.value=R.getDrawingBufferSize(new THREE.Vector2()).y*.5/Math.tan(cam.fov*Math.PI/360);if(scene.fog){u.fogC.value.copy(scene.fog.color);u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far}}
+ clear(){this.life.fill(0)}}
+const PUFF=new Puffs(700);
+// air motes: tiny specks hanging in the air that whip past the camera, so speed reads even on open ground
+const MOTES=(()=>{const n=150,ps=new Puffs(n);ps.pts.renderOrder=3;const seed=[];for(let k=0;k<n;k++)seed.push(Math.random());return{ps,n,init:false,
+ update(dt,cam,spd,boost,col){const P=ps.pos,f=new THREE.Vector3();cam.getWorldDirection(f);const c=cam.position,vis=clamp((spd-.35)/.45,0,1)*.55+boost*.35;tc.setHex(col);
+  for(let k=0;k<n;k++){const j=k*3;let dx=P[j]-c.x,dy=P[j+1]-c.y,dz=P[j+2]-c.z,ahead=dx*f.x+dy*f.y+dz*f.z,d2=dx*dx+dy*dy+dz*dz;
+   if(!this.init||ahead<1||d2>140*140){const dist=this.init?60+Math.random()*80:5+Math.random()*130,side=(Math.random()-.5)*90,up=(Math.random()-.3)*28,rx=-f.z,rz=f.x,rl=Math.hypot(rx,rz)||1;
+    P[j]=c.x+f.x*dist+rx/rl*side;P[j+1]=Math.max(.6,c.y+f.y*dist+up);P[j+2]=c.z+f.z*dist+rz/rl*side}
+   ps.col[j]=tc.r;ps.col[j+1]=tc.g;ps.col[j+2]=tc.b;ps.size[k]=.16+seed[k]*.18;ps.alpha[k]=vis*(.5+seed[k]*.5)*clamp(ahead/8,0,1)}
+  this.init=true;const g=ps.pts.geometry;g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=g.attributes.aSize.needsUpdate=g.attributes.aAlpha.needsUpdate=true;
+  const u=ps.mat.uniforms;u.uScale.value=R.getDrawingBufferSize(new THREE.Vector2()).y*.5/Math.tan(cam.fov*Math.PI/360);if(scene.fog){u.fogC.value.copy(scene.fog.color);u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far}},
+ hide(){ps.alpha.fill(0);ps.pts.geometry.attributes.aAlpha.needsUpdate=true;this.init=false}}})();
 function burst(x,y,z,col,n,sp,up,life=.6,add=true,g=12){const S=add?FX:DUST;for(let k=0;k<n;k++)S.emit(x,y,z,(Math.random()-.5)*sp,Math.random()*up,(Math.random()-.5)*sp,col,life*(.5+Math.random()*.7),g)}
 
 // =====================================================================
@@ -498,7 +543,7 @@ function pathIdxs(p,a,b,step=2){const out=[];if(a==null){for(let i=0;i<p.N;i+=st
 function buildTrack(key){
  WD=WORLDS[key];seed=WKEYS.indexOf(key)*97+13;
  if(world){scene.remove(world);world.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!o.material.shared){const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>x.dispose())}});worldTex.forEach(t=>t.dispose());worldTex=[]}
- world=new THREE.Group();scene.add(world);OBST=[];BOLTS=[];MOVERS=[];ICICLES=[];BOXES=[];PADS=[];FX.clear();DUST.clear();
+ world=new THREE.Group();scene.add(world);OBST=[];BOLTS=[];MOVERS=[];ICICLES=[];BOXES=[];PADS=[];FX.clear();DUST.clear();PUFF.clear();MOTES.hide();
  const deck=WD.mode==='deck',baseY=deck?WD.deckY:0;
  // air and light
  scene.fog.color.setHex(WD.fog);scene.fog.near=WD.fogN;scene.fog.far=WD.fogF;scene.background.setHex(WD.fog);cam.far=WD.fogF+40;cam.updateProjectionMatrix();
@@ -821,16 +866,17 @@ const STATN={thrust:'THRUST',top:'TOP SPEED',corner:'CORNERING',cool:'BLASTERS',
 // RACER MODELS: the cars you can own. Only the jet racer for now; more models plug in here later.
 const MODELS={arrow:{name:'ARROW',blurb:'A wedge-shaped jet racer: twin rear jets, swept fins and a glowing hover edge.',price:0,st:[6,6,6,6,6,6,6]}};
 const MKEYS=Object.keys(MODELS);
+const TINTS=[0x050608,0x16305e,0x0f5a66,0x0f4a2a,0x6b4a10,0x5a1010,0x3d1a6b,0x8a93a0];
 const PALETTE=[0xf06a12,0xc81d2f,0x1f5fd6,0x3ab0ff,0x18a058,0x9be03a,0xffd23f,0x7b3fd1,0xf15bb5,0xf2efe6,0xb8bec8,0x1e1e22];
 // RIVALS: no drivers, just racers in their own colours, each with a racing style
 const PILOTS=[
  {id:'crimson',name:'CRIMSON',pers:'aggressive',col:0xc81d2f,col2:0xf2efe6,model:'arrow',st:[7,6,5,5,6,6,5]},
  {id:'cobalt',name:'COBALT',pers:'normal',col:0x1f5fd6,col2:0xf2efe6,model:'arrow',st:[6,6,6,6,6,6,6]},
  {id:'jade',name:'JADE',pers:'cautious',col:0x18a058,col2:0x1e1e22,model:'arrow',st:[6,5,7,6,6,7,6]},
- {id:'violet',name:'VIOLET',pers:'cautious',col:0x7b3fd1,col2:0xffd23f,model:'arrow',st:[5,6,7,6,6,7,7]},
+ {id:'violet',name:'VIOLET',pers:'cautious',col:0x7b3fd1,col2:0xffd23f,col3:0x3d1a6b,model:'arrow',st:[5,6,7,6,6,7,7]},
  {id:'gold',name:'GOLD',pers:'normal',col:0xe0a81c,col2:0x1e1e22,model:'arrow',st:[6,7,6,5,5,6,5]},
- {id:'silver',name:'SILVER',pers:'aggressive',col:0xb8bec8,col2:0x2a7fff,model:'arrow',st:[7,7,5,6,6,5,5]},
- {id:'onyx',name:'ONYX',pers:'ace',col:0x1e1e22,col2:0xff6a10,model:'arrow',st:[8,8,7,6,6,7,7]}];
+ {id:'silver',name:'SILVER',pers:'aggressive',col:0xb8bec8,col2:0x2a7fff,col3:0x16305e,model:'arrow',st:[7,7,5,6,6,5,5]},
+ {id:'onyx',name:'ONYX',pers:'ace',col:0x1e1e22,col2:0xff6a10,col3:0x6b4a10,model:'arrow',st:[8,8,7,6,6,7,7]}];
 const PIL=Object.fromEntries(PILOTS.map(p=>[p.id,p]));
 // stat levels -> handling numbers
 function statsOf(lv){const [th,tp,co,cl,re,tr,ab]=lv;return{top:100+tp*4.6,acc:24+th*4.2,turn:1.45+co*.06,grip:6+tr*.7,cool:cl,rep:re,ab:ab||5,brake:60+(ab||5)*8,dmul:1.32-re*.045}}
@@ -844,7 +890,7 @@ const mx=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new 
 function tubeM(a,b){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize());return new THREE.Matrix4().compose(A.add(B).multiplyScalar(.5),q,new THREE.Vector3(1,d.length(),1))}
 const EX=2.9; // engines sit this far either side of the centre line
 function buildPod(pl,full){const g=new THREE.Group(),body=new THREE.Group();g.add(body);
- const m=buildJet({base:hex(pl.col),stripe:hex(pl.col2),num:pl.num||'7',lite:!full,game:true,env:full?SHOWENV:null});body.add(m.pod);
+ const m=buildJet({base:hex(pl.col),stripe:hex(pl.col2),glass:pl.col3,num:pl.num||'7',lite:!full,game:true,env:full?SHOWENV:null});body.add(m.pod);
  const shield=new THREE.Mesh(new THREE.SphereGeometry(9,10,8),ADD(0x4ff2ff));shield.material.opacity=.22;shield.scale.set(.6,.35,1);shield.visible=false;g.add(shield);
  g.userData={body,flames:m.anim.flames,anim:m.anim,shield,exh:m.anim.nozzles.map(n=>[n[0],n[1],n[2]])};return g}
 function setSilhouette(g,on){g.traverse(o=>{if(o.material&&o.material.color&&o.material.blending!==THREE.AdditiveBlending){if(!o.userData.c0)o.userData.c0=o.material.color.getHex();o.material.color.setHex(on?0x000000:o.userData.c0);if(o.material.vertexColors!==undefined){o.material.vertexColors=!on;o.material.needsUpdate=true}}})}
@@ -1041,6 +1087,13 @@ function racerFx(r,dt,boosting){const u=r.mesh.userData,q=r.mesh.position,h=r.me
  for(const f of u.flames){f.visible=r.dead<=0;f.scale.set(1,1,Math.max(.25,fs*(.9+Math.random()*.2)));if(f.material.uniforms)f.material.uniforms.t.value=clock}
  if(u.anim){u.anim.fans.forEach(f=>f.rotation.z+=dt*(10+Math.max(0,sp)*.2))}
  if(r.dead>0)return;const sn=Math.sin(h),cs=Math.cos(h);
+ // ground wash: dust, snow or ash kicked up behind the jet, more the faster it goes
+ {const air=r===ME?r.air:false,fr=clamp(Math.max(0,sp)/(r.S.top||150),0,1.3),near=Math.hypot(q.x-cam.position.x,q.z-cam.position.z)<260;
+  if(!air&&near&&WD.mode==='ground'&&!WD.water&&fr>.25){const wc=WD.key==='ice'?0xeef4ff:WD.key==='lava'?0x6a5a52:0xd9a468,big=boosting||r.burst>0;
+   const n=(fr-.2)*(r===ME?7:4)*(big?1.8:1)*dt*30;for(let k=0;k<n;k++){if(Math.random()>n-k)break;const side=(Math.random()-.5)*7,back=5+Math.random()*3;
+    PUFF.emit(q.x-sn*back+cs*side,.6+Math.random()*.8,q.z-cs*back-sn*side,-sn*sp*.08+cs*side*1.6,1+Math.random()*2.5,-cs*sp*.08-sn*side*1.6,wc,(WD.key==='ice'?1.6:2.2)+fr*1.6,(WD.key==='lava'?.3:WD.key==='ice'?.13:.34)*(big?1.2:1),.9+fr*.8,3.2,1.4)}}
+  // boost wash: hot shimmer puffs right behind the jets
+  if((boosting||r.burst>0)&&near&&Math.random()<.8)PUFF.emit(q.x-sn*7,q.y+.6,q.z-cs*7,-sn*20,1,-cs*20,0xffc890,1.6,.22,.35,2.5,0)}
  // short exhaust trail
  if(sp>20&&Math.random()<(r===ME?.5:.8))for(const e of u.exh){const ex=q.x+cs*e[0]+sn*e[2],ez=q.z-sn*e[0]+cs*e[2];FX.emit(ex,q.y+e[1]-1,ez,sn*sp*.55+(Math.random()-.5)*3,(Math.random()-.5)*2,cs*sp*.55+(Math.random()-.5)*3,boosting?0x8fe8ff:0xff8a2a,r===ME?.1:.16,0)}
  // smoke and fire from damaged engines, flames when overheated
@@ -1121,7 +1174,8 @@ function buildJet(o={}){
  const graphite2=LITE?new THREE.MeshLambertMaterial({color:0x26272c,side:THREE.DoubleSide}):new THREE.MeshPhysicalMaterial({color:0x1b1c20,metalness:.1,roughness:.55,clearcoat:.25,envMap:env,envMapIntensity:.15,side:THREE.DoubleSide});
  const brushed=M({color:0x8c9098,metalness:1,roughness:.32}),chrome=M({color:0xdfe3ea,metalness:1,roughness:.12}),dark=M({color:0x0b0a0e,metalness:.3,roughness:.7,side:THREE.DoubleSide}),gun=M({color:0x2f3137,metalness:.85,roughness:.38});
  const paint=gloss(null,lin(base));
- const glass=LITE?new THREE.MeshPhongMaterial({color:0x0a0e15,specular:0x8899aa,shininess:90}):new THREE.MeshPhysicalMaterial({color:0x050608,metalness:.3,roughness:.05,clearcoat:1,clearcoatRoughness:.02,envMap:env,envMapIntensity:.8}); // dark tint: you can't see in
+ const gTint=o.glass!=null?o.glass:0x050608,gMet=gTint===0x050608?.3:.6;
+ const glass=LITE?new THREE.MeshPhongMaterial({color:gTint===0x050608?0x0a0e15:gTint,specular:0x8899aa,shininess:90}):new THREE.MeshPhysicalMaterial({color:lin(gTint),metalness:gMet,roughness:.05,clearcoat:1,clearcoatRoughness:.02,envMap:env,envMapIntensity:.8}); // dark tint: you can't see in
  const glow=(c,op=1)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
  const add=(g,m,parent,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const me=new THREE.Mesh(g,m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);me.castShadow=true;me.receiveShadow=true;(parent||jet).add(me);return me};
  // ---------- shape of the wedge ----------
@@ -1346,23 +1400,33 @@ $('goHow').onclick=()=>{howUI();show('howto')};$('hBack').onclick=()=>{show('hom
 // ---------- showroom (menus) ----------
 const SHOWENV=(()=>{const pm=new THREE.PMREMGenerator(R),es=new THREE.Scene();es.background=new THREE.Color(0x0c0916);const L=(c,w,h,x,y,z,ry,rx=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);es.add(m)};L(0xbcbcbc,40,8,0,22,0,0,Math.PI/2);L(0x9c8a70,10,30,-30,6,0,Math.PI/2);L(0x5a7090,10,30,30,6,0,-Math.PI/2);return pm.fromScene(es,.04).texture})();
 const SHOW={pod:null,id:null,spin:0};
-{const floor=new THREE.Mesh(new THREE.CylinderGeometry(13,14,1,24),new THREE.MeshLambertMaterial({color:0x2a1f44,flatShading:true}));floor.position.y=-.5;showScene.add(floor);
+{const floor=new THREE.Mesh(new THREE.CylinderGeometry(13,14,1,24),new THREE.MeshLambertMaterial({color:0x2a1f44,flatShading:true}));floor.position.y=-.5;floor.material.transparent=true;SHOW.floor=floor;showScene.add(floor);
  const ring=new THREE.Mesh(new THREE.TorusGeometry(13.2,.25,4,32),new THREE.MeshBasicMaterial({color:0x4ff2ff}));ring.rotation.x=Math.PI/2;showScene.add(ring);
  const st=new THREE.BufferGeometry(),sp=[];for(let i=0;i<500;i++){const a=Math.random()*6.28,y=Math.random()*80-10,r=90+Math.random()*30;sp.push(Math.cos(a)*r,y,Math.sin(a)*r)}st.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
  showScene.add(new THREE.Points(st,new THREE.PointsMaterial({color:0xffffff,size:1.2,fog:false})));
- const grid=new THREE.GridHelper(300,40,0x5a2aa0,0x2a1450);grid.position.y=-1;showScene.add(grid)}
-const myPl=()=>({id:'me',name:SAVE.name||'YOU',pers:'player',col:CAR().col,col2:CAR().col2,model:SAVE.car,st:MODELS[SAVE.car].st});
+ const grid=new THREE.GridHelper(300,40,0x5a2aa0,0x2a1450);grid.position.y=-1;grid.material.transparent=true;SHOW.grid=grid;showScene.add(grid)}
+const myPl=()=>({id:'me',name:SAVE.name||'YOU',pers:'player',col:CAR().col,col2:CAR().col2,col3:CAR().col3,model:SAVE.car,st:MODELS[SAVE.car].st});
 function showPod(model,locked){if(SHOW.pod){showScene.remove(SHOW.pod);SHOW.pod.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
- const g=SAVE.garage[model]||{col:0xf06a12,col2:0xf2efe6};SHOW.pod=buildPod({col:g.col,col2:g.col2,model},true);SHOW.pod.position.y=1.6;SHOW.pod.userData.shield.visible=false;if(locked)setSilhouette(SHOW.pod,true);showScene.add(SHOW.pod);SHOW.id=model}
-function showroom(dt){SHOW.spin+=dt*.5;if(SHOW.pod){SHOW.pod.rotation.y=SHOW.spin;const a=SHOW.pod.userData.anim;if(a&&a.update)a.update(dt,clock);SHOW.pod.position.y=1.6+Math.sin(clock*2)*.2}
- const wide=innerWidth/innerHeight,gar=!$('pilots').hidden;showCam.position.set(0,gar?8:11,wide>1.6?(gar?34:46):(gar?42:54));showCam.lookAt(0,gar?2.6:-2.5,0)}
+ const g=SAVE.garage[model]||{col:0xf06a12,col2:0xf2efe6};SHOW.pod=buildPod({col:g.col,col2:g.col2,col3:g.col3,model},true);SHOW.pod.position.y=1.6;SHOW.pod.userData.shield.visible=false;if(locked)setSilhouette(SHOW.pod,true);showScene.add(SHOW.pod);SHOW.id=model}
+// garage: drag anywhere that isn't a button to spin the racer and tilt the view; it eases back to a slow spin when left alone
+const ORB={yaw:0,el:.16,vy:0,ve:0,drag:null,idle:9};
+(()=>{const el=$('pilots');el.addEventListener('pointerdown',e=>{if(e.target.closest('button,.panel'))return;ORB.drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};ORB.vy=ORB.ve=0;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointermove',e=>{const d=ORB.drag;if(!d||d.id!==e.pointerId)return;const now=performance.now(),dt=Math.max(1,now-d.t)/1000,dx=(e.clientX-d.x)/innerWidth*5.5,dy=(e.clientY-d.y)/innerHeight*2.6;
+  ORB.yaw+=dx;ORB.el=clamp(ORB.el+dy,-.35,1.45);ORB.vy=dx/dt*.9;ORB.ve=dy/dt*.9;ORB.lastMove=now;d.x=e.clientX;d.y=e.clientY;d.t=now;ORB.idle=0});
+ const up=e=>{if(ORB.drag&&ORB.drag.id===e.pointerId){ORB.drag=null;if(performance.now()-ORB.lastMove>80){ORB.vy=ORB.ve=0}}};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})();
+function showroom(dt){const gar=!$('pilots').hidden;
+ if(gar){ORB.idle+=dt;if(!ORB.drag){ORB.yaw+=ORB.vy*dt;ORB.el=clamp(ORB.el+ORB.ve*dt,-.35,1.45);const k=Math.exp(-dt*3.5);ORB.vy*=k;ORB.ve*=k;if(ORB.idle>4){ORB.yaw+=dt*.5*Math.min(1,(ORB.idle-4)/2);ORB.el+=(.16-ORB.el)*Math.min(1,dt*.8*Math.min(1,(ORB.idle-4)/2))}}}
+ else{ORB.yaw+=dt*.5;ORB.el=.16;ORB.vy=ORB.ve=0;ORB.idle=9}
+ SHOW.spin=ORB.yaw;if(SHOW.pod){SHOW.pod.rotation.y=SHOW.spin;const a=SHOW.pod.userData.anim;if(a&&a.update)a.update(dt,clock);SHOW.pod.position.y=1.6+Math.sin(clock*2)*.2}
+ const wide=innerWidth/innerHeight;{const o=gar?clamp((ORB.el+.02)/.16,.1,1):1;if(SHOW.floor){SHOW.floor.material.opacity=o;SHOW.floor.material.depthWrite=o>.99;SHOW.grid.material.opacity=o}}
+ if(gar){const r=wide>1.6?34.4:42.3,el=ORB.el;showCam.position.set(0,2.6+Math.sin(el)*r,Math.cos(el)*r);showCam.lookAt(0,2.6,0)}else{showCam.position.set(0,11,wide>1.6?46:54);showCam.lookAt(0,-2.5,0)}}
 showPod(SAVE.car,false);
 let pIdx=0;
 function openPilots(){pIdx=Math.max(0,MKEYS.indexOf(SAVE.car));renderPilot();show('pilots')}
 function renderPilot(){const k=MKEYS[pIdx],md=MODELS[k],owned=SAVE.owned.includes(k);showPod(k,!owned);
  $('pName').textContent=md.name;$('pBio').textContent=owned?md.blurb:`${md.blurb} Buy it at the Junkyard for $${md.price}.`;
  const g=SAVE.garage[k];$('pColors').hidden=!owned;
- if(owned){for(const [id,key] of[['pMain','col'],['pStripe','col2']]){const box=$(id);box.textContent='';for(const c of PALETTE){const b=document.createElement('button');b.className='sw'+(g[key]===c?' on':'');b.style.background=hex(c);
+ if(owned){if(g.col3==null)g.col3=TINTS[0];for(const [id,key,pal] of[['pMain','col',PALETTE],['pStripe','col2',PALETTE],['pTint','col3',TINTS]]){const box=$(id);box.textContent='';for(const c of pal){const b=document.createElement('button');b.className='sw'+(g[key]===c?' on':'');b.style.background=hex(c);
    b.onclick=()=>{g[key]=c;save();renderPilot();sfx('select')};box.append(b)}}}
  const lv=md.st.map((v,j)=>v+(owned?g.up[STATS[j]][0]-g.up[STATS[j]][1]*.4:0));$('pStats').innerHTML=STATS.map((s,j)=>{const b=md.st[j],u=Math.max(0,lv[j]-b);return `<span>${STATN[s]}</span><span class="bar"><b style="width:${b/15*100}%"></b><u style="width:${u/15*100}%"></u></span>`}).join('')+
   `<span>TOP</span><span>${Math.round(statsOf(lv).top*MPH)} MPH</span>`;
@@ -1541,15 +1605,15 @@ function updHud(dt,boosting){const m=ME;const pl=rankOf(m);
  hudT-=dt;if(hudT<=0){hudT=.1;drawMini()}}
 let lastRank=-1,passT=0,gapT=0;
 const STREAKS=Array.from({length:22},()=>({a:Math.random()*6.283,r:Math.random(),v:.6+Math.random()*.8}));
-function speedLines(boosting,dt){fx.clearRect(0,0,RW,RH);const m=ME;const k=clamp((m.s-130)/45,0,1)*.35+(boosting?.75:m.padT>0?.5:m.draftT>.5?.45:0);if(k<.05||state!=='race')return;
- const cx=RW/2,cy=RH*.45,D=Math.hypot(RW,RH)/2;fx.strokeStyle=boosting?'#bff6ff':'#ffffff';fx.lineWidth=Math.max(1,RH/240);
+function speedLines(boosting,dt){const dp=Math.min(2,devicePixelRatio||1);if(fxc.width!==Math.round(RW*dp)){fxc.width=Math.round(RW*dp);fxc.height=Math.round(RH*dp)}fx.setTransform(dp,0,0,dp,0,0);fx.clearRect(0,0,RW,RH);const m=ME,top=m.S.top*TUNE.speed;const k=clamp((m.s/top-.62)/.4,0,1)*.45+(boosting?.8:m.padT>0?.5:m.draftT>.5?.45:0);if(k<.05||state!=='race')return;
+ const cx=RW/2,cy=RH*.45,D=Math.hypot(RW,RH)/2;fx.strokeStyle=boosting?'#bff6ff':'#ffffff';fx.lineWidth=boosting?2:1.4;fx.lineCap='round';
  for(const s of STREAKS){s.r+=s.v*dt*(1.5+k*2);if(s.r>1){s.r=0;s.a=Math.random()*6.283;s.v=.6+Math.random()*.8}const r1=(.35+s.r*.65)*D,len=(.05+.18*k)*D*s.r,ca=Math.cos(s.a),sa=Math.sin(s.a);
   fx.globalAlpha=Math.min(.6,k*.6)*Math.sin(s.r*Math.PI);fx.beginPath();fx.moveTo(cx+ca*r1,cy+sa*r1);fx.lineTo(cx+ca*(r1+len),cy+sa*(r1+len));fx.stroke()}fx.globalAlpha=1}
 
 // =====================================================================
 // MAIN LOOP
 // =====================================================================
-let last=performance.now(),camYaw=0,shakeT=0,camSnap=true;const camT=new THREE.Vector3(),look=new THREE.Vector3(),lookT=new THREE.Vector3();
+let last=performance.now(),camYaw=0,shakeT=0,camSnap=true,boostK=0,rumT=0,bfxFlash=0,wasBoost=false,lastMph=-1;const _cd=new THREE.Vector3();const camT=new THREE.Vector3(),look=new THREE.Vector3(),lookT=new THREE.Vector3();
 const CAMF=[[15,5],[11,3.6]]; // [distance back, height]: FAR (default) and CLOSE
 let pfT=0,pfN=0,pfCool=0;function perfTune(raw){if(state!=='race')return;pfT+=raw;pfN++;pfCool-=raw;if(pfT<2)return;const fps=pfN/pfT;pfT=0;pfN=0;if(pfCool>0)return;
  if(fps<48&&QUAL>.55){QUAL=Math.max(.55,QUAL-.15);resize();pfCool=3}else if(fps>58.5&&QUAL<1){QUAL=Math.min(1,QUAL+.05);resize();pfCool=4}}
@@ -1576,7 +1640,14 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);perfTune(Math.min(.25
  // impact shake is a short smooth wobble, not random noise
  shake=Math.max(0,shake-dt*2.5);shakeT+=dt*28;const sh=shake*.35;
  cam.position.x+=Math.sin(shakeT)*sh;cam.position.y+=Math.sin(shakeT*1.3+1)*sh*.7;cam.lookAt(look);
- const fov=clamp(64+(sp*.1+(boosting?9:0))*TUNE.fov,50,110);cam.fov+=(fov-cam.fov)*Math.min(1,3*dt);cam.updateProjectionMatrix();
+ // speed feel: a fine rumble that builds near top speed and kicks up on boost, plus a wider lens and a little pull-back
+ const spF=clamp(sp/(m.S.top*TUNE.speed),0,1.4);boostK+=((boosting?1:0)-boostK)*Math.min(1,dt*(boosting?6:2.5));rumT+=dt;
+ const rum=(Math.pow(clamp((spF-.55)/.45,0,1),2)*.05+boostK*.1)*(m.air?.3:1);
+ cam.position.x+=(Math.sin(rumT*61)+Math.sin(rumT*37+2))*rum;cam.position.y+=(Math.sin(rumT*53+1)+Math.sin(rumT*29))*rum*.8-boostK*.6;cam.position.addScaledVector(cam.getWorldDirection(_cd),-boostK*2.2);cam.lookAt(look);
+ const fov=clamp(64+(sp*.1+boostK*11)*TUNE.fov,50,112);cam.fov+=(fov-cam.fov)*Math.min(1,4*dt);cam.updateProjectionMatrix();
+ if(boosting&&!wasBoost)bfxFlash=1;wasBoost=boosting;bfxFlash=Math.max(0,bfxFlash-dt*2.2);$('bfx').style.opacity=Math.min(1,boostK*.55+bfxFlash*.6).toFixed(3);
+ PUFF.update(dt,cam);MOTES.update(dt,cam,spF,boostK,WD.key==='desert'?0xffe6c4:WD.key==='lava'?0xffb080:0xffffff);
+ {const mph=Math.round(Math.max(0,m.s)*MPH);if(mph!==lastMph){lastMph=mph;$('spdN').firstChild.nodeValue=mph}$('spdB').firstChild.style.width=(clamp(spF,0,1)*100).toFixed(1)+'%';$('spd').classList.toggle('b',boosting)}
  sky.position.copy(cam.position);
  R.render(scene,cam);speedLines(boosting,dt);updHud(dt,boosting);engineSound(boosting,dt);musicTick();
  if(m.done&&!resultsShown){finishT-=dt;if(finishT<=0)showResults()}
