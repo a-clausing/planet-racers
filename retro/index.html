@@ -285,6 +285,7 @@ body.menu #touch,body.desk #touch{display:none}
 .pb.on{background:rgba(255,154,31,.85);color:#1a0e00}
 #btns2{position:absolute;right:var(--sr);bottom:var(--sb);display:grid;grid-template-columns:44px min(19vw,120px);grid-template-rows:70px min(36vh,150px);gap:8px;pointer-events:auto}
 #btns2 #bFire{grid-column:2;grid-row:1;box-shadow:inset 0 0 0 1.5px var(--blu)}#btns2 #bBrake{grid-column:2;grid-row:2}
+#bFire .ht{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(255,120,30,.55),rgba(255,190,60,.25));pointer-events:none}#bFire.over .ht{background:rgba(255,60,50,.55);animation:blink .35s steps(2) infinite}#bFire.over{box-shadow:inset 0 0 0 1.5px var(--red)!important;color:#ffb0a0}#bFire .l{position:relative}
 #btns2 #repB{grid-column:1;grid-row:2;align-self:end}
 #midB{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--sb);display:flex;gap:8px;align-items:flex-end;pointer-events:none}
 #midB>.rb{pointer-events:auto}
@@ -337,7 +338,7 @@ body.menu #midB{display:none}
  <div id="steerZone"><svg id="wheel" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#fff" stroke-width="7"/><circle cx="50" cy="50" r="8" fill="#fff"/><path d="M50 50 L10 46 M50 50 L90 46 M50 50 L50 92" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="46" y="3" width="8" height="12" fill="#ff9a1f"/></svg>
   <div id="hint" class="sh">Touch and slide here to steer</div></div>
  <div id="btns2">
-  <button class="pb" id="bFire" data-k="fire"><span class="l">BLASTER</span></button>
+  <button class="pb" id="bFire" data-k="fire"><i class="ht" id="bHeat"></i><span class="l" id="bFireL">BLASTER</span></button>
   <button class="pb" id="bBrake" data-k="brake"><span class="l">BRAKE</span></button>
   <button class="rb" id="repB" aria-label="Repair (hold)"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-3-3 5-5-3.3-3.3a4 4 0 0 1-5-5L10 7l2-2z"/></svg></button>
  </div>
@@ -1128,7 +1129,7 @@ const IKEYS=Object.keys(ITEMS);
 function rollItem(rank){const w=rank<2?[2,4,3,1]:rank<5?[3,3,2,2]:[5,1,1,3];let t=Math.random()*w.reduce((a,b)=>a+b),k=0;while(t>w[k]){t-=w[k];k++}return IKEYS[k]}
 class Racer{constructor(pl,lv,me){this.pl=pl;this.me=me;this.lv=lv;this.S=statsOf(lv);this.mesh=buildPod(pl);scene.add(this.mesh);this.name=me?(SAVE.name||'YOU'):pl.name}}
 function reset(r,slot){const M=MAIN,back=Math.round((14+Math.floor(slot/2)*15)/M.DS),i=wrap(-back,M.N),lat=(slot%2?1:-1)*M.W[i]*.42,P=M.P[i],n=M.NM[i];
- Object.assign(r,{x:P.x+n.x*lat,z:P.z+n.z*lat,y:P.y,vy:0,h:hd(M.T[i]),s:0,path:0,idx:i,midx:i,bi:-1,lat,lap:0,prog:-back*M.DS,boost:22,heat:0,over:0,dL:0,dR:0,hp:100,hpT:0,hitT:0,shield:0,item:null,dead:0,fall:0,spin:0,burst:0,padT:0,
+ Object.assign(r,{x:P.x+n.x*lat,z:P.z+n.z*lat,y:P.y,vy:0,h:hd(M.T[i]),s:0,path:0,idx:i,midx:i,bi:-1,lat,lap:0,prog:-back*M.DS,boost:22,heat:0,over:0,dL:0,dR:0,hp:100,hpT:0,hitT:0,bh:0,bOver:false,fireT:0,shield:0,item:null,dead:0,fall:0,spin:0,burst:0,padT:0,
   pushX:0,pushZ:0,done:false,ft:0,drift:false,dT:0,tier:0,armed:false,autoB:0,cdL:0,cdR:0,fireCd:2+Math.random()*3,eLs:IDLE,eRs:IDLE,spool:0,boosting:false,readyT:0,ready:false,fire:0,fixing:false,wallCd:0,obCd:0,lastSafe:i,lastPath:0,off:false,air:false,
   d:-back,lane:lat,lt:lat,sp:0,itemT:0,ramCd:3+Math.random()*5,charge:0,side:0,passSign:0,flick:0});r.md=r.h;r.mesh.visible=true;r.mesh.userData.shield.visible=false}
 const W_=(p,i)=>p.W[i];
@@ -1187,7 +1188,7 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  const behind=racing&&!air&&RACERS.some(o=>o!==m&&o.dead<=0&&o.prog-m.prog>6&&o.prog-m.prog<48&&Math.abs(o.lane-m.lat)<9);
  m.draftT=behind?Math.min(2,(m.draftT||0)+dt):Math.max(0,(m.draftT||0)-dt*2);const drafting=m.draftT>.5;
  if(drafting&&!m.wasDraft){say('DRAFTING',.8);sfx('pad')}m.wasDraft=drafting;
- let max=thr>=0?top*thr*(drafting?1.09:1):0;if(boosting)max=top+50;if(fixing)max=Math.min(max,top*.6);if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
+ let max=thr>=0?top*thr*(drafting?1.09:1):0;if(boosting)max=top+50;if(fixing)max=Math.min(max,top*.6);if(m.fireT>0)max*=.95;if(m.off)max=Math.min(max,top*(WD.water?.5:.62));
  if(m.spin>0)m.s-=m.s*Math.min(1,3*dt);
  else if(racing){if(drift)m.s-=(9-S.ab*.5)*dt;
   else if(thr<-.15&&m.s<6)m.s=Math.max(-24,m.s+thr*30*dt);
@@ -1265,7 +1266,7 @@ function updAI(a,dt){const M=MAIN,racing=state==='race';a.shield-=dt;a.burst-=dt
  if(racing&&!a.done){
   let c=0;for(let k=0;k<70;k+=5)c=Math.max(c,M.CURV[wrap(i+k,M.N)]);
   const pers=a.pl.pers,cs=pers==='cautious'?1.15:pers==='ace'?.7:pers==='aggressive'?.85:.95;
-  let tgt=a.S.top*TUNE.speed*cfg.skill*(pers==='ace'?1.05:1)*(1-clamp((c-.12)*cs*1.1,0,.42))*(1-(a.dL+a.dR)/200*.3);
+  let tgt=a.S.top*TUNE.speed*cfg.skill*(pers==='ace'?1.05:1)*(a.fireT>0?.95:1)*(1-clamp((c-.12)*cs*1.1,0,.42))*(1-(a.dL+a.dR)/200*.3);
   // mild rubber band so the race stays close
   const gap=a.prog-ME.prog;
   if(!ME.done&&!cfg.practice){tgt*=1+(gap<0?clamp((-gap-20)/320,0,1)*(pers==='ace'?.34:.28):-clamp((gap-90)/520,0,1)*(pers==='ace'?.03:.09));
@@ -1352,7 +1353,9 @@ function makeBolt(c){const M=boltMats(c),g=new THREE.Group();g.add(new THREE.Mes
 function flash(x,y,z,c,size,life,ring){const M=boltMats(c),s=new THREE.Sprite((ring?M.ring:M.glow).clone());s.position.set(x,y,z);s.scale.set(size,size,1);world.add(s);FLASHES.push({s,t:life,life,size,grow:ring?5:1.4})}
 const tipYaw=r=>{const u=r.mesh.userData;return r.mesh.rotation.y+((r.spin||0)>0?0:(u.body?u.body.rotation.y:0))};
 const blastPow=r=>4+r.lv[3]*.62; // the shooter's BLASTERS level sets the damage per hit
-function fire(r,side){if(r.dead>0||state!=='race'||r.done)return false;const k=side<0?'cdL':'cdR';if(r[k]>0||(r===ME&&r.cdA>0))return false;r[k]=r===ME?.42-r.lv[3]*.022:1.1;if(r===ME)r.cdA=.18;
+const HEAT_SHOT=11,heatCool=r=>16+r.lv[3]*1.4; // BLASTERS level cools faster
+function fire(r,side){if(r.dead>0||state!=='race'||r.done)return false;const k=side<0?'cdL':'cdR';if(r[k]>0||(r===ME&&r.cdA>0)||r.bOver)return false;
+ r.bh=Math.min(100,(r.bh||0)+HEAT_SHOT);r.fireT=.35;if(r.bh>=100){r.bOver=true;if(r===ME){say('BLASTERS OVERHEATED!',1.2);sfx('no')}}r[k]=r===ME?.42-r.lv[3]*.022:1.1;if(r===ME)r.cdA=.18;
  const q=r.mesh.position,h=tipYaw(r),fx=Math.sin(h),fz=Math.cos(h),off=side*.45;
  const x=q.x+fx*9-fz*off,z=q.z+fz*9+fx*off,y=q.y+.7,sp=Math.max(0,r===ME?r.s:r.sp)+300,c=r===ME?BOLT_ME:BOLT_AI,m=makeBolt(c);
  m.position.set(x,y,z);m.rotation.y=h;world.add(m);BOLTS.push({m,x,y,z,px:x,pz:z,vx:fx*sp,vz:fz*sp,t:.85,own:r,c,pow:blastPow(r)});
@@ -1374,8 +1377,9 @@ function updBolts(dt){for(let k=BOLTS.length-1;k>=0;k--){const b=BOLTS[k];b.t-=d
    bg.scale.set(5,.55,1);bg.position.y=5.2;fg.position.y=5.2;bg.renderOrder=fg.renderOrder=6;r.mesh.add(bg,fg);hb=r.hpBar={bg,fg}}
   r.hpT=Math.max(0,(r.hpT||0)-dt);const vis=r.hpT>0&&r.dead<=0&&r.hp<100,a=Math.min(1,r.hpT*2);hb.bg.visible=hb.fg.visible=vis;
   if(vis){const f=Math.max(.02,r.hp/100);hb.fg.scale.set(4.7*f,.32,1);hb.fg.center.set(.5/f,.5);hb.fg.material.color.setHex(r.hp>55?0x3ee08a:r.hp>25?0xffc53d:0xff4d4d);hb.fg.material.opacity=a;hb.bg.material.opacity=.55*a}}
+ for(const r of RACERS){r.bh=Math.max(0,(r.bh||0)-heatCool(r)*dt*(r.bOver?.8:1));r.fireT=Math.max(0,(r.fireT||0)-dt);if(r.bOver&&r.bh<=30){r.bOver=false;if(r===ME)sfx('select')}}
  if(ME){ME.cdL-=dt;ME.cdR-=dt;ME.cdA=(ME.cdA||0)-dt}}
-function aiFire(a,dt){a.cdL-=dt;a.cdR-=dt;a.fireCd-=dt;const pers=a.pl.pers;if(pers==='cautious'||a.fireCd>0||ME.dead>0)return;
+function aiFire(a,dt){a.cdL-=dt;a.cdR-=dt;a.fireCd-=dt;const pers=a.pl.pers;if(pers==='cautious'||a.fireCd>0||ME.dead>0||a.bOver||(a.bh||0)>70)return;
  const ahead=ME.prog-a.prog;if(ahead>25&&ahead<150&&Math.abs(ME.lat-a.lane)<10){fire(a,Math.random()<.5?-1:1);a.fireCd=pers==='aggressive'?1.6+Math.random()*1.5:3.5+Math.random()*3}}
 // =====================================================================
 // RACER MODELS (shared with the showroom page)
@@ -2066,6 +2070,7 @@ function updHud(dt,boosting){const m=ME;const pl=rankOf(m);
   $('posW').hidden=false;$('pos').textContent=pl+1;$('posT').textContent='/'+RACERS.length;$('lap').innerHTML=`LAP <b>${clamp(m.lap,1,raceCfg.laps)}</b>/${raceCfg.laps}`;$('timer').textContent=fmt(state==='race'?(m.done?m.ft:clock):0)}
  const cls=d=>'eng'+(d>70?' c':d>40?' w':'');for(const [id,d] of[['eL',m.dL],['eR',m.dR]]){const e=$(id);e.className=cls(d);e.firstChild.firstChild.style.height=Math.max(4,100-d)+'%'}
  {const hf=$('boostF');const ch=m.drift?Math.min(1,m.dT/2.2):m.autoB>0?Math.min(1,m.autoB/1.2):0;hf.style.width=ch*100+'%';hf.style.background=m.autoB>0?'#2fb4ff':['#2fb4ff','#2fb4ff','#ff9a1f','#c77dff'][m.tier||0];$('boostL').textContent=m.autoB>0?'BOOST':m.drift?['DRIFT','BST I','BST II','BST III'][m.tier||0]:'BOOST'}
+ {const b=$('bFire');$('bHeat').style.height=(m.bh||0)+'%';b.classList.toggle('over',!!m.bOver);$('bFireL').textContent=m.bOver?'COOLING':'BLASTER'}
  {const hp=Math.max(0,m.hp),f=$('hullF');f.style.width=hp+'%';f.style.background=hp>55?'#3ee08a':hp>25?'#ffc53d':'#ff4d4d';const sp=$('spd');sp.classList.toggle('hit',(m.hitT||0)>0);sp.classList.toggle('low',hp<25&&m.dead<=0)}
  const hot=m.fire>0;$('heatW').hidden=!hot;$('heatW').classList.toggle('on',hot);
  $('repB').classList.toggle('has',m.dL>0.5||m.dR>0.5||m.fire>0);
