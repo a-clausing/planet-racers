@@ -254,12 +254,16 @@ body.menu #hud,body.menu #bfx{display:none}
 #tuneB{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--st) + 44px);pointer-events:auto}
 /* bottom-centre dashboard: speed, boost meter, engine health */
 #dash{position:relative;display:flex;align-items:flex-end;gap:12px;padding:5px 18px 3px;background:linear-gradient(0deg,rgba(10,12,15,.6),rgba(10,12,15,.15));clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 100%,0 100%);pointer-events:none}
-#spd{text-align:center;min-width:118px}
+#spd{text-align:center;min-width:150px}
 #spdN{font-family:var(--hd);font-weight:800;font-style:italic;font-size:40px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
 #spdN small{font-size:12px;letter-spacing:.2em;margin-left:3px;color:var(--tx2);font-style:normal}
 #boostM{position:relative;height:6px;margin-top:4px;background:rgba(255,255,255,.12);display:flex}
 #boostM i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--blu)}
 #boostM span{flex:1;border-right:2px solid rgba(10,12,15,.95);position:relative;z-index:1}#boostM span:last-child{border:0}
+#spd .mrow{display:grid;grid-template-columns:42px 1fr;gap:6px;align-items:center;margin-top:4px}#spd .mrow>span{font-family:var(--hd);font-weight:700;font-size:9px;letter-spacing:.2em;color:var(--tx3);text-align:left;white-space:nowrap;overflow:hidden}
+#spd .mrow #boostM{margin-top:0}
+#hullM{position:relative;height:7px;background:rgba(255,255,255,.12);transform:skewX(-20deg)}#hullM i{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--grn);transition:width .25s,background .3s}
+#spd.hit #hullM{box-shadow:0 0 0 1px var(--red),0 0 10px rgba(255,77,77,.6)}#spd.low #hullM i{animation:blink .4s steps(2) infinite}
 #spd .bl{font-family:var(--hd);font-weight:700;font-size:9px;letter-spacing:.3em;color:var(--tx3);margin-top:2px}
 #spd.b #spdN{color:var(--blu)}#spd.b .bl{color:var(--blu)}
 .eng{display:flex;flex-direction:column;align-items:center;gap:3px;font-family:var(--hd);font-weight:700;font-size:10px;letter-spacing:.14em;color:var(--tx3)}
@@ -342,7 +346,7 @@ body.menu #midB{display:none}
  <button class="rb" id="pauseB" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16"/><rect x="14" y="4" width="5" height="16"/></svg></button>
  <div id="dash">
   <div class="eng" id="eL"><i><b></b></i>L</div>
-  <div id="spd"><div id="spdN">0<small>MPH</small></div><div id="boostM"><i id="boostF"></i><span></span><span></span><span></span></div><div class="bl" id="boostL">BOOST</div></div>
+  <div id="spd"><div id="spdN">0<small>MPH</small></div><div class="mrow"><span>HULL</span><div id="hullM"><i id="hullF"></i></div></div><div class="mrow"><span id="boostL">BOOST</span><div id="boostM"><i id="boostF"></i><span></span><span></span><span></span></div></div></div>
   <div class="eng" id="eR"><i><b></b></i>R</div>
   <div id="heatW" hidden>ENGINE FIRE · HOLD REPAIR</div>
  </div>
@@ -1124,7 +1128,7 @@ const IKEYS=Object.keys(ITEMS);
 function rollItem(rank){const w=rank<2?[2,4,3,1]:rank<5?[3,3,2,2]:[5,1,1,3];let t=Math.random()*w.reduce((a,b)=>a+b),k=0;while(t>w[k]){t-=w[k];k++}return IKEYS[k]}
 class Racer{constructor(pl,lv,me){this.pl=pl;this.me=me;this.lv=lv;this.S=statsOf(lv);this.mesh=buildPod(pl);scene.add(this.mesh);this.name=me?(SAVE.name||'YOU'):pl.name}}
 function reset(r,slot){const M=MAIN,back=Math.round((14+Math.floor(slot/2)*15)/M.DS),i=wrap(-back,M.N),lat=(slot%2?1:-1)*M.W[i]*.42,P=M.P[i],n=M.NM[i];
- Object.assign(r,{x:P.x+n.x*lat,z:P.z+n.z*lat,y:P.y,vy:0,h:hd(M.T[i]),s:0,path:0,idx:i,midx:i,bi:-1,lat,lap:0,prog:-back*M.DS,boost:22,heat:0,over:0,dL:0,dR:0,shield:0,item:null,dead:0,fall:0,spin:0,burst:0,padT:0,
+ Object.assign(r,{x:P.x+n.x*lat,z:P.z+n.z*lat,y:P.y,vy:0,h:hd(M.T[i]),s:0,path:0,idx:i,midx:i,bi:-1,lat,lap:0,prog:-back*M.DS,boost:22,heat:0,over:0,dL:0,dR:0,hp:100,hpT:0,hitT:0,shield:0,item:null,dead:0,fall:0,spin:0,burst:0,padT:0,
   pushX:0,pushZ:0,done:false,ft:0,drift:false,dT:0,tier:0,armed:false,autoB:0,cdL:0,cdR:0,fireCd:2+Math.random()*3,eLs:IDLE,eRs:IDLE,spool:0,boosting:false,readyT:0,ready:false,fire:0,fixing:false,wallCd:0,obCd:0,lastSafe:i,lastPath:0,off:false,air:false,
   d:-back,lane:lat,lt:lat,sp:0,itemT:0,ramCd:3+Math.random()*5,charge:0,side:0,passSign:0,flick:0});r.md=r.h;r.mesh.visible=true;r.mesh.userData.shield.visible=false}
 const W_=(p,i)=>p.W[i];
@@ -1134,12 +1138,12 @@ function bigSay(t,d=.9,go=false){const b=$('big');b.textContent=t;b.className='s
 // ---------- damage, explosions, respawns ----------
 function damage(r,side,amt){if(r.shield>0||r.dead>0||r.done)return;amt*=r.S.dmul;if(side<=0)r.dL=Math.min(100,r.dL+amt);if(side>=0)r.dR=Math.min(100,r.dR+amt);
  if(r.dL>=100||r.dR>=100)explode(r)}
-function explode(r){if(r.dead>0)return;r.dead=2.3;r.s=r.sp=0;r.mesh.visible=false;const q=r.mesh.position;burst(q.x,q.y+1,q.z,0xffb03a,40,40,30,.9);burst(q.x,q.y+1,q.z,0xff3b1a,30,30,20,1.1);burst(q.x,q.y+1,q.z,0x555555,26,20,16,1.4,false,-4);
- sfx('boom',q.x,q.z);if(r===ME){shake=1.6;say('ENGINE BLOWN!',1.6)}}
+function explode(r,by){if(r.dead>0)return;r.dead=2.3;r.s=r.sp=0;r.mesh.visible=false;const q=r.mesh.position;flash(q.x,q.y+1,q.z,0xffb040,26,.35);flash(q.x,q.y+1,q.z,0xff7a20,10,.6,true);for(let i=0;i<10;i++)PUFF.emit(q.x+(Math.random()-.5)*6,q.y+1+Math.random()*3,q.z+(Math.random()-.5)*6,(Math.random()-.5)*10,3+Math.random()*5,(Math.random()-.5)*10,0x2a2a2e,4+Math.random()*3,.5,1.6,2.5,2);burst(q.x,q.y+1,q.z,0xffb03a,40,40,30,.9);burst(q.x,q.y+1,q.z,0xff3b1a,30,30,20,1.1);burst(q.x,q.y+1,q.z,0x555555,26,20,16,1.4,false,-4);
+ sfx('boom',q.x,q.z);if(r===ME){shake=1.6;say(by&&by!==ME?by.name+' DESTROYED YOU!':'ENGINE BLOWN!',1.8)}else if(by===ME){say('YOU DESTROYED '+r.name+'!',1.6);shake=Math.max(shake,.5)}}
 function respawn(r){const M=MAIN;let i=r===ME?r.lastSafe:Math.floor(wrap(r.d,M.N));if(r===ME&&r.lastPath===1&&BR){i=wrap(BR.A+Math.round(BR.span*r.lastSafe/(BR.N-1)),M.N)}
  if(M.GAP[i]||M.OPEN[i]&&false){while(M.GAP[i])i=wrap(i-1,M.N)}
  const P=M.P[i];r.x=P.x;r.z=P.z;r.y=P.y;r.vy=0;r.h=r.md=hd(M.T[i]);r.s=r.sp=0;r.path=0;r.idx=r.midx=i;r.bi=-1;r.lat=r.lane=r.lt=0;r.dL=Math.min(r.dL,45);r.dR=Math.min(r.dR,45);if(r.dL>=45&&r.dR>=45){r.dL=r.dR=40}
- r.heat=Math.min(r.heat,40);r.over=0;r.fire=0;r.boosting=false;r.spool=0;r.readyT=0;r.fall=0;r.dead=0;r.mesh.visible=true;r.pushX=r.pushZ=0;r.shield=Math.max(r.shield,1.2);if(r===ME){$('fade').classList.remove('on')}}
+ r.heat=Math.min(r.heat,40);r.over=0;r.fire=0;r.boosting=false;r.spool=0;r.readyT=0;r.fall=0;r.dead=0;r.mesh.visible=true;r.pushX=r.pushZ=0;r.hp=100;r.hpT=0;r.shield=Math.max(r.shield,1.2);if(r===ME){$('fade').classList.remove('on')}}
 
 // ---------- items ----------
 let MINES=[];
@@ -1160,8 +1164,8 @@ function updMe(dt){const m=ME,S=m.S,racing=state==='race'&&!m.done,M=MAIN;
  if(m.dead>0){m.dead-=dt;if(m.dead<=0)respawn(m);return false}
  if(m.fall>0){m.fall-=dt;m.vy-=60*dt;m.y+=m.vy*dt;m.x+=Math.sin(m.md)*m.s*dt;m.z+=Math.cos(m.md)*m.s*dt;m.s*=1-dt;if(m.fall<.35)$('fade').classList.add('on');if(m.fall<=0)respawn(m);placeMe(dt,0,false);return false}
  // REPAIR: engines mend slowly on their own; hold REPAIR to fix them fast (and put out fires) at the cost of speed
- const fixing=racing&&inp.repair&&(m.dL>0||m.dR>0||m.fire>0);if(fixing&&!m.fixing)sfx('fix');m.fixing=fixing;
- const rr=fixing?8+S.rep*1.6:S.rep*.3;m.dL=Math.max(0,m.dL-rr*dt);m.dR=Math.max(0,m.dR-rr*dt);
+ const fixing=racing&&inp.repair&&(m.dL>0||m.dR>0||m.fire>0||m.hp<100);if(fixing&&!m.fixing)sfx('fix');m.fixing=fixing;
+ const rr=fixing?8+S.rep*1.6:S.rep*.3;m.dL=Math.max(0,m.dL-rr*dt);m.dR=Math.max(0,m.dR-rr*dt);if(fixing)m.hp=Math.min(100,m.hp+(5+S.rep*1.1)*dt);m.hitT=Math.max(0,(m.hitT||0)-dt);
  const ctl=racing&&m.spin<=0,air=m.air;
  // STEERING: slide on the left half (or arrow keys). The gas is always on; BRAKE slows you down.
  let si=clamp((inp.r?1:0)-(inp.l?1:0)+touchSteer+tiltSteer,-1,1);
@@ -1336,21 +1340,40 @@ function rankOf(r){return order().indexOf(r)}
 function order(){return RACERS.slice().sort((a,b)=>(a.done&&b.done)?a.ft-b.ft:a.done?-1:b.done?1:b.prog-a.prog)}
 
 // ---------- blasters: small bolts that chip engine health and give a little nudge ----------
-let BOLTS=[];const boltGeo=new THREE.BoxGeometry(.4,.4,6);
+// ---------- blasters: plasma bolts from the nose, straight where the tip points ----------
+let BOLTS=[],FLASHES=[];
+const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.22,'rgba(255,255,255,.7)');gr.addColorStop(.5,'rgba(255,255,255,.18)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const ringTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,30,64,64,62);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)})();
+const BOLT_ME=0x38d6ff,BOLT_AI=0xff4a26;
+const boltCoreG=new THREE.CylinderGeometry(.2,.2,8,8).rotateX(Math.PI/2),boltBeamG=new THREE.CylinderGeometry(.8,.05,24,12,1,true).rotateX(Math.PI/2).translate(0,0,-10),boltHaloG=new THREE.CylinderGeometry(.65,.65,9,12,1,true).rotateX(Math.PI/2);
+const BMAT={};const boltMats=c=>BMAT[c]||(BMAT[c]={core:ADD(0xffffff),beam:Object.assign(ADD(c),{opacity:.5,side:THREE.DoubleSide}),halo:Object.assign(ADD(c),{opacity:.65,side:THREE.DoubleSide}),
+ glow:new THREE.SpriteMaterial({map:glowTex,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}),ring:new THREE.SpriteMaterial({map:ringTex,color:c,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true})});
+function makeBolt(c){const M=boltMats(c),g=new THREE.Group();g.add(new THREE.Mesh(boltCoreG,M.core),new THREE.Mesh(boltHaloG,M.halo),new THREE.Mesh(boltBeamG,M.beam));const s=new THREE.Sprite(M.glow);s.scale.set(8,8,1);s.position.z=3.5;g.add(s);const s2=new THREE.Sprite(M.glow);s2.scale.set(4.5,4.5,1);s2.position.z=-4;g.add(s2);return g}
+function flash(x,y,z,c,size,life,ring){const M=boltMats(c),s=new THREE.Sprite((ring?M.ring:M.glow).clone());s.position.set(x,y,z);s.scale.set(size,size,1);world.add(s);FLASHES.push({s,t:life,life,size,grow:ring?5:1.4})}
+const tipYaw=r=>{const u=r.mesh.userData;return r.mesh.rotation.y+((r.spin||0)>0?0:(u.body?u.body.rotation.y:0))};
+const blastPow=r=>4+r.lv[3]*.62; // the shooter's BLASTERS level sets the damage per hit
 function fire(r,side){if(r.dead>0||state!=='race'||r.done)return false;const k=side<0?'cdL':'cdR';if(r[k]>0||(r===ME&&r.cdA>0))return false;r[k]=r===ME?.42-r.lv[3]*.022:1.1;if(r===ME)r.cdA=.18;
- const q=r.mesh.position,h=r===ME?r.h:r.mesh.rotation.y,fx=Math.sin(h),fz=Math.cos(h),rx=-fz,rz=fx;let aim=h,best=170;
- for(const o of RACERS){if(o===r||o.dead>0)continue;const p=o.mesh.position,dx=p.x-q.x,dz=p.z-q.z,d=Math.hypot(dx,dz);if(d<best&&d>4){const a=Math.atan2(dx,dz);if(Math.abs(adiff(a,h))<.2){best=d;aim=a}}}
- const x=q.x+rx*side*EX+fx*11,z=q.z+rz*side*EX+fz*11,sp=Math.max(0,r===ME?r.s:r.sp)+260,m=new THREE.Mesh(boltGeo,ADD(r===ME?0x7dff8a:0xff4a3a));
- m.position.set(x,q.y,z);m.rotation.y=aim;world.add(m);BOLTS.push({m,x,y:q.y,z,vx:Math.sin(aim)*sp,vz:Math.cos(aim)*sp,t:.9,own:r});
- if(r===ME)sfx('pew');else sfx('pew',x,z)}
-function updBolts(dt){for(let k=BOLTS.length-1;k>=0;k--){const b=BOLTS[k];b.t-=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,b.y,b.z);let hit=null;
-  for(const r of RACERS){if(r===b.own||r.dead>0)continue;const p=r.mesh.position;if(Math.hypot(p.x-b.x,p.z-b.z)<5&&Math.abs(p.y-b.y)<5){hit=r;break}}
-  if(hit){const p=hit.mesh.position,h=hit===ME?hit.h:hit.mesh.rotation.y,rx=-Math.cos(h),rz=Math.sin(h),side=Math.sign((b.x-p.x)*rx+(b.z-p.z)*rz)||1;
-   if(hit.shield>0){}else damage(hit,side,7);
-   const push=(6+4*hit.S.dmul),bl=Math.hypot(b.vx,b.vz)||1;
-   if(hit===ME){hit.pushX+=b.vx/bl*push*.6;hit.pushZ+=b.vz/bl*push*.6;shake=Math.max(shake,.35);say('HIT!',.4);sfx('zap')}else{hit.lane-=side*push*.12;sfx('zap',b.x,b.z)}
-   burst(b.x,b.y,b.z,b.own===ME?0x7dff8a:0xff6a3a,10,14,8,.35)}
-  if(hit||b.t<=0){world.remove(b.m);b.m.material.dispose();BOLTS.splice(k,1)}}
+ const q=r.mesh.position,h=tipYaw(r),fx=Math.sin(h),fz=Math.cos(h),off=side*.45;
+ const x=q.x+fx*9-fz*off,z=q.z+fz*9+fx*off,y=q.y+.7,sp=Math.max(0,r===ME?r.s:r.sp)+300,c=r===ME?BOLT_ME:BOLT_AI,m=makeBolt(c);
+ m.position.set(x,y,z);m.rotation.y=h;world.add(m);BOLTS.push({m,x,y,z,px:x,pz:z,vx:fx*sp,vz:fz*sp,t:.85,own:r,c,pow:blastPow(r)});
+ flash(x+fx*1.5,y,z+fz*1.5,c,7,.09);flash(x+fx*1.5,y,z+fz*1.5,0xffffff,3,.06);
+ for(let i=0;i<4;i++)FX.emit(x,y,z,fx*40+(Math.random()-.5)*14,(Math.random()-.2)*8,fz*40+(Math.random()-.5)*14,c,.18,0);
+ if(r===ME)sfx('pew');else sfx('pew',x,z);return true}
+function segDist(px,pz,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,t=clamp(((px-ax)*dx+(pz-az)*dz)/l,0,1);return Math.hypot(px-(ax+dx*t),pz-(az+dz*t))}
+function updBolts(dt){for(let k=BOLTS.length-1;k>=0;k--){const b=BOLTS[k];b.t-=dt;b.px=b.x;b.pz=b.z;b.x+=b.vx*dt;b.z+=b.vz*dt;b.m.position.set(b.x,b.y,b.z);{const f=.85+Math.random()*.3;b.m.scale.set(f,f,1)}let hit=null;
+  for(const r of RACERS){if(r===b.own||r.dead>0)continue;const p=r.mesh.position;if(Math.abs(p.y-b.y)<6&&segDist(p.x,p.z,b.px,b.pz,b.x,b.z)<5.5){hit=r;break}}
+  if(hit){const bl=Math.hypot(b.vx,b.vz)||1;
+   if(hit.shield<=0&&!hit.done){hit.hp=Math.max(0,hit.hp-b.pow*hit.S.dmul);hit.hpT=3.5;hit.hitT=.25;if(hit.hp<=0)explode(hit,b.own)}
+   const push=(6+4*hit.S.dmul);
+   if(hit===ME){hit.pushX+=b.vx/bl*push*.6;hit.pushZ+=b.vz/bl*push*.6;shake=Math.max(shake,.4);if(hit.dead<=0)say('HIT!',.4);sfx('zap')}else{const p=hit.mesh.position,h=hit.mesh.rotation.y,side=Math.sign((b.x-p.x)*-Math.cos(h)+(b.z-p.z)*Math.sin(h))||1;hit.lane-=side*push*.12;sfx('zap',b.x,b.z)}
+   flash(b.x,b.y,b.z,b.c,9,.14);flash(b.x,b.y,b.z,b.c,4,.32,true);burst(b.x,b.y,b.z,b.c,14,26,10,.4);burst(b.x,b.y,b.z,0xffffff,6,18,6,.2);PUFF.emit(b.x,b.y,b.z,0,2,0,0x3a3a40,2,.35,.6,2.5,1)}
+  if(hit||b.t<=0){world.remove(b.m);BOLTS.splice(k,1)}}
+ for(let k=FLASHES.length-1;k>=0;k--){const f=FLASHES[k];f.t-=dt;const a=Math.max(0,f.t/f.life);f.s.material.opacity=a;const sc=f.size*(1+(1-a)*f.grow);f.s.scale.set(sc,sc,1);if(f.t<=0){world.remove(f.s);f.s.material.dispose();FLASHES.splice(k,1)}}
+ // floating health bars over rivals that have been hit recently
+ for(const r of RACERS){if(r===ME)continue;let hb=r.hpBar;if(!hb){const bg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x000000,transparent:true,opacity:.55,depthTest:false})),fg=new THREE.Sprite(new THREE.SpriteMaterial({color:0x3ee08a,transparent:true,depthTest:false}));
+   bg.scale.set(5,.55,1);bg.position.y=5.2;fg.position.y=5.2;bg.renderOrder=fg.renderOrder=6;r.mesh.add(bg,fg);hb=r.hpBar={bg,fg}}
+  r.hpT=Math.max(0,(r.hpT||0)-dt);const vis=r.hpT>0&&r.dead<=0&&r.hp<100,a=Math.min(1,r.hpT*2);hb.bg.visible=hb.fg.visible=vis;
+  if(vis){const f=Math.max(.02,r.hp/100);hb.fg.scale.set(4.7*f,.32,1);hb.fg.center.set(.5/f,.5);hb.fg.material.color.setHex(r.hp>55?0x3ee08a:r.hp>25?0xffc53d:0xff4d4d);hb.fg.material.opacity=a;hb.bg.material.opacity=.55*a}}
  if(ME){ME.cdL-=dt;ME.cdR-=dt;ME.cdA=(ME.cdA||0)-dt}}
 function aiFire(a,dt){a.cdL-=dt;a.cdR-=dt;a.fireCd-=dt;const pers=a.pl.pers;if(pers==='cautious'||a.fireCd>0||ME.dead>0)return;
  const ahead=ME.prog-a.prog;if(ahead>25&&ahead<150&&Math.abs(ME.lat-a.lane)<10){fire(a,Math.random()<.5?-1:1);a.fireCd=pers==='aggressive'?1.6+Math.random()*1.5:3.5+Math.random()*3}}
@@ -2042,7 +2065,8 @@ function updHud(dt,boosting){const m=ME;const pl=rankOf(m);
  else{if(m.lap!==lastLap){if(lastLap>=1&&state==='race'){const t=clock-lapStart;if(!lapBest||t<lapBest)lapBest=t}lapStart=clock;lastLap=m.lap}
   $('posW').hidden=false;$('pos').textContent=pl+1;$('posT').textContent='/'+RACERS.length;$('lap').innerHTML=`LAP <b>${clamp(m.lap,1,raceCfg.laps)}</b>/${raceCfg.laps}`;$('timer').textContent=fmt(state==='race'?(m.done?m.ft:clock):0)}
  const cls=d=>'eng'+(d>70?' c':d>40?' w':'');for(const [id,d] of[['eL',m.dL],['eR',m.dR]]){const e=$(id);e.className=cls(d);e.firstChild.firstChild.style.height=Math.max(4,100-d)+'%'}
- {const hf=$('boostF');const ch=m.drift?Math.min(1,m.dT/2.2):m.autoB>0?Math.min(1,m.autoB/1.2):0;hf.style.width=ch*100+'%';hf.style.background=m.autoB>0?'#2fb4ff':['#2fb4ff','#2fb4ff','#ff9a1f','#c77dff'][m.tier||0];$('boostL').textContent=m.autoB>0?'BOOST':m.drift?['CHARGING','BOOST I','BOOST II','BOOST III'][m.tier||0]:'BOOST'}
+ {const hf=$('boostF');const ch=m.drift?Math.min(1,m.dT/2.2):m.autoB>0?Math.min(1,m.autoB/1.2):0;hf.style.width=ch*100+'%';hf.style.background=m.autoB>0?'#2fb4ff':['#2fb4ff','#2fb4ff','#ff9a1f','#c77dff'][m.tier||0];$('boostL').textContent=m.autoB>0?'BOOST':m.drift?['DRIFT','BST I','BST II','BST III'][m.tier||0]:'BOOST'}
+ {const hp=Math.max(0,m.hp),f=$('hullF');f.style.width=hp+'%';f.style.background=hp>55?'#3ee08a':hp>25?'#ffc53d':'#ff4d4d';const sp=$('spd');sp.classList.toggle('hit',(m.hitT||0)>0);sp.classList.toggle('low',hp<25&&m.dead<=0)}
  const hot=m.fire>0;$('heatW').hidden=!hot;$('heatW').classList.toggle('on',hot);
  $('repB').classList.toggle('has',m.dL>0.5||m.dR>0.5||m.fire>0);
  if(sayT>0){sayT-=dt;if(sayT<=0)$('msg').textContent=''}if(bigT>0){bigT-=dt;if(bigT<=0)$('big').textContent=''}
